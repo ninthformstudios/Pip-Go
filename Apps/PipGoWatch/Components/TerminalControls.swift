@@ -132,6 +132,6 @@ struct PipGoFooter: View {
             }.accessibilityLabel("Choose section using Digital Crown")
         }.font(TerminalRole.footer.font).buttonStyle(.plain)
             .frame(height: 26)
-            .background(PipGoDesignSystem.panelRaised)
+            .background(PipGoDesignSystem.panelRaised, ignoresSafeAreaEdges: [])
     }
 }
