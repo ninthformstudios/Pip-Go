@@ -23,6 +23,13 @@ struct PipGoApp: App {
                 .environmentObject(navigator)
                 .environmentObject(activity)
                 .onOpenURL { navigator.handle($0) }
+                .task {
+                    // Same path as a complication tap; used by simulator tests where `simctl openurl` is unsupported.
+                    let args = ProcessInfo.processInfo.arguments
+                    if let i = args.firstIndex(of: "-pipgo-open"), i + 1 < args.count, let url = URL(string: args[i + 1]) {
+                        navigator.handle(url)
+                    }
+                }
                 .onChange(of: scenePhase) { old, phase in
                     lifecycleRecorder.handle(phase)
                     navigator.scenePhaseChanged(from: old, to: phase)

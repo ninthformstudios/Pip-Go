@@ -84,4 +84,18 @@ final class PipGoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["SIGNALS"].firstMatch.isSelected)
         shot("restored-RADIO-SIGNALS")
     }
+
+    func test6_ComplicationDeepLinkOpensTabAndSection() {
+        app.launchArguments = ["-pipgo-reset", "-pipgo-open", "pipgo://open?tab=data&section=LOGS"]
+        app.launch()
+        XCTAssertTrue(tab("DATA").waitForExistence(timeout: 10))
+        XCTAssertTrue(tab("DATA").isSelected)
+        XCTAssertTrue(app.buttons["LOGS"].firstMatch.isSelected)
+        shot("deeplink-DATA-LOGS")
+        app.terminate()
+        app.launchArguments = ["-pipgo-open", "pipgo://clock"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["pipgo.clock.time"].waitForExistence(timeout: 10), "pipgo://clock shows the clock")
+        XCTAssertTrue(app.buttons["pipgo.clock.enter"].label.contains("DATA"), "clock remembers the saved tab")
+    }
 }

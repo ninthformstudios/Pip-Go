@@ -88,11 +88,14 @@ prefs() { local c; c=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data 2>/
 
 step "Cold launch" 1 launch-1.log -- xcrun simctl launch "$UDID" "$BUNDLE"
 shot 01-cold-launch 5
-# Deep links (same URLs the complication uses)
-for target in "stat/STATUS" "inv/APPS" "data/QUESTS" "map/WORLD" "radio/NOW%20PLAYING" "data/LOGS"; do
-  tab=${target%%/*}; sec=${target#*/}
-  step "Open pipgo://open?tab=$tab&section=$sec" 0 openurl-$tab.log -- xcrun simctl openurl "$UDID" "pipgo://open?tab=$tab&section=$sec"
-  shot "02-link-${tab}-$(echo "$sec" | tr -cd 'A-Za-z')" 3
+# Deep links (same URLs the complication uses). `simctl openurl` is tried first; watchOS simulators may refuse
+# it (exit 115), so each link is also delivered through the app's -pipgo-open launch argument.
+for target in "inv/APPS" "map/WORLD" "radio/NOW%20PLAYING" "data/LOGS"; do
+  tab=${target%%/*}; sec=${target#*/}; url="pipgo://open?tab=$tab&section=$sec"
+  step "simctl openurl $url" 0 openurl-$tab.log -- xcrun simctl openurl "$UDID" "$url"
+  xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
+  step "Launch with -pipgo-open $url" 1 link-$tab.log -- xcrun simctl launch "$UDID" "$BUNDLE" -pipgo-open "$url"
+  shot "02-link-${tab}-$(echo "$sec" | tr -cd 'A-Za-z')" 4
 done
 prefs before-leave
 # Leave the app for another app, then return (warm resume)

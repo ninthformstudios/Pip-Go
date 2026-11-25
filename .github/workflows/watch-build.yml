@@ -39,7 +39,7 @@ jobs:
           dest=Testing/ci-evidence
           rm -rf "$dest" && mkdir -p "$dest/screens"
           cp ci-out/summary.md ci-out/toolchain.txt "$dest/" 2>/dev/null || true
-          cp ci-out/prefs-*.txt ci-out/app-log.txt ci-out/device-app-contents.txt "$dest/" 2>/dev/null || true
+          cp ci-out/prefs-*.txt ci-out/app-log.txt ci-out/device-app-contents.txt ci-out/openurl-*.log "$dest/" 2>/dev/null || true
           cp ci-out/screens/*.png "$dest/screens/" 2>/dev/null || true
           grep -E "Test Case .*(passed|failed)|error:" ci-out/uitest.log > "$dest/uitest-results.txt" 2>/dev/null || true
           if [ -d ci-out/uitests.xcresult ]; then
