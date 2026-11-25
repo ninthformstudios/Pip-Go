@@ -15,3 +15,15 @@ Target: 40 mm SE 2 on watchOS 26.6.1 as reported by its owner. All device rows p
 | Frontmost | Follow FRONTMOST_PERSISTENCE.md including delays, notifications and Wallet | Observed screens recorded separately from launch/scene log |
 
 A simulator pass covers UI and packaging only. Actual services, movement, battery and frontmost persistence require this physical run.
+
+## 0.5.0 additions (record on the physical SE 2)
+
+| Test | Action | Pass condition | Result |
+| --- | --- | --- | --- |
+| Complication | Add PIP-GO Terminal and PIP-GO DATA to a face, tap each | One tap opens PIP-GO; Terminal resumes the saved screen, DATA opens DATA › QUESTS | pending |
+| Wrist raise, frontmost | With Return to Clock › PIP-GO › Return to App on, lower wrist 10 s and 3 min, raise | Screen shown on each raise; time readable immediately (clock or footer) | pending |
+| Return policy | Set each On return option, leave >2 min / >1 h, reopen | Clock appears only when the policy says so; tab/section kept | pending |
+| Restore after quit | Navigate to RADIO › SIGNALS, swipe the app closed in the Dock, reopen | RADIO › SIGNALS restored | pending |
+| Crown | SCR mode scroll lists; TAB mode rotate through all 14 stops | Detent haptic per stop; no stuck focus; long-press rail toggles mode | pending |
+| Workout | Start Run, check Vault Boy; pause, resume, end; relaunch during a workout | Running animation; paused shows stationary; elapsed time survives relaunch; Health build saves workout | pending |
+| Calendar animations | Enable, grant Calendar, create "Dentist" event starting in 10 min | STATUS shows medical animation and the event title; deny access shows "Calendar access off" | pending |
