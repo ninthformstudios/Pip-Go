@@ -1,4 +1,0 @@
-{
-  "pipgo.lifecycle.launchCount.v1" => 1
-  "pipgo.lifecycle.records.v1" => {length = 396, bytes = 0x5b7b2274696d657374616d70223a3831 ... 3339393431347d5d}
-}
