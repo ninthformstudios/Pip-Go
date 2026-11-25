@@ -10,6 +10,11 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
+    # Personal Team signing: set your own reverse-DNS prefix and 10-character team ID (Xcode › Settings › Accounts).
+    PIPGO_BUNDLE_PREFIX: com.ninthformstudios.pipgo
+    DEVELOPMENT_TEAM: ""
+    MARKETING_VERSION: "0.5.0"
+    CURRENT_PROJECT_VERSION: 7
 
 targets:
   PIP-GO:
@@ -27,9 +32,17 @@ targets:
           - Components/PipGoMeter.swift
           - Components/PipGoCharacterView.swift
       - path: Sources/PipGoCore
+    info:
+      path: Apps/PipGoWatch/Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLName: pipgo
+            CFBundleURLSchemes: [pipgo]
+    dependencies:
+      - target: PIP-GOComplication
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.pipgo.watchapp
+        PRODUCT_BUNDLE_IDENTIFIER: $(PIPGO_BUNDLE_PREFIX).watchapp
         PRODUCT_MODULE_NAME: PipGoWatch
         PRODUCT_NAME: PIP-GO
         GENERATE_INFOPLIST_FILE: YES
@@ -44,10 +57,46 @@ targets:
         INFOPLIST_KEY_WKWatchOnly: YES
         INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: YES
         CODE_SIGN_STYLE: Automatic
-        MARKETING_VERSION: "0.4.1"
-        CURRENT_PROJECT_VERSION: 6
         TARGETED_DEVICE_FAMILY: "4"
         SUPPORTS_MACCATALYST: NO
+
+  PIP-GOComplication:
+    type: app-extension
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: Apps/PipGoComplication
+      - path: Sources/PipGoCore/PipGoTab.swift
+      - path: Sources/PipGoCore/PipGoNavigation.swift
+    info:
+      path: Apps/PipGoComplication/Info.plist
+      properties:
+        CFBundleDisplayName: PIP-GO
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PIPGO_BUNDLE_PREFIX).watchapp.complication
+        PRODUCT_NAME: PIP-GOComplication
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "4"
+        SKIP_INSTALL: YES
+
+  PipGoUITests:
+    type: bundle.ui-testing
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: Apps/PipGoUITests
+    dependencies:
+      - target: PIP-GO
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PIPGO_BUNDLE_PREFIX).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: PIP-GO
+        TARGETED_DEVICE_FAMILY: "4"
 
   PipGoCore:
     type: framework
@@ -84,6 +133,9 @@ schemes:
         PIP-GO: all
     run:
       config: Debug
+    test:
+      targets:
+        - PipGoUITests
 
   PipGoCoreTests:
     build:

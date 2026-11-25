@@ -65,7 +65,8 @@ struct OpenTerminalIntent: AppIntent {
     static var title: LocalizedStringResource = "Open Terminal"
     static var openAppWhenRun: Bool = true
     @MainActor func perform() async throws -> some IntentResult {
-        UserDefaults.standard.set(false, forKey: "pipgo.clock.visible")
+        if let navigator = PipGoNavigator.current { navigator.showClock(false) }
+        else { PipGoNavigator.persistOpen(PipGoDeepLink()) }
         return .result()
     }
 }

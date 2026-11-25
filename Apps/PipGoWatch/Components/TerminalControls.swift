@@ -107,18 +107,27 @@ struct PipGoSubTabBar: View {
 
 struct PipGoFooter: View {
     let clock: () -> Void
+    var crownTabs = false
+    var toggleCrown: () -> Void = {}
     let chooser: () -> Void
     var body: some View {
         HStack(spacing: 2) {
             Button(action: clock) {
-                HStack(spacing: 4) {
-                    Image(systemName: "clock")
-                    TimelineView(.everyMinute) { now in Text(now.date, style: .time).monospacedDigit() }
-                }.frame(maxWidth: .infinity, minHeight: 22)
-            }.accessibilityLabel("Open PIP-GO clock")
+                TimelineView(.everyMinute) { now in
+                    Text(now.date, style: .time).monospacedDigit()
+                        .font(.system(size: 14, weight: .heavy).width(.condensed))
+                        .foregroundStyle(PipGoDesignSystem.phosphorBright)
+                }.frame(maxWidth: .infinity, minHeight: 24)
+            }.accessibilityLabel("Open PIP-GO clock").accessibilityIdentifier("pipgo.footer.clock")
+            Button(action: toggleCrown) {
+                Label(crownTabs ? "TAB" : "SCR", systemImage: "digitalcrown.arrow.clockwise")
+                    .frame(maxWidth: .infinity, minHeight: 24)
+                    .foregroundStyle(crownTabs ? PipGoDesignSystem.screen : PipGoDesignSystem.phosphor)
+                    .background(crownTabs ? PipGoDesignSystem.selection : .clear)
+            }.accessibilityLabel(crownTabs ? "Digital Crown changes tabs" : "Digital Crown scrolls")
+            .accessibilityIdentifier("pipgo.footer.crown")
             Button(action: chooser) {
-                Label("SECTIONS", systemImage: "digitalcrown.horizontal.press")
-                    .frame(maxWidth: .infinity, minHeight: 22)
+                Image(systemName: "list.bullet").frame(width: 26, height: 24)
             }.accessibilityLabel("Choose section using Digital Crown")
         }.font(TerminalRole.footer.font).buttonStyle(.plain)
             .background(PipGoDesignSystem.panelRaised)

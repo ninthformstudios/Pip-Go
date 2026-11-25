@@ -6,6 +6,7 @@ struct FieldTerminal: View {
     let tab: PipGoTab
     let section: String
     @State private var charging = false
+    @EnvironmentObject private var activity: PipGoActivityStore
     @Environment(\.scenePhase) private var phase
     @AppStorage("pipgo.timer.started") private var start = 0.0
     private enum Destination: String, Identifiable {
@@ -32,11 +33,18 @@ struct FieldTerminal: View {
             case .stat:
                 ScrollView {
                 TimelineView(.periodic(from: .now, by: 30)) { tick in
-                    let ropeSession = start != 0 && ropeMode
-                    let decision = PipGoAnimationEngine().decide(for: .init(workout: ropeSession ? .other : nil, observedMotion: motion.activity, batteryFraction: battery >= 0 ? Double(battery) : nil, reduceMotion: reduced, visibility: phase == .active ? .active : .inactive))
+                    let ropeSession = start != 0 && ropeMode && activity.workout == nil
+                    let decision = PipGoAnimationEngine().decide(for: .init(
+                        workout: activity.workout?.animationWorkout ?? (ropeSession ? .other : nil),
+                        observedMotion: motion.activity,
+                        calendarCategory: activity.calendarCategory,
+                        batteryFraction: battery >= 0 ? Double(battery) : nil,
+                        isResting: activity.workout?.isPaused == true,
+                        reduceMotion: reduced,
+                        visibility: phase == .active ? .active : .inactive))
                     VStack(spacing: 1) {
                         Button { sheet = .motionOptions } label: {
-                            VaultBoyStatus(decision: decision, ropeSession: ropeSession)
+                            VaultBoyStatus(decision: decision, ropeSession: ropeSession, detail: decision.priority > 0 ? decision.reason : nil)
                         }.frame(height: 86).buttonStyle(.plain).accessibilityHint("Configure motion tracking")
                         HStack {
                             if charging { Image(systemName: "bolt.fill").accessibilityLabel("Charging") }
@@ -57,6 +65,7 @@ struct FieldTerminal: View {
                         charging = device.batteryState == .charging
                     }
                 }.onDisappear { WKInterfaceDevice.current().isBatteryMonitoringEnabled = false }
+                WorkoutControls()
                 #if PIPGO_HEALTH
                 HealthReading()
                 #endif

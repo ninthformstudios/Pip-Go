@@ -33,9 +33,10 @@ grep -E "Executed [0-9]+ tests|Test run with" "$OUT/swift-test.log" | tail -2 | 
 
 step "XcodeGen default project" 1 xcodegen.log -- xcodegen generate --spec project.yml
 DD=DerivedData
+SIM_OK=0
 step "Build PIP-GO (watchOS Simulator, unsigned)" 1 build-sim.log -- \
   xcodebuild -project PipGo.xcodeproj -scheme PIP-GO -configuration Debug \
-  -destination 'generic/platform=watchOS Simulator' -derivedDataPath $DD CODE_SIGNING_ALLOWED=NO build
+  -destination 'generic/platform=watchOS Simulator' -derivedDataPath $DD CODE_SIGNING_ALLOWED=NO build && SIM_OK=1
 step "Build PIP-GO (watchOS device arm64, Release, unsigned)" 1 build-device.log -- \
   xcodebuild -project PipGo.xcodeproj -scheme PIP-GO -configuration Release \
   -destination 'generic/platform=watchOS' -derivedDataPath DD-device CODE_SIGNING_ALLOWED=NO build
@@ -54,6 +55,7 @@ if [ -n "$DEVAPP" ]; then
   (cd "$(dirname "$DEVAPP")" && ditto -c -k --keepParent PIP-GO.app "$OLDPWD/$OUT/PIP-GO-watchos-device-unsigned.zip")
   find "$DEVAPP" -maxdepth 3 | sed "s|$DEVAPP|PIP-GO.app|" > "$OUT/device-app-contents.txt"
 fi
+if [ $SIM_OK = 0 ]; then APP=""; fi
 if [ -z "$APP" ]; then note "- SKIP · simulator run: no simulator app was built"; exit 1; fi
 (cd "$(dirname "$APP")" && ditto -c -k --keepParent PIP-GO.app "$OLDPWD/$OUT/PIP-GO-watchsimulator.zip")
 test -s "$APP/module-registry.json" && note "- PASS · module-registry.json bundled" || { note "- FAIL · module-registry.json missing"; FAILED=1; }

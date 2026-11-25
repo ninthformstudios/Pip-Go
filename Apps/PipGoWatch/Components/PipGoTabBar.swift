@@ -30,6 +30,7 @@ struct PipGoTabBar: View {
                         .contentShape(Rectangle())
                 }.buttonStyle(.plain)
                 .accessibilityLabel(tab.accessibilityTitle)
+                .accessibilityIdentifier("pipgo.tab." + tab.title)
                 .accessibilityAddTraits(active ? .isSelected : [])
             }
         }.accessibilityElement(children: .contain)

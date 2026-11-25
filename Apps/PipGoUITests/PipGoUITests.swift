@@ -1,0 +1,87 @@
+import XCTest
+
+/// Runs on the Apple Watch SE (40mm) (2nd generation) simulator.
+/// Covers: time on first screen, touch navigation across all five tabs, Digital Crown tab mode, and restore after terminate.
+final class PipGoUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+    }
+
+    private func launch(reset: Bool) {
+        app.launchArguments = reset ? ["-pipgo-reset"] : []
+        app.launch()
+    }
+
+    private func shot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func tab(_ title: String) -> XCUIElement { app.buttons["pipgo.tab." + title] }
+
+    func test1_ClockShowsCurrentTimeOnLaunch() {
+        launch(reset: true)
+        let time = app.staticTexts["pipgo.clock.time"]
+        XCTAssertTrue(time.waitForExistence(timeout: 10))
+        let expected = [Date.now, Date.now.addingTimeInterval(-60)].map { $0.formatted(.dateTime.hour().minute()) }
+        XCTAssertTrue(expected.contains(time.label), "clock shows \(time.label), expected one of \(expected)")
+        shot("clock")
+    }
+
+    func test2_TouchNavigatesAllFiveTabs() {
+        launch(reset: true)
+        app.buttons["pipgo.clock.enter"].tap()
+        XCTAssertTrue(tab("STAT").waitForExistence(timeout: 5))
+        for title in ["INV", "DATA", "MAP", "RADIO", "STAT"] {
+            tab(title).tap()
+            XCTAssertTrue(tab(title).isSelected, "\(title) should be selected after tap")
+            shot("tab-" + title)
+        }
+        // Sub-section by touch
+        tab("DATA").tap()
+        app.buttons["LOGS"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["LOGS"].firstMatch.isSelected)
+    }
+
+    func test3_ClockShortcutOpensTab() {
+        launch(reset: true)
+        app.buttons["pipgo.clock.open.MAP"].tap()
+        XCTAssertTrue(tab("MAP").waitForExistence(timeout: 5))
+        XCTAssertTrue(tab("MAP").isSelected)
+    }
+
+    func test4_DigitalCrownChangesTabsInTabMode() {
+        launch(reset: true)
+        app.buttons["pipgo.clock.enter"].tap()
+        XCTAssertTrue(tab("STAT").waitForExistence(timeout: 5))
+        app.buttons["pipgo.footer.crown"].tap()
+        let start = ["STAT", "INV", "DATA", "MAP", "RADIO"].first { tab($0).isSelected }
+        for _ in 0..<12 {
+            XCUIDevice.shared.rotateDigitalCrown(delta: 0.5)
+            if let now = ["STAT", "INV", "DATA", "MAP", "RADIO"].first(where: { tab($0).isSelected }), now != start { break }
+        }
+        let end = ["STAT", "INV", "DATA", "MAP", "RADIO"].first { tab($0).isSelected }
+        XCTAssertNotEqual(start, end, "Crown rotation in TAB mode should move to another tab")
+        shot("crown-" + (end ?? "none"))
+        app.buttons["pipgo.footer.crown"].tap() // back to SCROLL mode
+    }
+
+    func test5_NavigationRestoresAfterTerminate() {
+        launch(reset: true)
+        app.buttons["pipgo.clock.enter"].tap()
+        XCTAssertTrue(tab("RADIO").waitForExistence(timeout: 5))
+        tab("RADIO").tap()
+        app.buttons["SIGNALS"].firstMatch.tap()
+        app.terminate()
+        launch(reset: false)
+        XCTAssertTrue(tab("RADIO").waitForExistence(timeout: 10), "terminal, not clock, is restored")
+        XCTAssertTrue(tab("RADIO").isSelected)
+        XCTAssertTrue(app.buttons["SIGNALS"].firstMatch.isSelected)
+        shot("restored-RADIO-SIGNALS")
+    }
+}
