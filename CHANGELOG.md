@@ -2,6 +2,19 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.5.0 · daily-use build and native verification
+
+- First native build. Xcode 26.6 on a GitHub-hosted macOS runner builds the watchOS simulator app, the unsigned arm64 device app and the Health and Weather variants. 44 Swift core tests run on the same runner. `tools/ci-watch.sh` reproduces this on any Mac.
+- Fixed the 0.4.1 blockers: a missing AppIcon (new original terminal icon) and the conflict between `WKWatchOnly` and `WKRunsIndependentlyOfCompanionApp` that prevented installation.
+- Saved navigation (`PipGoNavigator`): tab, section and clock flag are stored as one record on every change, migrated from the 0.4.1 keys. Settings › On return chooses last screen, clock after 2 min, clock after 1 hr or always clock.
+- The time is always visible: the clock screen leads with it, and every terminal screen carries it in the footer.
+- Digital Crown TAB mode steps through all 14 tab/section stops with detents and haptics. SCROLL mode keeps list scrolling. Toggle it in the footer or by long-pressing the rail.
+- `pipgo://` deep links. A WidgetKit complication bundle (Terminal, STAT, INV, DATA, MAP, RADIO) in circular, corner, rectangular and inline families opens PIP-GO in one tap.
+- Workout animations: start Walk, Run, Cycle, Strength, Swim or Other in STAT › STATUS. The session persists, and the Health build records an `HKWorkoutSession`. Calendar animations are opt-in, use EventKit and are classified on-device.
+- `PipGoArtwork` maps every engine animation to frames, cadence and an SF Symbol prop.
+- watchOS UI tests: time on launch, touch across all tabs, Crown TAB mode, restore after terminate.
+- Jailbroken-watch edition: host-agnostic `PIP-GO.theme`, a working host preview with automated checks, and a missing-dependency report. No compatible host exists for S8 on watchOS 26.6.1.
+
 ## 0.4.1 · Vault Boy restored
 
 Restored Vault Boy as the default STATUS animation from the 0.3.1 personal handoff. Walking uses eight frames. Starting the jump-rope timer selects the four-frame rope sequence.
