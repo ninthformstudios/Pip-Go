@@ -1,0 +1,120 @@
+{
+  "schema": "pipgo-theme/1",
+  "name": "PIP-GO",
+  "version": "0.5.0",
+  "target": {
+    "model": "Apple Watch SE (2nd generation) 40 mm",
+    "display": {
+      "width": 324,
+      "height": 394,
+      "scale": 2
+    },
+    "watchOS": "26.6.1",
+    "alwaysOn": false
+  },
+  "host": {
+    "status": "none-available",
+    "requires": [
+      "public jailbreak for Apple S8 on watchOS 26.6.1",
+      "tweak injection into the face/launcher process on watchOS",
+      "a theme host that loads this manifest (or a port of an iOS theme engine)"
+    ]
+  },
+  "tokens": {
+    "phosphor": "#18EE35",
+    "selection": "#70FA7C",
+    "phosphorBright": "#A3FFAC",
+    "phosphorDim": "#79BA80",
+    "rule": "#137C29",
+    "warning": "#FFC238",
+    "screen": "#061008",
+    "panel": "#08120A",
+    "panelRaised": "#123719"
+  },
+  "tabs": [
+    {
+      "id": "STAT",
+      "sections": [
+        "STATUS",
+        "SPECIAL",
+        "PERKS"
+      ]
+    },
+    {
+      "id": "INV",
+      "sections": [
+        "APPS"
+      ]
+    },
+    {
+      "id": "DATA",
+      "sections": [
+        "QUESTS",
+        "WORKSHOPS",
+        "STATS",
+        "LOGS"
+      ]
+    },
+    {
+      "id": "MAP",
+      "sections": [
+        "WORLD",
+        "LOCAL",
+        "COMPASS"
+      ]
+    },
+    {
+      "id": "RADIO",
+      "sections": [
+        "NOW PLAYING",
+        "LIBRARY",
+        "SIGNALS"
+      ]
+    }
+  ],
+  "layers": {
+    "wallpaper": "layers/wallpaper.png",
+    "clockPreview": "layers/face-clock.png",
+    "rail": {
+      "STAT": "layers/rail-STAT.png",
+      "INV": "layers/rail-INV.png",
+      "DATA": "layers/rail-DATA.png",
+      "MAP": "layers/rail-MAP.png",
+      "RADIO": "layers/rail-RADIO.png"
+    },
+    "complicationGlyph": "layers/complication-glyph.png",
+    "icon": "icons/AppIcon.png"
+  },
+  "behaviour": {
+    "onWake": "clock",
+    "clock": {
+      "format": "HH:mm",
+      "font": "condensed heavy",
+      "refresh": "on wake and every minute"
+    },
+    "returnPolicyOptions": [
+      "lastScreen",
+      "clockAfterTwoMinutes",
+      "clockAfterOneHour",
+      "alwaysClock"
+    ],
+    "defaultReturnPolicy": "clockAfterTwoMinutes",
+    "crown": {
+      "modes": [
+        "scroll",
+        "tab"
+      ],
+      "tabStops": 14
+    },
+    "exitToStock": [
+      "long-press the PIP-GO face, then swipe to a stock face",
+      "host kill switch: disable the theme in the host settings",
+      "safe mode / reboot without tweaks"
+    ]
+  },
+  "deepLinks": {
+    "terminal": "pipgo://open",
+    "tab": "pipgo://open?tab={tab}&section={section}",
+    "clock": "pipgo://clock"
+  }
+}

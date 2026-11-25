@@ -32,9 +32,10 @@
     ],
     "hardware": [],
     "operations": [
+      "Start a PIP-GO workout that animates STATUS",
       "Read workout history"
     ],
-    "explanation": "Recorded workouts require a readable Health store. Start system workouts in Workout.",
+    "explanation": "Start Walk, Run, Cycle, Strength, Swim or Other in STAT › STATUS; Vault Boy switches animation and elapsed time survives relaunch. The Health build records it to Health. Workouts started in Apple's Workout app are not visible to third-party apps while running.",
     "handoff": null
   },
   {
@@ -392,9 +393,10 @@
     ],
     "hardware": [],
     "operations": [
-      "View upcoming events"
+      "View upcoming events",
+      "Opt-in calendar animations"
     ],
-    "explanation": "Calendar access is requested when opening the agenda.",
+    "explanation": "Calendar access is requested when opening the agenda or enabling calendar animations. The current or next event is classified on-device as work, medical, birthday or personal.",
     "handoff": null
   },
   {

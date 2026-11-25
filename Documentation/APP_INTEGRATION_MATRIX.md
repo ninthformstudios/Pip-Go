@@ -1,11 +1,11 @@
-# Application integration matrix · 0.4.1
+# Application integration matrix · 0.5.0
 
 Scope is for the native implementation targeting the SE 2. DIRECT and PARTIAL describe code paths, not hardware validation. UNAVAILABLE includes hardware exclusions and services outside this build. No system transition has been verified on the owner’s watch. The default build gates HealthKit and WeatherKit. The browser provides its own smaller set of demonstrable actions.
 
 | # | Apple app | Tab / category | Type | Function and boundary | Permission or build | Hardware / connection |
 |---:|---|---|---|---|---|---|
 | 1 | Activity | STAT / ACTIVITY | PARTIAL | Read steps today. Core Motion reports steps recorded today when you request access. | Motion and Fitness | Motion sensors |
-| 2 | Workout | STAT / WORKOUT | PARTIAL | Read workout history. Recorded workouts require a readable Health store. Start system workouts in Workout. | Health read | — |
+| 2 | Workout | STAT / WORKOUT | PARTIAL | Start a PIP-GO workout (Walk, Run, Cycle, Strength, Swim, Other) that drives the STATUS animation and survives relaunch; the Health build records it as an HKWorkoutSession. Read workout history. Sessions running in Apple's Workout app are not observable. | Health read/write (Health build) | Motion sensors |
 | 3 | Heart Rate | STAT / HEART | PARTIAL | Read timestamped heart rate. This is a stored sample. Use Heart Rate for an on-demand measurement. | Health read | Optical heart sensor |
 | 4 | Sleep | STAT / SLEEP | PARTIAL | Read recorded sleep. Sleep history depends on recorded samples and read access. | Health read | — |
 | 5 | Mindfulness | STAT / MIND | PARTIAL | Read latest mindful session. Health records supply session history. Guided sessions live in Mindfulness. | Health read | — |
@@ -27,7 +27,7 @@ Scope is for the native implementation targeting the SE 2. DIRECT and PARTIAL de
 | 21 | Settings | INV / CONFIGURATION | PARTIAL | Configure terminal appearance and haptics. These controls apply to PIP-GO. Use Settings for watch-wide preferences. | — | — |
 | 22 | App Store | INV / SOFTWARE | UNAVAILABLE | Use App Store on your watch to install or update applications. | — | — |
 | 23 | Tips | INV / MANUAL | PARTIAL | Read the PIP-GO controls guide. The field manual describes this terminal. Apple publishes its own Tips. | — | — |
-| 24 | Calendar | DATA / SCHEDULE | PARTIAL | View upcoming events. Calendar access is requested when opening the agenda. | Calendar read | — |
+| 24 | Calendar | DATA / SCHEDULE | PARTIAL | View upcoming events. Opt-in calendar animations: the current or next event (15 min lead) is classified on-device as work, medical, birthday or personal and changes the STATUS animation. | Calendar read | — |
 | 25 | Reminders | DATA / QUESTS | PARTIAL | View incomplete reminders. Apple reminders are read-only here. PIP-GO quests are stored separately. | Reminders read | — |
 | 26 | Notes | DATA / NOTES | DIRECT | Write and read local notes. Notes live in the PIP-GO field journal. | — | — |
 | 27 | Phone | DATA / COMMS | PARTIAL | Prepare call for system confirmation. WatchKit documents tel: dispatch. Physical watch confirmation remains pending. | — | Call-capable watch connection |
@@ -58,3 +58,12 @@ Scope is for the native implementation targeting the SE 2. DIRECT and PARTIAL de
 | 52 | Translate | RADIO / TRANSLATOR | UNAVAILABLE | Use Translate for supported languages on your watch. No translation service is connected. | — | — |
 
 Apple documents system-confirmed communication through WatchKit and directions through MapKit. The entries remain PARTIAL while physical testing is pending. [WKApplication.openSystemURL](https://developer.apple.com/documentation/watchkit/wkapplication/opensystemurl(_:)) · [MapKit openInMaps](https://developer.apple.com/documentation/mapkit/mkmapitem/openinmaps(launchoptions:)) · [SE 2 specifications](https://support.apple.com/en-us/111853)
+
+## Watch-face entry points (0.5.0)
+
+Not one of the 52 apps, but part of the daily-use path:
+
+| Surface | Type | What it does | Verification |
+|---|---|---|---|
+| PIP-GO complication (6 variants: Terminal, STAT, INV, DATA, MAP, RADIO) | DIRECT | WidgetKit accessory circular/corner/rectangular/inline. One tap opens PIP-GO at the saved screen or the named tab via `pipgo://`. The face keeps drawing the time. | Built and embedded on the simulator. Adding it to a face needs your watch. |
+| App Shortcut "Open PIP-GO terminal" | DIRECT | Opens the terminal (skips the clock screen) | Built; Siri phrase needs device |

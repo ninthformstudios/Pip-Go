@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIP-GO theme · host preview</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111;font:14px system-ui,sans-serif;color:#ccc}
+.rig{display:grid;gap:10px;justify-items:center}
+#case{width:348px;padding:14px;border-radius:52px;background:linear-gradient(135deg,#3a3f3b,#1b1e1c);box-shadow:0 20px 50px #000a;position:relative}
+#crown{position:absolute;right:-10px;top:96px;width:14px;height:44px;border-radius:5px;background:#5b605c;cursor:ns-resize}
+#side{position:absolute;right:-6px;top:170px;width:8px;height:56px;border-radius:3px;background:#4b504c;cursor:pointer}
+#screen{width:324px;height:394px;border-radius:38px;overflow:hidden;position:relative;background:#000;--s:1}
+#screen *{box-sizing:border-box}
+.layer{position:absolute;inset:0}
+#stock{display:grid;place-items:center;background:#000;color:#fff;font:600 64px -apple-system,system-ui,sans-serif}
+#stock small{display:block;font-size:15px;color:#f90;text-align:center}
+#off{background:#000;z-index:9}
+.mono{font-family:"DejaVu Sans Mono",Menlo,Consolas,monospace}
+#theme{color:var(--phosphor);font-family:"DejaVu Sans",system-ui,sans-serif;background-size:cover}
+#theme::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,#0000001a 2px 3px)}
+.clock{padding:14px;display:flex;flex-direction:column;height:100%;gap:6px}
+.clock h1{margin:0;font-size:22px;border-bottom:2px solid var(--rule);padding-bottom:6px}
+#time{font-weight:800;font-size:92px;line-height:1;color:var(--phosphorBright);text-align:center;letter-spacing:-3px}
+#date{text-align:center;font-weight:700;font-size:20px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+#enter{background:var(--selection);color:var(--screen);font-weight:800;font-size:19px;text-align:left;padding:8px 10px}
+.shortcuts{display:flex;gap:3px}.shortcuts button{flex:1;border:2px solid var(--rule);font-weight:800;font-size:15px;padding:12px 0}
+.terminal{display:none;flex-direction:column;height:100%;padding:8px 8px 6px}
+#rail{display:flex;border-bottom:2px solid var(--phosphor)}
+#rail button{flex:1;font-weight:800;font-size:18px;padding:6px 0 3px;border:2px solid transparent;border-bottom:0}
+#rail button[aria-selected=true]{color:var(--phosphorBright);border-color:var(--phosphor);margin-bottom:-2px;background:var(--screen)}
+#rail.crown{outline:2px solid var(--phosphorBright)}
+#subs{display:flex;gap:10px;overflow:hidden;padding:6px 2px;font-weight:700;font-size:14px}
+#subs button{color:var(--phosphorDim)}#subs button[aria-current=true]{color:var(--phosphorBright)}
+#panel{flex:1;overflow:auto;border-top:1px solid var(--rule);padding:6px 2px;font-size:15px}
+#panel .row{display:flex;justify-content:space-between;padding:7px 4px}#panel .row.sel{background:var(--selection);color:var(--screen)}
+#footer{display:flex;background:var(--panelRaised);font-weight:800}
+#footer>*{flex:1;text-align:center;padding:6px 0}#ftime{color:var(--phosphorBright);font-size:20px}
+#fcrown[aria-pressed=true]{background:var(--selection);color:var(--screen)}
+.controls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:420px}
+.controls button{border:1px solid #555;padding:5px 8px;border-radius:6px;color:#ddd}
+#log{width:400px;height:120px;overflow:auto;background:#000;color:#8f8;font:11px monospace;padding:6px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="rig">
+  <div id="case">
+    <div id="crown" title="Digital Crown: mouse wheel over the watch, or ↑/↓"></div>
+    <div id="side" title="Side button"></div>
+    <div id="screen" class="mono">
+      <div id="stock" class="layer" hidden><div>10:09<small>STOCK FACE</small></div></div>
+      <div id="theme" class="layer">
+        <div class="clock" id="clockView">
+          <h1>PIP-GO</h1>
+          <div id="time" data-testid="time">--:--</div>
+          <div id="date"></div>
+          <button id="enter">ENTER TERMINAL ›</button>
+          <div class="shortcuts" id="shortcuts"></div>
+        </div>
+        <div class="terminal" id="terminalView">
+          <div id="rail" role="tablist"></div>
+          <div id="subs"></div>
+          <div id="panel"></div>
+          <div id="footer"><button id="ftime"></button><button id="fcrown" aria-pressed="false">⟲ SCR</button></div>
+        </div>
+      </div>
+      <div id="off" class="layer" hidden></div>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="wristDown">Lower wrist</button>
+    <button id="wristUp">Raise wrist</button>
+    <button id="away">Leave 3 min</button>
+    <button id="exitStock">Return to stock face</button>
+    <button id="enable">Enable PIP-GO theme</button>
+  </div>
+  <div id="log" aria-live="polite"></div>
+</div>
+<script>
+// Host preview: simulates what a watch theme host would do with PIP-GO.theme/theme.json.
+// It loads the same manifest a real host would and drives wake, touch, Crown and exit-to-stock.
+const $ = s => document.querySelector(s);
+const log = m => { $('#log').textContent += new Date().toISOString().slice(11,19) + '  ' + m + '\n'; $('#log').scrollTop = 1e9; };
+const store = window.localStorage;
+let theme, state, clockOverride = null, crownAcc = 0;
+const now = () => clockOverride ?? new Date();
+const fmt = d => d.toTimeString().slice(0,5);
+
+async function boot() {
+  theme = await (await fetch('../PIP-GO.theme/theme.json')).json();
+  for (const [k,v] of Object.entries(theme.tokens)) document.documentElement.style.setProperty('--'+k, v);
+  $('#theme').style.backgroundImage = `url(../PIP-GO.theme/${theme.layers.wallpaper})`;
+  state = JSON.parse(store.getItem('pipgo.theme.state') || 'null') ||
+    { enabled: true, view: 'clock', tab: 'STAT', sections: {}, crown: 'scroll', policy: theme.behaviour.defaultReturnPolicy, sleptAt: null };
+  $('#shortcuts').innerHTML = theme.tabs.map(t => `<button data-tab="${t.id}">${t.id}</button>`).join('');
+  $('#rail').innerHTML = theme.tabs.map(t => `<button role="tab" data-tab="${t.id}">${t.id}</button>`).join('');
+  log(`loaded ${theme.name} ${theme.version} for ${theme.target.model}, watchOS ${theme.target.watchOS}; host status: ${theme.host.status}`);
+  wake('launch');
+  setInterval(render, 1000);
+}
+const save = () => store.setItem('pipgo.theme.state', JSON.stringify(state));
+const tabOf = id => theme.tabs.find(t => t.id === id);
+const section = () => { const t = tabOf(state.tab); return t.sections.includes(state.sections[t.id]) ? state.sections[t.id] : t.sections[0]; };
+const stops = () => theme.tabs.flatMap(t => t.sections.map(s => [t.id, s]));
+
+function open(tab, sec) { state.tab = tab; if (sec) state.sections[tab] = sec; state.view = 'terminal'; save(); render(); log(`open ${tab} › ${section()}`); }
+function render() {
+  $('#stock').hidden = state.enabled; $('#theme').hidden = !state.enabled;
+  const d = now();
+  $('#time').textContent = fmt(d);
+  $('#date').textContent = d.toDateString().slice(0,10).toUpperCase();
+  $('#ftime').textContent = fmt(d);
+  $('#stock div').firstChild.textContent = fmt(d);
+  $('#clockView').style.display = state.view === 'clock' ? 'flex' : 'none';
+  $('#terminalView').style.display = state.view === 'terminal' ? 'flex' : 'none';
+  $('#enter').textContent = `ENTER TERMINAL · ${state.tab} ›`;
+  for (const b of document.querySelectorAll('#rail button')) b.setAttribute('aria-selected', b.dataset.tab === state.tab);
+  $('#rail').classList.toggle('crown', state.crown === 'tab');
+  $('#fcrown').setAttribute('aria-pressed', state.crown === 'tab'); $('#fcrown').textContent = state.crown === 'tab' ? '⟲ TAB' : '⟲ SCR';
+  const t = tabOf(state.tab);
+  $('#subs').innerHTML = t.sections.map(s => `<button data-sec="${s}" aria-current="${s === section()}">${s}</button>`).join('');
+  $('#panel').innerHTML = `<div class="row sel"><span>${section()}</span><span>›</span></div>` +
+    ['Same layout as the SwiftUI edition', 'Crown: scroll / tab stops', 'Tap a tab to switch'].map(r => `<div class="row"><span>${r}</span></div>`).join('');
+}
+function wake(reason) {
+  $('#off').hidden = true;
+  if (!state.enabled) { log(`wake (${reason}): stock face shown, PIP-GO theme disabled`); render(); return; }
+  const away = state.sleptAt ? (now() - new Date(state.sleptAt)) / 1000 : Infinity;
+  const limits = { lastScreen: Infinity, clockAfterTwoMinutes: 120, clockAfterOneHour: 3600, alwaysClock: 0 };
+  if (theme.behaviour.onWake === 'clock' && (reason === 'launch' ? state.view !== 'terminal' : away >= limits[state.policy])) state.view = 'clock';
+  state.sleptAt = null; save(); render();
+  log(`wake (${reason}): shows ${state.view === 'clock' ? 'clock ' + $('#time').textContent : state.tab + ' › ' + section() + ' (time in footer ' + $('#ftime').textContent + ')'}`);
+}
+function sleep() { $('#off').hidden = false; state.sleptAt = now().toISOString(); save(); log('wrist down: display off'); }
+function crown(steps) {
+  if (state.view !== 'terminal') { log('crown on clock: no-op (face shows time)'); return; }
+  if (state.crown === 'scroll') { $('#panel').scrollTop += steps * 20; log(`crown scroll ${steps > 0 ? 'down' : 'up'}`); return; }
+  const all = stops(); let i = all.findIndex(([t, s]) => t === state.tab && s === section());
+  i = Math.max(0, Math.min(all.length - 1, i + steps)); open(...all[i]);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) open(b.dataset.tab);
+  else if (b.dataset.sec) open(state.tab, b.dataset.sec);
+});
+$('#enter').onclick = () => open(state.tab);
+$('#ftime').onclick = () => { state.view = 'clock'; save(); render(); log('footer time → clock'); };
+$('#fcrown').onclick = () => { state.crown = state.crown === 'tab' ? 'scroll' : 'tab'; save(); render(); log('crown mode ' + state.crown); };
+$('#screen').addEventListener('wheel', e => { e.preventDefault(); crownAcc += e.deltaY; if (Math.abs(crownAcc) >= 60) { crown(Math.sign(crownAcc)); crownAcc = 0; } }, { passive: false });
+document.addEventListener('keydown', e => { if (e.key === 'ArrowDown') crown(1); if (e.key === 'ArrowUp') crown(-1); });
+$('#wristDown').onclick = sleep;
+$('#wristUp').onclick = () => wake('wrist raise');
+$('#away').onclick = () => { sleep(); state.sleptAt = new Date(now() - 180000).toISOString(); save(); wake('wrist raise after 3 min'); };
+$('#exitStock').onclick = () => { state.enabled = false; save(); render(); log('exit: theme disabled, stock face restored (' + theme.behaviour.exitToStock[1] + ')'); };
+$('#enable').onclick = () => { state.enabled = true; state.view = 'clock'; save(); render(); log('theme enabled'); };
+$('#side').onclick = () => log('side button: Apple-owned (Control Center / Wallet); theme does not intercept');
+$('#crown').onclick = () => log('Crown press: host returns to the theme clock / launcher');
+window.pipgoPreview = { setClock: d => { clockOverride = d && new Date(d); render(); }, state: () => ({ ...state, section: section() }) };
+boot();
+</script>
+</body>
+</html>
