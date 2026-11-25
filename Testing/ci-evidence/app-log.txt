@@ -1,0 +1,8 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-11-25 22:33:51.571 Df PIP-GO[9768:87a7] [pipgo:navigation] restored tab=STAT section=STATUS clock=true
+2026-11-25 22:33:51.933 Df PIP-GO[9768:87a7] [pipgo:navigation] active policy=lastScreen clockForced=false tab=STAT
+2026-11-25 22:34:20.983 Df PIP-GO[9768:87a7] [pipgo:navigation] active policy=lastScreen clockForced=false tab=STAT
+2026-11-25 22:34:21.352 Df PIP-GO[9768:87a7] [pipgo:navigation] active policy=lastScreen clockForced=false tab=STAT
+2026-11-25 22:34:25.005 Df PIP-GO[11637:99ea] [pipgo:navigation] restored tab=STAT section=STATUS clock=true
+2026-11-25 22:34:25.134 Df PIP-GO[11637:99ea] [pipgo:navigation] active policy=lastScreen clockForced=false tab=STAT
