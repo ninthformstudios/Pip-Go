@@ -18,7 +18,7 @@ struct FieldTerminal: View {
     @AppStorage("pipgo.motion.optIn") private var motionEnabled = false
     @AppStorage("pipgo.timer.rope") private var ropeMode = false
     @State private var battery: Float = -1
-    @State private var pedometer = CMPedometer()
+    @State private var pedometer: CMPedometer?  // created on tap so opening STAT never prompts
     @State private var steps = "Read steps today"
     @Environment(\.accessibilityReduceMotion) private var reduced
     private var batteryLabel: String { battery < 0 ? "READING…" : "\(Int((battery * 100).rounded()))%" }
@@ -52,7 +52,9 @@ struct FieldTerminal: View {
                             Button(steps) {
                                 guard CMPedometer.isStepCountingAvailable() else { steps = "Steps unavailable"; return }
                                 let now = Date.now
-                                pedometer.queryPedometerData(from: Calendar.current.startOfDay(for: now), to: now) { sample, _ in
+                                let counter = pedometer ?? CMPedometer()
+                                pedometer = counter
+                                counter.queryPedometerData(from: Calendar.current.startOfDay(for: now), to: now) { sample, _ in
                                     let label = sample.map { "Steps " + $0.numberOfSteps.stringValue } ?? "Steps unavailable"
                                     DispatchQueue.main.async { steps = label }
                                 }

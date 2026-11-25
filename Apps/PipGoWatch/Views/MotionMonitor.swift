@@ -5,12 +5,13 @@ import SwiftUI
 final class MotionMonitor: ObservableObject {
     @Published private(set) var activity: PipGoObservedMotion?
     @Published private(set) var status = ""
-    private let manager = CMMotionActivityManager()
+    /// Created only after the wearer opts in, so no Motion & Fitness prompt appears unasked.
+    private var manager: CMMotionActivityManager?
     private var generation = UUID()
 
     func stop() {
         generation = UUID()
-        manager.stopActivityUpdates()
+        manager?.stopActivityUpdates()
         activity = nil
         status = ""
     }
@@ -22,6 +23,8 @@ final class MotionMonitor: ObservableObject {
         guard permission != .denied && permission != .restricted else { status = "Motion access off"; return }
         let token = generation
         status = "Waiting for motion"
+        let manager = self.manager ?? CMMotionActivityManager()
+        self.manager = manager
         manager.startActivityUpdates(to: .main) { [weak self] sample in
             let observed: PipGoObservedMotion?
             if let sample, sample.confidence != .low {

@@ -28,7 +28,7 @@ struct ServiceModuleView: View {
 }
 
 private struct StepReading: View {
-    @State private var sensor = CMPedometer()
+    @State private var sensor: CMPedometer?  // created on tap so opening the screen never prompts
     @State private var message = ""
     @State private var busy = false
 
@@ -44,7 +44,9 @@ private struct StepReading: View {
         let now = Date.now
         busy = true
         message = "Reading…"
-        sensor.queryPedometerData(from: Calendar.current.startOfDay(for: now), to: now) { sample, _ in
+        let pedometer = sensor ?? CMPedometer()
+        sensor = pedometer
+        pedometer.queryPedometerData(from: Calendar.current.startOfDay(for: now), to: now) { sample, _ in
             let result = sample.map { "\($0.numberOfSteps) steps · " + $0.endDate.formatted(date: .abbreviated, time: .shortened) }
             DispatchQueue.main.async {
                 busy = false
