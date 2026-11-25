@@ -1,0 +1,122 @@
+#!/bin/bash
+# Build, test, install and exercise PIP-GO on a watchOS simulator (Apple Watch SE 40 mm 2nd gen).
+# Runs on any Mac with Xcode 26+ and XcodeGen. Every step is logged to $OUT; failures are recorded
+# rather than hidden, and the script exits non-zero if a required step failed.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+OUT=${OUT:-ci-out}
+mkdir -p "$OUT/screens"
+SUMMARY="$OUT/summary.md"
+: > "$SUMMARY"
+FAILED=0
+note() { echo "$*" | tee -a "$SUMMARY"; }
+step() { # step <name> <required:1|0> <log> -- command...
+  local name=$1 required=$2 log=$3; shift 4
+  local t0=$(date +%s)
+  "$@" > "$OUT/$log" 2>&1; local rc=$?
+  local dt=$(( $(date +%s) - t0 ))
+  if [ $rc -eq 0 ]; then note "- PASS · $name (${dt}s) · $log"
+  else
+    note "- FAIL($rc) · $name (${dt}s) · $log"
+    grep -m 20 -E "error:|Test Case .* failed|FAIL" "$OUT/$log" | sed 's/^/    /' | tee -a "$SUMMARY"
+    [ "$required" = 1 ] && FAILED=1
+  fi
+  return $rc
+}
+
+note "# PIP-GO watch evidence · $(date -u +%FT%TZ) · commit ${GITHUB_SHA:-$(git rev-parse --short HEAD)}"
+{ sw_vers; uname -m; xcodebuild -version; xcodebuild -showsdks; xcrun simctl list runtimes; } > "$OUT/toolchain.txt" 2>&1
+note "- Toolchain: $(xcodebuild -version | tr '\n' ' ')"
+
+step "Swift package tests (PipGoCore, macOS host)" 1 swift-test.log -- swift test
+grep -E "Executed [0-9]+ tests|Test run with" "$OUT/swift-test.log" | tail -2 | sed 's/^/    /' | tee -a "$SUMMARY"
+
+step "XcodeGen default project" 1 xcodegen.log -- xcodegen generate --spec project.yml
+DD=DerivedData
+step "Build PIP-GO (watchOS Simulator, unsigned)" 1 build-sim.log -- \
+  xcodebuild -project PipGo.xcodeproj -scheme PIP-GO -configuration Debug \
+  -destination 'generic/platform=watchOS Simulator' -derivedDataPath $DD CODE_SIGNING_ALLOWED=NO build
+step "Build PIP-GO (watchOS device arm64, Release, unsigned)" 1 build-device.log -- \
+  xcodebuild -project PipGo.xcodeproj -scheme PIP-GO -configuration Release \
+  -destination 'generic/platform=watchOS' -derivedDataPath DD-device CODE_SIGNING_ALLOWED=NO build
+
+for variant in health weather; do
+  step "XcodeGen $variant variant" 0 xcodegen-$variant.log -- xcodegen generate --spec $variant-project.yml
+  proj=$( [ $variant = health ] && echo PipGoHealth || echo PipGoWeather )
+  step "Build $variant variant (Simulator, unsigned)" 0 build-$variant.log -- \
+    xcodebuild -project $proj.xcodeproj -scheme PIP-GO -destination 'generic/platform=watchOS Simulator' \
+    -derivedDataPath DD-$variant CODE_SIGNING_ALLOWED=NO build
+done
+
+APP=$(find $DD/Build/Products -path '*watchsimulator*' -name 'PIP-GO.app' -type d -print -quit)
+DEVAPP=$(find DD-device/Build/Products -path '*watchos*' -name 'PIP-GO.app' -type d -print -quit)
+if [ -n "$DEVAPP" ]; then
+  (cd "$(dirname "$DEVAPP")" && ditto -c -k --keepParent PIP-GO.app "$OLDPWD/$OUT/PIP-GO-watchos-device-unsigned.zip")
+  find "$DEVAPP" -maxdepth 3 | sed "s|$DEVAPP|PIP-GO.app|" > "$OUT/device-app-contents.txt"
+fi
+if [ -z "$APP" ]; then note "- SKIP · simulator run: no simulator app was built"; exit 1; fi
+(cd "$(dirname "$APP")" && ditto -c -k --keepParent PIP-GO.app "$OLDPWD/$OUT/PIP-GO-watchsimulator.zip")
+test -s "$APP/module-registry.json" && note "- PASS · module-registry.json bundled" || { note "- FAIL · module-registry.json missing"; FAILED=1; }
+ls "$APP/PlugIns" 2>/dev/null | sed 's/^/    embedded: /' | tee -a "$SUMMARY"
+BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+
+# ---- Simulator: Apple Watch SE (40mm) (2nd generation) ----
+RUNTIME=$(xcrun simctl list runtimes -j | /usr/bin/python3 -c 'import json,sys
+r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="watchOS" and x["isAvailable"]]
+r.sort(key=lambda x:[int(p) for p in x["version"].split(".")]); print(r[-1]["identifier"] if r else "")')
+if [ -z "$RUNTIME" ]; then
+  step "Download watchOS simulator runtime" 0 runtime-download.log -- xcodebuild -downloadPlatform watchOS
+  RUNTIME=$(xcrun simctl list runtimes -j | /usr/bin/python3 -c 'import json,sys
+r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="watchOS" and x["isAvailable"]]
+print(r[-1]["identifier"] if r else "")')
+fi
+DEVTYPE=$(xcrun simctl list devicetypes -j | /usr/bin/python3 -c 'import json,sys
+t=json.load(sys.stdin)["devicetypes"]
+m=[d for d in t if "SE" in d["name"] and "40mm" in d["name"] and "2nd" in d["name"]]
+print(m[0]["identifier"] if m else "")')
+note "- Simulator runtime: ${RUNTIME:-none} · device type: ${DEVTYPE:-none}"
+if [ -z "$RUNTIME" ] || [ -z "$DEVTYPE" ]; then note "- SKIP · simulator run: runtime or SE 40mm device type unavailable"; exit $FAILED; fi
+UDID=$(xcrun simctl create "PIP-GO SE 40mm" "$DEVTYPE" "$RUNTIME")
+xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > "$OUT/boot.log" 2>&1
+xcrun simctl status_bar "$UDID" override --time 10:09 >/dev/null 2>&1 || true
+step "Install on SE 40mm simulator" 1 install.log -- xcrun simctl install "$UDID" "$APP"
+shot() { sleep "${2:-3}"; xcrun simctl io "$UDID" screenshot "$OUT/screens/$1.png" >/dev/null 2>&1 && note "    screenshot: screens/$1.png"; }
+prefs() { local c; c=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data 2>/dev/null) && \
+  plutil -p "$c/Library/Preferences/$BUNDLE.plist" > "$OUT/prefs-$1.txt" 2>&1; }
+
+step "Cold launch" 1 launch-1.log -- xcrun simctl launch "$UDID" "$BUNDLE"
+shot 01-cold-launch 5
+# Deep links (same URLs the complication uses)
+for target in "stat/STATUS" "inv/APPS" "data/QUESTS" "map/WORLD" "radio/NOW%20PLAYING" "data/LOGS"; do
+  tab=${target%%/*}; sec=${target#*/}
+  step "Open pipgo://open?tab=$tab&section=$sec" 0 openurl-$tab.log -- xcrun simctl openurl "$UDID" "pipgo://open?tab=$tab&section=$sec"
+  shot "02-link-${tab}-$(echo "$sec" | tr -cd 'A-Za-z')" 3
+done
+prefs before-leave
+# Leave the app for another app, then return (warm resume)
+LEFT=""
+for other in com.apple.NanoAlarm com.apple.NanoWorldClock com.apple.NanoSettings com.apple.NanoTimer com.apple.NanoCompass.watchkitapp; do
+  if xcrun simctl launch "$UDID" "$other" > "$OUT/leave.log" 2>&1; then LEFT=$other; break; fi
+done
+note "- Left PIP-GO for: ${LEFT:-no system app could be launched}"
+shot 03-other-app 3
+step "Return to PIP-GO (warm resume)" 1 launch-2.log -- xcrun simctl launch "$UDID" "$BUNDLE"
+shot 04-warm-resume 3
+prefs after-return
+# Terminate and relaunch (cold restore of saved navigation)
+xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
+step "Relaunch after terminate" 1 launch-3.log -- xcrun simctl launch "$UDID" "$BUNDLE"
+shot 05-cold-restore 5
+prefs after-relaunch
+xcrun simctl spawn "$UDID" log show --last 5m --predicate "subsystem == 'pipgo'" --style compact > "$OUT/app-log.txt" 2>&1 || true
+
+# UI tests (touch + Crown) when the scheme has a test target
+if grep -q "PipGoUITests" project.yml; then
+  step "UI tests on SE 40mm simulator" 1 uitest.log -- xcodebuild test -project PipGo.xcodeproj -scheme PIP-GO \
+    -destination "platform=watchOS Simulator,id=$UDID" -derivedDataPath $DD CODE_SIGNING_ALLOWED=NO \
+    -resultBundlePath "$OUT/uitests.xcresult"
+  grep -E "Test Case .*(passed|failed)" "$OUT/uitest.log" | sed 's/^/    /' | tee -a "$SUMMARY"
+fi
+note ""
+note "Overall: $([ $FAILED = 0 ] && echo PASS || echo FAIL)"
+exit $FAILED

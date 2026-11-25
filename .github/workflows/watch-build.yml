@@ -1,0 +1,31 @@
+name: watchOS build and simulator evidence
+
+on:
+  push:
+    branches: ["claude/**", "main"]
+  workflow_dispatch:
+
+concurrency:
+  group: watch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    # GitHub-hosted macOS runner. Uses included Actions minutes only; no paid services.
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build, test and capture simulator evidence
+        run: bash tools/ci-watch.sh
+        env:
+          OUT: ci-out
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipgo-watch-evidence
+          path: ci-out
+          retention-days: 14

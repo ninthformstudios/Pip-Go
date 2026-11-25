@@ -8,3 +8,6 @@ DerivedData/
 node_modules/
 Prototype/.prototype-server-port
 Design/References/**/*.private.png
+ci-out/
+DD-*/
+*.xcodeproj/
