@@ -9,6 +9,9 @@ concurrency:
   group: watch-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   watch:
     # GitHub-hosted macOS runner. Uses included Actions minutes only; no paid services.
@@ -29,3 +32,24 @@ jobs:
           name: pipgo-watch-evidence
           path: ci-out
           retention-days: 14
+      - name: Commit evidence summary and screenshots to the branch
+        if: always() && github.event_name == 'push'
+        run: |
+          set -x
+          dest=Testing/ci-evidence
+          rm -rf "$dest" && mkdir -p "$dest/screens"
+          cp ci-out/summary.md ci-out/toolchain.txt "$dest/" 2>/dev/null || true
+          cp ci-out/prefs-*.txt ci-out/app-log.txt ci-out/device-app-contents.txt "$dest/" 2>/dev/null || true
+          cp ci-out/screens/*.png "$dest/screens/" 2>/dev/null || true
+          grep -E "Test Case .*(passed|failed)|error:" ci-out/uitest.log > "$dest/uitest-results.txt" 2>/dev/null || true
+          if [ -d ci-out/uitests.xcresult ]; then
+            mkdir -p "$dest/uitest-attachments"
+            xcrun xcresulttool export attachments --path ci-out/uitests.xcresult --output-path "$dest/uitest-attachments" >/dev/null 2>&1 || true
+          fi
+          mkdir -p "$dest/apps"
+          cp ci-out/PIP-GO-watchos-device-unsigned.zip ci-out/PIP-GO-watchsimulator.zip "$dest/apps/" 2>/dev/null || true
+          git config user.name "pipgo-ci"
+          git config user.email "pipgo-ci@users.noreply.github.com"
+          git add -A "$dest"
+          git commit -m "CI evidence for ${GITHUB_SHA::7} [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done
