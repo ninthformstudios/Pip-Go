@@ -1,5 +1,29 @@
 # Verification record · PIP-GO
 
+## 0.5.0 · first native build and simulator run
+
+Environment: GitHub-hosted `macos-26` runner (Apple silicon), Xcode 26.6 (17F113), watchOS 26.5 simulator runtime, device type **Apple Watch SE (40mm) (2nd generation)**. Script: `tools/ci-watch.sh`. Workflow: `.github/workflows/watch-build.yml`. Every push commits the evidence to `Testing/ci-evidence/`: summary, screenshots, UI-test attachments and the built app zips.
+
+Labels used below: **[SIM]** simulator or macOS host, **[BROWSER]** Chromium on Linux, **[WATCH]** your physical SE 2. No [WATCH] result exists yet.
+
+| Check | Result |
+|---|---|
+| [SIM] Swift core tests (`swift test`, macOS host) | 44/44 passed. The 0.4.1 baseline run had 30/30. |
+| [SIM] 0.4.1 baseline build, run 1 | **Failed.** First actionable error: `Assets.xcassets: None of the input catalogs contained a matching … app icon set … named "AppIcon"`. Fixed. |
+| [SIM] First install, run 2 | **Failed.** `This app defines both WKWatchOnly and WKRunsIndependentlyOfCompanionApp keys`. This was a 0.4.1 Info.plist bug. Fixed by keeping `WKWatchOnly`. |
+| [SIM] Build: watchOS Simulator Debug, device arm64 Release (unsigned), Health variant, Weather variant | All passed. `PIP-GOComplication.appex` is embedded, `module-registry.json` is bundled, and the `pipgo` URL scheme is registered. |
+| [SIM] Install and cold launch on the SE 40 mm simulator | Passed. The first screen is the PIP-GO clock with the current time (`ci-evidence/screens/01-cold-launch.png`). |
+| [SIM] UI tests (XCUITest, SE 40 mm) | Run 4: tests 1–5 passed. The latest run results are in `ci-evidence/uitest-results.txt`. 1 Clock shows the current time on launch · 2 Touch across all five tabs plus DATA › LOGS · 3 Clock shortcut opens MAP · 4 Digital Crown TAB mode changes tab (`XCUIDevice.rotateDigitalCrown`) · 5 RADIO › SIGNALS restored after terminate · 6 Deep link opens DATA › LOGS; `pipgo://clock` remembers the tab |
+| [SIM] Leave and return | Left PIP-GO for Settings (`com.apple.NanoSettings`), then relaunched. The warm resume and the cold relaunch after terminate both show the saved screen (`04-warm-resume.png`, `05-cold-restore.png`). The app log records `restored tab=… section=…` and `active policy=lastScreen clockForced=false`. |
+| [SIM] `simctl openurl pipgo://…` | The watchOS simulator refused it (exit 115) even though the scheme is registered. The same handler runs through `-pipgo-open` (UI test 6). A complication tap has to be checked on the watch. |
+| [SIM] Layout at 40 mm | Run 4 screenshots showed the footer time wrapping to two lines. Fixed with a one-line time and a fixed 26 pt footer. |
+| [BROWSER] Jailbreak-edition host preview | `node tools/test-theme-preview.cjs`: 21 checks passed. Wake shows the clock. Touch works on all tabs. Crown TAB stops work. The screen is restored after a short wrist-down. The clock returns after 3 min away. Exit to stock persists. No external requests. |
+| [BROWSER] 0.4.1 prototype suite | `node tools/verify.mjs`: 22/22 passed after the registry update. |
+| [WATCH] Everything on the physical SE 2 | **Not run.** It needs your Mac, Xcode and the watch. Use `Editions/SwiftUI/INSTALL.md` and the 0.5.0 rows in `Tests/Manual/DEVICE_ACCEPTANCE.md`. |
+
+The simulator can't show these things: real wrist-raise and display-sleep behaviour (the SE 2 has no Always-On display), the watchOS Return to Clock timing, complication placement on a face, HealthKit/EventKit permission prompts with real data, battery, haptics and Crown feel.
+
+
 ## 0.4.1 personal build
 
 All 22 Node tests passed. Reference hashes match the archived Vault Boy frames, and each native image matches the corresponding browser image. In both the offline HTML file and served preview, Edge displayed all eight walk frames and all four rope frames, verified the displayed image bytes, exercised Reduce Motion and opened all 52 catalog entries. The exported GIF has eight frames. Native build and physical-watch acceptance require Xcode and the owner’s SE 2.
