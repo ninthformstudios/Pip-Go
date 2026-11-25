@@ -1,0 +1,143 @@
+import SwiftUI
+
+struct QuestEditor: View {
+    @EnvironmentObject private var store: FieldJournalStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft: FieldQuest
+    @State private var confirmRemoval = false
+
+    init(draft: FieldQuest) { _draft = State(initialValue: draft) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                let saved = store.journal.quests.contains { $0.id == draft.id }
+                let active = draft.completed == nil
+                Text(saved ? (active ? "ACTIVE QUEST" : "COMPLETED QUEST") : "NEW QUEST").bold()
+                if active {
+                    TextField("Quest title", text: $draft.title)
+                    TextField("Objective (optional)", text: Binding(get: { draft.objective ?? "" },
+                                                                    set: { draft.objective = $0 }))
+                    if !store.journal.projects.isEmpty {
+                        Picker("Workshop", selection: $draft.projectID) {
+                            Text("Unassigned").tag(nil as UUID?)
+                            ForEach(store.journal.projects) { Text($0.title).tag(Optional($0.id)) }
+                        }
+                    }
+                    Toggle("Set due date", isOn: Binding(get: { draft.due != nil }, set: {
+                        draft.due = $0 ? Calendar.current.startOfDay(for: .now) : nil
+                    }))
+                    if draft.due != nil {
+                        DatePicker("Due", selection: Binding(get: { draft.due ?? .now },
+                                                              set: { draft.due = $0 }), displayedComponents: .date)
+                    }
+                    Picker("Repeat", selection: $draft.cadence) {
+                        ForEach(QuestRepeat.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
+                    }
+                    PipGoSelectionRow(title: "Save quest", selected: true) { save(complete: false) }.disabled(blank)
+                    if saved {
+                        PipGoSelectionRow(title: "Mark complete", value: "✓") { save(complete: true) }.disabled(blank)
+                    }
+                } else {
+                    Text(draft.title)
+                    if let objective = draft.objective, !objective.isEmpty { Text(objective) }
+                    if let done = draft.completed { Text(done.formatted(date: .abbreviated, time: .shortened)) }
+                }
+                if saved { PipGoSelectionRow(title: "Remove quest") { confirmRemoval = true } }
+                if let issue = store.issue { Text(issue) }
+                PipGoSelectionRow(title: "Close") { dismiss() }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .journalSheet()
+        .alert("Remove this quest?", isPresented: $confirmRemoval) {
+            Button("Remove", role: .destructive) {
+                if store.update({ $0.removeQuest(draft.id) }) { dismiss() }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { Text("Past log entries are kept.") }
+    }
+
+    private var blank: Bool { draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    private func save(complete: Bool) {
+        if store.update({ journal in
+            journal.saveQuest(draft)
+            if complete { journal.complete(draft.id) }
+        }) { dismiss() }
+    }
+}
+
+struct WorkshopEditor: View {
+    @EnvironmentObject private var store: FieldJournalStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft: Workshop
+    @State private var confirmRemoval = false
+    @State private var editQuest: FieldQuest?
+
+    init(draft: Workshop) { _draft = State(initialValue: draft) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                let saved = store.journal.projects.contains { $0.id == draft.id }
+                Text(saved ? "WORKSHOP" : "NEW WORKSHOP").bold()
+                TextField("Project name", text: $draft.title)
+                PipGoSelectionRow(title: "Save workshop", selected: true) {
+                    if store.update({ $0.saveProject(draft) }) { dismiss() }
+                }.disabled(draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                if saved {
+                    let tally = store.journal.milestones(draft.id)
+                    if tally.total > 0 {
+                        let fraction = Double(tally.done) / Double(tally.total)
+                        Text("\(tally.done)/\(tally.total) milestones · " + fraction.formatted(.percent.precision(.fractionLength(0))))
+                        PipGoProgressBar(value: fraction)
+                        ForEach(store.journal.quests.filter { $0.projectID == draft.id }) { item in
+                            PipGoSelectionRow(title: item.title, value: item.completed == nil ? "›" : "✓") { editQuest = item }
+                        }
+                    } else { Text("No milestones assigned.") }
+                    PipGoSelectionRow(title: "+ Add milestone") { editQuest = FieldQuest(projectID: draft.id) }
+                    PipGoSelectionRow(title: "Remove workshop") { confirmRemoval = true }
+                }
+                if let issue = store.issue { Text(issue) }
+                PipGoSelectionRow(title: "Close") { dismiss() }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .journalSheet()
+        .sheet(item: $editQuest) { QuestEditor(draft: $0) }
+        .alert("Remove this workshop?", isPresented: $confirmRemoval) {
+            Button("Remove", role: .destructive) {
+                if store.update({ $0.removeProject(draft.id) }) { dismiss() }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { Text("Its quests stay in your quest list.") }
+    }
+}
+
+struct JournalNoteEditor: View {
+    @EnvironmentObject private var store: FieldJournalStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var note = ""
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading) {
+                Text("FIELD NOTE").bold()
+                TextField("Note", text: $note)
+                PipGoSelectionRow(title: "Record", selected: true) {
+                    if store.update({ $0.addNote(note) }) { dismiss() }
+                }.disabled(note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                if let issue = store.issue { Text(issue) }
+                PipGoSelectionRow(title: "Cancel") { dismiss() }
+            }
+        }.journalSheet()
+    }
+}
+
+extension View {
+    func journalSheet() -> some View {
+        self.font(.system(.caption, design: .monospaced))
+            .foregroundStyle(PipGoDesignSystem.phosphor)
+            .tint(PipGoDesignSystem.phosphor)
+            .background(PipGoDesignSystem.screen)
+            .privacySensitive()
+    }
+}

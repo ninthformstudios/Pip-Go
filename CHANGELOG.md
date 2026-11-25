@@ -1,0 +1,41 @@
+# Changelog
+
+All notable PIP-GO changes are recorded here.
+
+## 0.4.1 · Vault Boy restored
+
+Restored Vault Boy as the default STATUS animation from the 0.3.1 personal handoff. Walking uses eight frames. Starting the jump-rope timer selects the four-frame rope sequence.
+
+## 0.4.0 · selected application catalog
+
+Shared 52-entry registry, clock-first browser, build-aware capability details, real utilities, native service modules, original scout artwork and new verification/handoff documentation. The native build awaits Mac and SE 2 acceptance.
+
+## 0.3.1 · Watch app inventory
+
+INV now presents one alphabetical directory of wearer-added apps. The activity timer moved to STAT and the quick field note moved to DATA → LOGS.
+
+## 0.2.0 · personal reference handoff
+
+- The default STAT character uses the eight-frame walking sequence from the Pygame reference. Optional watch movement classifications and the explicitly started rope timer drive the status pose.
+- MAP opens Apple's watch Maps app directly. Destination search uses MapKit and hands the selected place to Maps for walking directions.
+- DATA reads authorized calendar events and outstanding reminders alongside the owner's local note. RADIO presents the system Now Playing view.
+- Added a standalone preview smoke test, Mac simulator verification script, frame consistency checks and updated physical-device acceptance record.
+
+## 0.1.0 — 2026-11-22
+
+### Added
+
+- New canonical PIP-GO repository reconstructed from the prior conversation specification.
+- Modular SwiftUI watchOS shell with STAT, INV, DATA, MAP, and RADIO.
+- Touch and Digital Crown navigation with last-tab persistence.
+- Frontmost/lifecycle diagnostic harness and physical-watch experiment procedure.
+- Typed animation selection engine and Swift tests.
+- Original green-phosphor design tokens, CRT overlay, gauges, and signal-scout illustration.
+- Dependency-free 40 mm browser prototype and Node tests.
+- Official Apple feasibility/source research, build/signing guide, design specs, and Claude handoff.
+
+### Known constraints
+
+- The earlier `pipwatch-v0.4-handoff.zip` was unavailable locally and no longer attached to the referenced chat.
+- Native Swift/Xcode builds and tests were not runnable on the Windows host.
+- All health, calendar, location, and media content remains labeled mock data pending supported integrations and device validation.

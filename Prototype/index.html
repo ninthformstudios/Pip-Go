@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070e08">
+  <meta name="description" content="PIP-GO interactive offline field terminal for the 40 mm Apple Watch browser preview.">
+  <title>PIP-GO · Personal Information Processor</title>
+  <link rel="stylesheet" href="./terminal.css" />
+</head>
+<body>
+  <svg class="defs" aria-hidden="true"><defs><filter id="phosphor" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0.16 0 0 0   0 0.98 0 0 0   0 0.22 0 0 0   0 0 0 1 0"/></filter></defs></svg>
+  <main class="stage">
+    <div class="instrument">
+      <header class="case-header"><strong>PIP-GO</strong><span>PERSONAL INFORMATION PROCESSOR</span></header>
+      <section id="watch" aria-label="PIP-GO watch display">
+        <nav id="tabs" role="tablist" aria-label="Sections">
+          <button role="tab" data-tab="stat">STAT</button><button role="tab" data-tab="inv">INV</button><button role="tab" data-tab="data">DATA</button><button role="tab" data-tab="map">MAP</button><button role="tab" data-tab="radio">RADIO</button>
+        </nav>
+        <nav id="subs" aria-label="Subsections"></nav>
+        <section id="panel" role="tabpanel" tabindex="-1"></section>
+        <footer class="statusbar"><span id="power">PWR —</span><span id="condition">LOCAL</span><button id="clock" type="button" aria-label="Open field clock"></button></footer>
+        <section id="sleep" hidden><b>STANDBY</b><small>Display paused</small><button id="wake">Wake terminal</button></section>
+      </section>
+      <div class="case-footer"><span>SE 2 &nbsp;/&nbsp; 40 MM</span><span>FIELD TERMINAL</span></div>
+    </div>
+    <aside class="preview-controls" aria-label="Preview controls"><span>Browser preview</span><button id="effect" aria-pressed="true">Scanlines</button><button id="standby">Standby</button></aside>
+  </main>
+  <script type="module" src="./src/terminal.js"></script>
+</body>
+</html>

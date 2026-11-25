@@ -1,0 +1,122 @@
+import SwiftUI
+import WatchKit
+
+enum ApplicationCatalog {
+    #if PIPGO_HEALTH
+    private static let healthEnabled = true
+    #else
+    private static let healthEnabled = false
+    #endif
+    #if PIPGO_WEATHER
+    private static let weatherEnabled = true
+    #else
+    private static let weatherEnabled = false
+    #endif
+    static let integration = PublicWatchIntegration(healthEnabled: healthEnabled, weatherEnabled: weatherEnabled)
+    static let registry: ModuleRegistry? = {
+        guard let url = Bundle.main.url(forResource: "module-registry", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? ModuleRegistry(data: data)
+    }()
+}
+
+struct ModuleDirectory: View {
+    let tab: PipGoTab
+    let section: String
+    @AppStorage("pipgo.module.selection.v1") private var savedSelection = Data()
+    @AppStorage("pipgo.haptics") private var haptics = true
+    @State private var presented: TerminalModule?
+    @State private var personal = false
+
+    var body: some View {
+        ScrollView {
+            if let registry = ApplicationCatalog.registry {
+                let entries = registry.entries(for: tab, category: section == "APPS" ? nil : section)
+                let saved = (try? JSONDecoder().decode([String: String].self, from: savedSelection)) ?? [:]
+                let selected = entries.contains { $0.id == saved[tab.title] } ? saved[tab.title] : entries.first?.id
+                LazyVStack(alignment: .leading, spacing: 1) {
+                    PipGoStatusIndicator(name: section == "APPS" ? "APP CATALOG" : section, value: String(entries.count))
+                    PipGoDivider()
+                    ForEach(entries) { entry in
+                        PipGoSelectionRow(title: entry.name, selected: entry.id == selected) {
+                            var updated = saved
+                            updated[tab.title] = entry.id
+                            if let data = try? JSONEncoder().encode(updated) { savedSelection = data }
+                            if haptics { WKInterfaceDevice.current().play(.click) }
+                            presented = entry
+                        }
+                    }
+                    if tab == .inv {
+                        PipGoDivider()
+                        PipGoSelectionRow(title: "My added apps", value: "›") { personal = true }
+                    }
+                }
+            } else {
+                Text("App catalog could not load. Reinstall this build to restore its resource.")
+            }
+        }
+        .sheet(item: $presented) { ModuleDetail(module: $0) }
+        .sheet(isPresented: $personal) { WatchAppsInventory() }
+    }
+}
+
+struct ModuleDetail: View {
+    let module: TerminalModule
+    var integration: any ModuleResolving = ApplicationCatalog.integration
+    @State private var opened = false
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 5) {
+                PipGoStatusIndicator(name: module.category, value: module.type.rawValue)
+                PipGoTerminalText(text: module.name, role: .header)
+                PipGoDivider()
+                Text(module.explanation).font(TerminalRole.label.font)
+                if !module.permissions.isEmpty {
+                    Text(module.permissions.joined(separator: ", ")).font(TerminalRole.caption.font)
+                }
+                switch integration.resolve(module) {
+                case .ready(let route):
+                    PipGoSelectionRow(title: module.operations.first ?? "Open", selected: true) { opened = true }
+                        .sheet(isPresented: $opened) { ModuleDestination(route: route) }
+                case .unavailable(let reason):
+                    if reason != module.explanation { Text(reason).font(TerminalRole.caption.font) }
+                }
+            }
+        }.foregroundStyle(PipGoDesignSystem.phosphor)
+    }
+}
+
+struct ModuleDestination: View {
+    let route: ModuleRoute
+    @ViewBuilder var body: some View {
+        switch route {
+        case .calculator, .stopwatch, .timer, .worldTime: UtilityModuleView(route: route.rawValue)
+        case .contacts, .recordings, .activity, .workouts, .heart, .sleep, .mind, .noise, .vitals, .cycle, .weather:
+            ServiceModuleView(route: route.rawValue)
+        case .calendar, .reminders: WatchAgenda(reminders: route == .reminders)
+        case .notes: FieldDataView(section: "LOGS")
+        case .maps, .compass: ScrollView { PipGoMapModule(section: route == .maps ? "WORLD" : "COMPASS") }
+        case .media: NowPlayingView()
+        case .phone, .messages: SystemRecipientView(route: route)
+        case .photos: FieldPhotoPicker()
+        case .settings: TerminalPreferences()
+        case .shortcuts: Text("In Shortcuts, search PIP-GO and choose Open Terminal. Add the action to a shortcut on your watch.")
+        case .manual:
+            ScrollView {
+                PipGoDetailPanel(title: "FIELD MANUAL") {
+                    Text("Tap a main tab. Swipe the smaller labels to find a section. APPS lists its Apple app mappings.")
+                    Text("Turn the Crown to scroll. Tap a row for available actions. Dismiss the sheet to return.")
+                    Text("Tap the time for the clock. Its gear controls the display and opens the wrist-raise test.")
+                }.font(.caption)
+            }
+        }
+    }
+}
+
+struct TerminalPreferences: View {
+    @AppStorage("pipgo.display.crt") private var texture = true
+    @AppStorage("pipgo.haptics") private var haptics = true
+    var body: some View {
+        VStack { Toggle("Scanlines", isOn: $texture); Toggle("Selection haptics", isOn: $haptics) }
+    }
+}

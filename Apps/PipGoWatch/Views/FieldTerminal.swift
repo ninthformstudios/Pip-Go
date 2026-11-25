@@ -1,0 +1,94 @@
+import SwiftUI
+import WatchKit
+import CoreMotion
+
+struct FieldTerminal: View {
+    let tab: PipGoTab
+    let section: String
+    @State private var charging = false
+    @Environment(\.scenePhase) private var phase
+    @AppStorage("pipgo.timer.started") private var start = 0.0
+    private enum Destination: String, Identifiable {
+        case activityTimer, motionOptions
+        var id: Self { self }
+    }
+    @State private var sheet: Destination?
+    @StateObject private var motion = MotionMonitor()
+    @AppStorage("pipgo.motion.optIn") private var motionEnabled = false
+    @AppStorage("pipgo.timer.rope") private var ropeMode = false
+    @State private var battery: Float = -1
+    @State private var pedometer = CMPedometer()
+    @State private var steps = "Read steps today"
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    private var batteryLabel: String { battery < 0 ? "READING…" : "\(Int((battery * 100).rounded()))%" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            switch tab {
+            case _ where !tab.sections.contains(section):
+                ModuleDirectory(tab: tab, section: section)
+            case .stat where section != "STATUS":
+                FieldAttributesView(section: section)
+            case .stat:
+                ScrollView {
+                TimelineView(.periodic(from: .now, by: 30)) { tick in
+                    let ropeSession = start != 0 && ropeMode
+                    let decision = PipGoAnimationEngine().decide(for: .init(workout: ropeSession ? .other : nil, observedMotion: motion.activity, batteryFraction: battery >= 0 ? Double(battery) : nil, reduceMotion: reduced, visibility: phase == .active ? .active : .inactive))
+                    VStack(spacing: 1) {
+                        Button { sheet = .motionOptions } label: {
+                            VaultBoyStatus(decision: decision, ropeSession: ropeSession)
+                        }.frame(height: 86).buttonStyle(.plain).accessibilityHint("Configure motion tracking")
+                        HStack {
+                            if charging { Image(systemName: "bolt.fill").accessibilityLabel("Charging") }
+                            Text(decision.animation == .lowBatteryWarning ? "LOW PWR " + batteryLabel : "PWR " + batteryLabel)
+                            Button(steps) {
+                                guard CMPedometer.isStepCountingAvailable() else { steps = "Steps unavailable"; return }
+                                let now = Date.now
+                                pedometer.queryPedometerData(from: Calendar.current.startOfDay(for: now), to: now) { sample, _ in
+                                    let label = sample.map { "Steps " + $0.numberOfSteps.stringValue } ?? "Steps unavailable"
+                                    DispatchQueue.main.async { steps = label }
+                                }
+                            }.buttonStyle(.plain)
+                        }
+                    }.onChange(of: tick.date, initial: true) { _, _ in
+                        let device = WKInterfaceDevice.current()
+                        device.isBatteryMonitoringEnabled = true
+                        battery = device.batteryLevel
+                        charging = device.batteryState == .charging
+                    }
+                }.onDisappear { WKInterfaceDevice.current().isBatteryMonitoringEnabled = false }
+                #if PIPGO_HEALTH
+                HealthReading()
+                #endif
+                row("Activity timer") { sheet = .activityTimer }
+                }
+            case .inv: ModuleDirectory(tab: tab, section: section)
+            case .data: FieldDataView(section: section)
+            case .map: ScrollView { PipGoMapModule(section: section) }
+            case .radio: ScrollView { PipGoRadioModule(section: section) }
+            }
+            Spacer(minLength: 0)
+        }.frame(maxWidth: .infinity, alignment: .leading)
+        .font(.system(.caption, design: .monospaced))
+        .onChange(of: motionEnabled && tab == .stat && section == "STATUS" && phase == .active, initial: true) { _, listen in
+            if listen { motion.start() } else { motion.stop() }
+        }
+        .onDisappear { motion.stop() }
+        .sheet(item: $sheet) { item in
+            switch item {
+            case .activityTimer:
+                UtilityModuleView(route: "stopwatch")
+            case .motionOptions:
+                VStack {
+                    Toggle("Use motion for Vault Boy", isOn: $motionEnabled)
+                    Text(motion.status.isEmpty ? "Uses watch movement while STAT is active." : motion.status)
+                        .font(.caption2)
+                }
+            }
+        }
+    }
+
+    private func row(_ title: String, _ action: @escaping () -> Void) -> some View {
+        PipGoSelectionRow(title: title, value: "›", action: action)
+    }
+}

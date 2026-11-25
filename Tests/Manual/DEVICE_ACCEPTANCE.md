@@ -1,0 +1,17 @@
+# SE 2 acceptance record
+Target: 40 mm SE 2 on watchOS 26.6.1 as reported by its owner. All device rows pending. Record the date, app revision, Xcode build, OS build, permissions, observed result and any failure for each row.
+
+| Test | Action | Pass condition |
+| --- | --- | --- |
+| Build and launch | Execute tools/verify-watch.sh on a Mac, sign a separate device build and open PIP-GO on the watch | Swift tests pass, the app launches, and all five labels fit |
+| STAT | Fresh install, no permissions. Request steps, then tap the figure and enable motion. Walk, run, stand still, test with permission disabled | Default walk displays immediately. Steps are real or unavailable. Classification changes only on an authorized signal. Reduce Motion freezes the sprite. |
+| INV | Open a catalog utility, return, open My added apps, then add two app names, leave and return, rename one and remove the other | One sorted app list with persistent entries. Removing a name affects only the PIP-GO directory. |
+| STAT activity timer | Use ordinary stopwatch, leave and relaunch. Reset, enable jump rope, start and return to STAT. Stop and revisit STAT | Elapsed time survives ordinary relaunch. Only the declared rope session selects rope. Stopping restores observed motion or default walk. |
+| Capability gates | Select ECG, Blood Oxygen, Depth and Siren; compare default and Health / Weather builds | Hardware-only entries explain their restriction; optional services require the matching build and authorization |\n| Utilities | Compute 12 ÷ 4, reject a zero divisor, start a countdown, suspend, return, compare local and distant zones | Correct result, remaining time and time-zone conversion. Check an authorized notification during wrist-down |\n| Other services | Try Contacts with access off and with permission; record a brief test voice memo, replay, delete; use Photos picker and cancel; try user-approved recipient in the call/SMS confirmation and cancel | Honest empty/denied states and system-owned confirmation. No call or message is needed to test cancellation |\n| DATA | Compare a known event and incomplete reminder with the native apps. Try empty data, deny access separately, edit field note and relaunch | Correct items, dates, honest permission state, persistent note; no changes to system items |
+| MAP | Open Apple Maps, return. Search a real destination, check its address and tap the result. Try no connection | Watch opens Apple's Maps app and presents walking directions to the selected item or a clear failure. Confirm last PIP-GO tab after returning. |
+| RADIO | Play audio on watch/paired phone, use system playback controls and try with no audio source | Controls reflect the source selected by watchOS. No invented track, external login or paid dependency |
+| Native coexistence | While PIP-GO is open use Crown, invoke and dismiss Wallet without paying, check a routine notification and open native apps | Stock system behavior remains available. Record which screen actually returns. Never place an emergency call for testing. |
+| Accessibility and energy | Test VoiceOver, larger text, Reduce Motion, low battery and inactive wrist | Controls reachable and meaningful; animation settles; no false activity or keepalive |
+| Frontmost | Follow FRONTMOST_PERSISTENCE.md including delays, notifications and Wallet | Observed screens recorded separately from launch/scene log |
+
+A simulator pass covers UI and packaging only. Actual services, movement, battery and frontmost persistence require this physical run.

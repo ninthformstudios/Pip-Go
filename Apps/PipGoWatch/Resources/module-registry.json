@@ -1,0 +1,858 @@
+[
+  {
+    "id": "activity",
+    "name": "Activity",
+    "appleApp": "Activity",
+    "tab": "STAT",
+    "category": "ACTIVITY",
+    "type": "PARTIAL",
+    "route": "activity",
+    "permissions": [
+      "Motion and Fitness"
+    ],
+    "hardware": [
+      "Motion sensors"
+    ],
+    "operations": [
+      "Read steps today"
+    ],
+    "explanation": "Core Motion reports steps recorded today when you request access.",
+    "handoff": null
+  },
+  {
+    "id": "workout",
+    "name": "Workout",
+    "appleApp": "Workout",
+    "tab": "STAT",
+    "category": "WORKOUT",
+    "type": "PARTIAL",
+    "route": "workouts",
+    "permissions": [
+      "Health read"
+    ],
+    "hardware": [],
+    "operations": [
+      "Read workout history"
+    ],
+    "explanation": "Recorded workouts require a readable Health store. Start system workouts in Workout.",
+    "handoff": null
+  },
+  {
+    "id": "heart-rate",
+    "name": "Heart Rate",
+    "appleApp": "Heart Rate",
+    "tab": "STAT",
+    "category": "HEART",
+    "type": "PARTIAL",
+    "route": "heart",
+    "permissions": [
+      "Health read"
+    ],
+    "hardware": [
+      "Optical heart sensor"
+    ],
+    "operations": [
+      "Read timestamped heart rate"
+    ],
+    "explanation": "This is a stored sample. Use Heart Rate for an on-demand measurement.",
+    "handoff": null
+  },
+  {
+    "id": "sleep",
+    "name": "Sleep",
+    "appleApp": "Sleep",
+    "tab": "STAT",
+    "category": "SLEEP",
+    "type": "PARTIAL",
+    "route": "sleep",
+    "permissions": [
+      "Health read"
+    ],
+    "hardware": [],
+    "operations": [
+      "Read recorded sleep"
+    ],
+    "explanation": "Sleep history depends on recorded samples and read access.",
+    "handoff": null
+  },
+  {
+    "id": "mindfulness",
+    "name": "Mindfulness",
+    "appleApp": "Mindfulness",
+    "tab": "STAT",
+    "category": "MIND",
+    "type": "PARTIAL",
+    "route": "mind",
+    "permissions": [
+      "Health read"
+    ],
+    "hardware": [],
+    "operations": [
+      "Read latest mindful session"
+    ],
+    "explanation": "Health records supply session history. Guided sessions live in Mindfulness.",
+    "handoff": null
+  },
+  {
+    "id": "noise",
+    "name": "Noise",
+    "appleApp": "Noise",
+    "tab": "STAT",
+    "category": "ENVIRONMENT",
+    "type": "PARTIAL",
+    "route": "noise",
+    "permissions": [
+      "Health read"
+    ],
+    "hardware": [],
+    "operations": [
+      "Read recorded sound levels"
+    ],
+    "explanation": "Sound exposure samples require Health access.",
+    "handoff": null
+  },
+  {
+    "id": "cycle-tracking",
+    "name": "Cycle Tracking",
+    "appleApp": "Cycle Tracking",
+    "tab": "STAT",
+    "category": "MEDICAL",
+    "type": "PARTIAL",
+    "route": "cycle",
+    "permissions": [
+      "Health read"
+    ],
+    "hardware": [],
+    "operations": [
+      "Read date of last flow entry"
+    ],
+    "explanation": "With Health access, PIP-GO shows the date of the last menstrual-flow entry.",
+    "handoff": null
+  },
+  {
+    "id": "medications",
+    "name": "Medications",
+    "appleApp": "Medications",
+    "tab": "STAT",
+    "category": "MEDICAL",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Use Medications for your schedule and dose logging. This build has no medication-data integration.",
+    "handoff": null
+  },
+  {
+    "id": "vitals",
+    "name": "Vitals",
+    "appleApp": "Vitals",
+    "tab": "STAT",
+    "category": "VITALS",
+    "type": "PARTIAL",
+    "route": "vitals",
+    "permissions": [
+      "Health read"
+    ],
+    "hardware": [],
+    "operations": [
+      "Read last respiratory-rate sample"
+    ],
+    "explanation": "The Health build shows one dated respiratory-rate sample. Apple calculates overnight Vitals ranges.",
+    "handoff": null
+  },
+  {
+    "id": "blood-oxygen",
+    "name": "Blood Oxygen",
+    "appleApp": "Blood Oxygen",
+    "tab": "STAT",
+    "category": "MEDICAL",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [
+      "Blood oxygen sensor"
+    ],
+    "operations": [],
+    "explanation": "The SE 2 lacks the blood oxygen sensor.",
+    "handoff": null
+  },
+  {
+    "id": "ecg",
+    "name": "ECG",
+    "appleApp": "ECG",
+    "tab": "STAT",
+    "category": "MEDICAL",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [
+      "Electrical heart sensor"
+    ],
+    "operations": [],
+    "explanation": "The SE 2 lacks the electrical heart sensor required to take an ECG.",
+    "handoff": null
+  },
+  {
+    "id": "calculator",
+    "name": "Calculator",
+    "appleApp": "Calculator",
+    "tab": "INV",
+    "category": "TOOLS",
+    "type": "DIRECT",
+    "route": "calculator",
+    "permissions": [],
+    "hardware": [],
+    "operations": [
+      "Calculate arithmetic"
+    ],
+    "explanation": "Local calculator.",
+    "handoff": null
+  },
+  {
+    "id": "stopwatch",
+    "name": "Stopwatch",
+    "appleApp": "Stopwatch",
+    "tab": "INV",
+    "category": "CHRONOMETER",
+    "type": "DIRECT",
+    "route": "stopwatch",
+    "permissions": [],
+    "hardware": [],
+    "operations": [
+      "Start, stop and reset"
+    ],
+    "explanation": "Elapsed time survives closing the app.",
+    "handoff": null
+  },
+  {
+    "id": "timers",
+    "name": "Timers",
+    "appleApp": "Timers",
+    "tab": "INV",
+    "category": "TIMER",
+    "type": "DIRECT",
+    "route": "timer",
+    "permissions": [
+      "Notifications optional"
+    ],
+    "hardware": [],
+    "operations": [
+      "Set a countdown"
+    ],
+    "explanation": "The deadline is local. Alerts require notification access.",
+    "handoff": null
+  },
+  {
+    "id": "alarms",
+    "name": "Alarms",
+    "appleApp": "Alarms",
+    "tab": "INV",
+    "category": "ALARMS",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Create or edit system alarms in Alarms. A PIP-GO countdown has its own notification.",
+    "handoff": null
+  },
+  {
+    "id": "world-clock",
+    "name": "World Clock",
+    "appleApp": "World Clock",
+    "tab": "INV",
+    "category": "WORLD TIME",
+    "type": "DIRECT",
+    "route": "worldTime",
+    "permissions": [],
+    "hardware": [],
+    "operations": [
+      "Show local and selected zone time"
+    ],
+    "explanation": "Times use the device clock and time-zone rules.",
+    "handoff": null
+  },
+  {
+    "id": "shortcuts",
+    "name": "Shortcuts",
+    "appleApp": "Shortcuts",
+    "tab": "INV",
+    "category": "MACROS",
+    "type": "PARTIAL",
+    "route": "shortcuts",
+    "permissions": [],
+    "hardware": [],
+    "operations": [
+      "Open the PIP-GO terminal via App Shortcuts"
+    ],
+    "explanation": "The Open Terminal action belongs to PIP-GO. Personal shortcut libraries stay in Shortcuts.",
+    "handoff": null
+  },
+  {
+    "id": "camera-remote",
+    "name": "Camera Remote",
+    "appleApp": "Camera Remote",
+    "tab": "INV",
+    "category": "OPTICS",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [
+      "Paired iPhone"
+    ],
+    "operations": [],
+    "explanation": "Use Camera Remote to control the paired iPhone camera.",
+    "handoff": null
+  },
+  {
+    "id": "home",
+    "name": "Home",
+    "appleApp": "Home",
+    "tab": "INV",
+    "category": "HOME SYSTEMS",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Use Home for accessories and scenes. This build does not request access to your home.",
+    "handoff": null
+  },
+  {
+    "id": "wallet",
+    "name": "Wallet",
+    "appleApp": "Wallet",
+    "tab": "INV",
+    "category": "WALLET",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Double-click the side button to use Wallet. Apple handles payment and authentication.",
+    "handoff": null
+  },
+  {
+    "id": "settings",
+    "name": "Settings",
+    "appleApp": "Settings",
+    "tab": "INV",
+    "category": "CONFIGURATION",
+    "type": "PARTIAL",
+    "route": "settings",
+    "permissions": [],
+    "hardware": [],
+    "operations": [
+      "Configure terminal appearance and haptics"
+    ],
+    "explanation": "These controls apply to PIP-GO. Use Settings for watch-wide preferences.",
+    "handoff": null
+  },
+  {
+    "id": "app-store",
+    "name": "App Store",
+    "appleApp": "App Store",
+    "tab": "INV",
+    "category": "SOFTWARE",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Use App Store on your watch to install or update applications.",
+    "handoff": null
+  },
+  {
+    "id": "tips",
+    "name": "Tips",
+    "appleApp": "Tips",
+    "tab": "INV",
+    "category": "MANUAL",
+    "type": "PARTIAL",
+    "route": "manual",
+    "permissions": [],
+    "hardware": [],
+    "operations": [
+      "Read the PIP-GO controls guide"
+    ],
+    "explanation": "The field manual describes this terminal. Apple publishes its own Tips.",
+    "handoff": null
+  },
+  {
+    "id": "calendar",
+    "name": "Calendar",
+    "appleApp": "Calendar",
+    "tab": "DATA",
+    "category": "SCHEDULE",
+    "type": "PARTIAL",
+    "route": "calendar",
+    "permissions": [
+      "Calendar read"
+    ],
+    "hardware": [],
+    "operations": [
+      "View upcoming events"
+    ],
+    "explanation": "Calendar access is requested when opening the agenda.",
+    "handoff": null
+  },
+  {
+    "id": "reminders",
+    "name": "Reminders",
+    "appleApp": "Reminders",
+    "tab": "DATA",
+    "category": "QUESTS",
+    "type": "PARTIAL",
+    "route": "reminders",
+    "permissions": [
+      "Reminders read"
+    ],
+    "hardware": [],
+    "operations": [
+      "View incomplete reminders"
+    ],
+    "explanation": "Apple reminders are read-only here. PIP-GO quests are stored separately.",
+    "handoff": null
+  },
+  {
+    "id": "notes",
+    "name": "Notes",
+    "appleApp": "Notes",
+    "tab": "DATA",
+    "category": "NOTES",
+    "type": "DIRECT",
+    "route": "notes",
+    "permissions": [],
+    "hardware": [],
+    "operations": [
+      "Write and read local notes"
+    ],
+    "explanation": "Notes live in the PIP-GO field journal.",
+    "handoff": null
+  },
+  {
+    "id": "phone",
+    "name": "Phone",
+    "appleApp": "Phone",
+    "tab": "DATA",
+    "category": "COMMS",
+    "type": "PARTIAL",
+    "route": "phone",
+    "permissions": [],
+    "hardware": [
+      "Call-capable watch connection"
+    ],
+    "operations": [
+      "Prepare call for system confirmation"
+    ],
+    "explanation": "WatchKit documents tel: dispatch. Physical watch confirmation remains pending.",
+    "handoff": null
+  },
+  {
+    "id": "messages",
+    "name": "Messages",
+    "appleApp": "Messages",
+    "tab": "DATA",
+    "category": "COMMS",
+    "type": "PARTIAL",
+    "route": "messages",
+    "permissions": [],
+    "hardware": [
+      "Messaging connection"
+    ],
+    "operations": [
+      "Prepare SMS recipient for system confirmation"
+    ],
+    "explanation": "WatchKit documents sms: dispatch. Physical watch confirmation remains pending.",
+    "handoff": null
+  },
+  {
+    "id": "mail",
+    "name": "Mail",
+    "appleApp": "Mail",
+    "tab": "DATA",
+    "category": "MAIL",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Read and send email in Mail. This build has no verified watch mail composer.",
+    "handoff": null
+  },
+  {
+    "id": "contacts",
+    "name": "Contacts",
+    "appleApp": "Contacts",
+    "tab": "DATA",
+    "category": "PERSONNEL",
+    "type": "PARTIAL",
+    "route": "contacts",
+    "permissions": [
+      "Contacts read"
+    ],
+    "hardware": [],
+    "operations": [
+      "Browse authorized contact names"
+    ],
+    "explanation": "Only contacts shared with PIP-GO can be displayed.",
+    "handoff": null
+  },
+  {
+    "id": "walkie-talkie",
+    "name": "Walkie-Talkie",
+    "appleApp": "Walkie-Talkie",
+    "tab": "DATA",
+    "category": "TRANSMITTER",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Use Walkie-Talkie to invite a contact or transmit.",
+    "handoff": null
+  },
+  {
+    "id": "voice-memos",
+    "name": "Voice Memos",
+    "appleApp": "Voice Memos",
+    "tab": "DATA",
+    "category": "RECORDINGS",
+    "type": "DIRECT",
+    "route": "recordings",
+    "permissions": [
+      "Microphone"
+    ],
+    "hardware": [
+      "Microphone"
+    ],
+    "operations": [
+      "Record and play local audio"
+    ],
+    "explanation": "Recordings are private to PIP-GO.",
+    "handoff": null
+  },
+  {
+    "id": "stocks",
+    "name": "Stocks",
+    "appleApp": "Stocks",
+    "tab": "DATA",
+    "category": "MARKET DATA",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Use Stocks for quotes and your watchlist. No market feed is configured.",
+    "handoff": null
+  },
+  {
+    "id": "news",
+    "name": "News",
+    "appleApp": "News",
+    "tab": "DATA",
+    "category": "BULLETINS",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Read available publications in News. No news account or feed is connected.",
+    "handoff": null
+  },
+  {
+    "id": "maps",
+    "name": "Maps",
+    "appleApp": "Maps",
+    "tab": "MAP",
+    "category": "WORLD",
+    "type": "PARTIAL",
+    "route": "maps",
+    "permissions": [
+      "Location optional"
+    ],
+    "hardware": [
+      "GPS optional"
+    ],
+    "operations": [
+      "Browse map and request Apple Maps directions"
+    ],
+    "explanation": "MapKit provides cartography. Apple Maps handles turn-by-turn directions; hardware verification is pending.",
+    "handoff": null
+  },
+  {
+    "id": "compass",
+    "name": "Compass",
+    "appleApp": "Compass",
+    "tab": "MAP",
+    "category": "COMPASS",
+    "type": "DIRECT",
+    "route": "compass",
+    "permissions": [
+      "Location"
+    ],
+    "hardware": [
+      "Compass"
+    ],
+    "operations": [
+      "Read magnetic heading"
+    ],
+    "explanation": "A heading requires permission, a supported sensor and a reliable reading.",
+    "handoff": null
+  },
+  {
+    "id": "weather",
+    "name": "Weather",
+    "appleApp": "Weather",
+    "tab": "MAP",
+    "category": "ATMOSPHERE",
+    "type": "PARTIAL",
+    "route": "weather",
+    "permissions": [
+      "Location, WeatherKit capability"
+    ],
+    "hardware": [
+      "Network"
+    ],
+    "operations": [
+      "Read local weather in Weather build"
+    ],
+    "explanation": "Weather requires a configured WeatherKit entitlement and an available connection.",
+    "handoff": null
+  },
+  {
+    "id": "find-devices",
+    "name": "Find Devices",
+    "appleApp": "Find Devices",
+    "tab": "MAP",
+    "category": "DEVICE LOCATOR",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Use Find Devices to locate hardware associated with your Apple Account.",
+    "handoff": null
+  },
+  {
+    "id": "find-items",
+    "name": "Find Items",
+    "appleApp": "Find Items",
+    "tab": "MAP",
+    "category": "ITEM LOCATOR",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Open Find Items to locate a paired item. PIP-GO cannot read your Find My inventory.",
+    "handoff": null
+  },
+  {
+    "id": "find-people",
+    "name": "Find People",
+    "appleApp": "Find People",
+    "tab": "MAP",
+    "category": "PEOPLE LOCATOR",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Shared people and locations are managed by Find People.",
+    "handoff": null
+  },
+  {
+    "id": "tides",
+    "name": "Tides",
+    "appleApp": "Tides",
+    "tab": "MAP",
+    "category": "TIDAL DATA",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Check a tidal station in Tides. This build includes no tide predictions.",
+    "handoff": null
+  },
+  {
+    "id": "depth",
+    "name": "Depth",
+    "appleApp": "Depth",
+    "tab": "MAP",
+    "category": "DEPTH",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [
+      "Depth gauge"
+    ],
+    "operations": [],
+    "explanation": "The SE 2 lacks a supported depth gauge.",
+    "handoff": null
+  },
+  {
+    "id": "siren",
+    "name": "Siren",
+    "appleApp": "Siren",
+    "tab": "MAP",
+    "category": "EMERGENCY",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [
+      "Ultra siren hardware"
+    ],
+    "operations": [],
+    "explanation": "The Ultra hardware Siren is unavailable on SE 2.",
+    "handoff": null
+  },
+  {
+    "id": "music",
+    "name": "Music",
+    "appleApp": "Music",
+    "tab": "RADIO",
+    "category": "MUSIC",
+    "type": "PARTIAL",
+    "route": "media",
+    "permissions": [],
+    "hardware": [
+      "Audio output"
+    ],
+    "operations": [
+      "Use system playback controls"
+    ],
+    "explanation": "Select Music as the active source on your watch or iPhone.",
+    "handoff": null
+  },
+  {
+    "id": "now-playing",
+    "name": "Now Playing",
+    "appleApp": "Now Playing",
+    "tab": "RADIO",
+    "category": "NOW PLAYING",
+    "type": "PARTIAL",
+    "route": "media",
+    "permissions": [],
+    "hardware": [
+      "Audio output"
+    ],
+    "operations": [
+      "Show system Now Playing"
+    ],
+    "explanation": "The system chooses the active source and the controls it exposes.",
+    "handoff": null
+  },
+  {
+    "id": "podcasts",
+    "name": "Podcasts",
+    "appleApp": "Podcasts",
+    "tab": "RADIO",
+    "category": "BROADCASTS",
+    "type": "PARTIAL",
+    "route": "media",
+    "permissions": [],
+    "hardware": [
+      "Audio output"
+    ],
+    "operations": [
+      "Control an active podcast"
+    ],
+    "explanation": "Choose the episode in Podcasts, then use the system playback controls.",
+    "handoff": null
+  },
+  {
+    "id": "audiobooks",
+    "name": "Audiobooks",
+    "appleApp": "Audiobooks",
+    "tab": "RADIO",
+    "category": "AUDIO ARCHIVE",
+    "type": "PARTIAL",
+    "route": "media",
+    "permissions": [],
+    "hardware": [
+      "Audio output"
+    ],
+    "operations": [
+      "Control an active audiobook"
+    ],
+    "explanation": "Start a book in Audiobooks, then use the system playback controls.",
+    "handoff": null
+  },
+  {
+    "id": "music-recognition",
+    "name": "Music Recognition",
+    "appleApp": "Music Recognition",
+    "tab": "RADIO",
+    "category": "SIGNAL ID",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Identify songs in Music Recognition. This build has no recognition session.",
+    "handoff": null
+  },
+  {
+    "id": "photos",
+    "name": "Photos",
+    "appleApp": "Photos",
+    "tab": "RADIO",
+    "category": "IMAGE ARCHIVE",
+    "type": "PARTIAL",
+    "route": "photos",
+    "permissions": [
+      "User-selected photo"
+    ],
+    "hardware": [],
+    "operations": [
+      "View a selected photo"
+    ],
+    "explanation": "The system photo picker controls which image PIP-GO can display.",
+    "handoff": null
+  },
+  {
+    "id": "remote",
+    "name": "Remote",
+    "appleApp": "Remote",
+    "tab": "RADIO",
+    "category": "REMOTE CONTROL",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Use Remote to pair with and control Apple TV. PIP-GO has no paired television session.",
+    "handoff": null
+  },
+  {
+    "id": "memoji",
+    "name": "Memoji",
+    "appleApp": "Memoji",
+    "tab": "RADIO",
+    "category": "AVATAR",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Apple manages Memoji creation. PIP-GO displays Vault Boy in STAT.",
+    "handoff": null
+  },
+  {
+    "id": "translate",
+    "name": "Translate",
+    "appleApp": "Translate",
+    "tab": "RADIO",
+    "category": "TRANSLATOR",
+    "type": "UNAVAILABLE",
+    "route": null,
+    "permissions": [],
+    "hardware": [],
+    "operations": [],
+    "explanation": "Use Translate for supported languages on your watch. No translation service is connected.",
+    "handoff": null
+  }
+]

@@ -1,0 +1,9 @@
+include:
+  - project.yml
+name: PipGoWeather
+targets:
+  PIP-GO:
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) PIPGO_WEATHER"
+        CODE_SIGN_ENTITLEMENTS: Health/PipGoWeather.entitlements

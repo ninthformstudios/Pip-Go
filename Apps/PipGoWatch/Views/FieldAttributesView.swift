@@ -1,0 +1,135 @@
+import SwiftUI
+
+struct FieldAttributesView: View {
+    let section: String
+    @EnvironmentObject private var store: FieldJournalStore
+    @State private var metric: JournalMetric?
+    @State private var perk: JournalPerk?
+    @State private var highlighted = "Strength"
+    @State private var configure = false
+    @AppStorage("pipgo.hiddenMetrics") private var hidden = ""
+
+    private var hiddenNames: Set<String> { Set(hidden.split(separator: "|").map(String.init)) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 3) {
+                if let issue = store.issue {
+                    Text(issue)
+                    PipGoSelectionRow(title: "Reload journal", action: store.reload)
+                } else if section == "PERKS" {
+                    let awards = store.journal.perks
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+                        ForEach(awards) { item in
+                            Button { perk = item } label: {
+                                VStack(spacing: 3) {
+                                    PerkStamp(symbol: item.symbol, earned: item.earned)
+                                    Text(item.name).multilineTextAlignment(.center)
+                                    Text(item.earned ? "EARNED" : "\(min(item.count, item.goal))/\(item.goal)").monospacedDigit()
+                                }
+                                .frame(maxWidth: .infinity)
+                                .contentShape(Rectangle())
+                            }.buttonStyle(.plain)
+                        }
+                    }
+                } else {
+                    let visible = store.journal.metrics().filter { !hiddenNames.contains($0.name) }
+                    ForEach(visible) { item in
+                        PipGoSelectionRow(title: item.name, value: String(item.value),
+                                    selected: visible.contains(where: { $0.name == highlighted }) ? item.name == highlighted : item.id == visible.first?.id) {
+                            highlighted = item.name
+                            metric = item
+                        }
+                    }
+                    if visible.isEmpty { Text("All metrics hidden.") }
+                    PipGoDivider()
+                    PipGoSelectionRow(title: "Choose metrics", value: "›") { configure = true }
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .font(.system(.caption2, design: .monospaced))
+        .foregroundStyle(PipGoDesignSystem.phosphor)
+        .sheet(item: $metric) { item in
+            JournalDetail(title: item.name, symbol: item.symbol,
+                          reading: "\(item.value) \(item.unit)", detail: item.detail, history: history(for: item))
+        }
+        .sheet(item: $perk) { item in
+            JournalDetail(title: item.name, symbol: item.symbol,
+                          reading: item.earned ? "EARNED" : "\(item.count) / \(item.goal)",
+                          detail: item.detail, history: nil)
+        }
+        .sheet(isPresented: $configure) {
+            ScrollView {
+                VStack(alignment: .leading) {
+                    Text("JOURNAL METRICS").bold()
+                    ForEach(store.journal.metrics()) { item in
+                        Toggle(item.name, isOn: Binding(get: { !hiddenNames.contains(item.name) }, set: { shows in
+                            var names = hiddenNames
+                            if shows { names.remove(item.name) } else { names.insert(item.name) }
+                            hidden = names.sorted().joined(separator: "|")
+                        }))
+                    }
+                    PipGoSelectionRow(title: "Done", selected: true) { configure = false }
+                }
+            }.journalSheet()
+        }
+        .privacySensitive()
+    }
+
+    private func history(for item: JournalMetric) -> String? {
+        let kind: JournalEntry.Kind
+        switch item.name {
+        case "Strength", "Endurance", "Agility": kind = .completion
+        case "Charisma": kind = .workshop
+        case "Intelligence": kind = .note
+        default: return nil
+        }
+        guard let latest = store.journal.entries.last(where: { $0.kind == kind }) else { return nil }
+        return "Latest " + kind.rawValue + " · " + latest.date.formatted(date: .abbreviated, time: .omitted)
+    }
+}
+
+private struct JournalDetail: View {
+    @Environment(\.dismiss) private var dismiss
+    let title: String
+    let symbol: String
+    let reading: String
+    let detail: String
+    let history: String?
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                Label(title.uppercased(), systemImage: symbol).fontWeight(.bold)
+                Text(reading).font(.system(.title3, design: .monospaced, weight: .bold))
+                PipGoDivider()
+                Text(detail)
+                if let history { Text(history).foregroundStyle(PipGoDesignSystem.phosphorBright) }
+                PipGoSelectionRow(title: "Back") { dismiss() }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }.journalSheet()
+    }
+}
+
+/// Open and filled terminal badges communicate progress without depending on color.
+private struct PerkStamp: View {
+    let symbol: String
+    let earned: Bool
+    var body: some View {
+        ZStack {
+            Canvas { context, size in
+                let w = size.width, h = size.height
+                var badge = Path()
+                badge.move(to: CGPoint(x: 0.12*w, y: 0.1*h))
+                badge.addLine(to: CGPoint(x: 0.88*w, y: 0.1*h))
+                badge.addLine(to: CGPoint(x: 0.88*w, y: 0.62*h))
+                badge.addLine(to: CGPoint(x: 0.50*w, y: 0.94*h))
+                badge.addLine(to: CGPoint(x: 0.12*w, y: 0.62*h))
+                badge.closeSubpath()
+                if earned { context.fill(badge, with: .color(PipGoDesignSystem.phosphor)) }
+                context.stroke(badge, with: .color(PipGoDesignSystem.phosphor), lineWidth: earned ? 2 : 1)
+            }
+            Image(systemName: symbol).foregroundStyle(earned ? Color.black : PipGoDesignSystem.phosphor)
+                .offset(y: -2)
+        }.frame(width: 38, height: 34).accessibilityHidden(true)
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "pip-go",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PIP-GO watchOS foundation and browser prototype",
+  "scripts": {
+    "test": "node --test Prototype/tests/*.test.js",
+    "test:prototype": "node --test Prototype/tests/*.test.js",
+    "verify": "node tools/verify.mjs",
+    "prototype": "node Prototype/scripts/serve.mjs"
+  }
+}

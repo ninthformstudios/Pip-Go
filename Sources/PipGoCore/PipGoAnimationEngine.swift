@@ -1,0 +1,275 @@
+import Foundation
+
+public enum PipGoAnimationID: String, CaseIterable, Codable, Equatable, Sendable {
+    case idleScan
+    case activeMotion
+    case strengthTraining
+    case running
+    case walking
+    case cycling
+    case swimming
+    case resting
+    case sleeping
+    case clipboard
+    case medical
+    case celebration
+    case mapReading
+    case radioTuning
+    case lowBatteryWarning
+}
+
+public enum PipGoWorkoutKind: String, Codable, Equatable, Sendable {
+    case strength
+    case running
+    case walking
+    case cycling
+    case swimming
+    case other
+}
+
+public enum PipGoObservedMotion: String, Equatable, Sendable {
+    case walking, running, cycling, resting
+    var animation: PipGoAnimationID {
+        switch self {
+        case .walking: .walking
+        case .running: .running
+        case .cycling: .cycling
+        case .resting: .resting
+        }
+    }
+}
+
+public enum PipGoCalendarCategory: String, Codable, Equatable, Sendable {
+    case work
+    case medical
+    case birthday
+    case personal
+    case uncategorized
+}
+
+public enum PipGoAppVisibility: String, Codable, Equatable, Sendable {
+    case active
+    case inactive
+    case background
+}
+
+public enum PipGoRenderCadence: String, Codable, Equatable, Sendable {
+    case live
+    case seconds
+    case minutes
+}
+
+public enum PipGoAnimationIntensity: String, Codable, Equatable, Sendable {
+    case staticFrame
+    case subtle
+    case full
+}
+
+public struct PipGoAnimationContext: Equatable, Sendable {
+    public var workout: PipGoWorkoutKind?
+    public var observedMotion: PipGoObservedMotion?
+    public var calendarCategory: PipGoCalendarCategory?
+    public var navigationIsActive: Bool
+    public var mediaIsPlaying: Bool
+    public var batteryFraction: Double?
+    public var isResting: Bool
+    public var isSleeping: Bool
+    public var manualOverride: PipGoAnimationID?
+    public var reduceMotion: Bool
+    public var visibility: PipGoAppVisibility
+    public var cadence: PipGoRenderCadence
+
+    public init(
+        workout: PipGoWorkoutKind? = nil,
+        observedMotion: PipGoObservedMotion? = nil,
+        calendarCategory: PipGoCalendarCategory? = nil,
+        navigationIsActive: Bool = false,
+        mediaIsPlaying: Bool = false,
+        batteryFraction: Double? = nil,
+        isResting: Bool = false,
+        isSleeping: Bool = false,
+        manualOverride: PipGoAnimationID? = nil,
+        reduceMotion: Bool = false,
+        visibility: PipGoAppVisibility = .active,
+        cadence: PipGoRenderCadence = .live
+    ) {
+        self.workout = workout
+        self.observedMotion = observedMotion
+        self.calendarCategory = calendarCategory
+        self.navigationIsActive = navigationIsActive
+        self.mediaIsPlaying = mediaIsPlaying
+        self.batteryFraction = batteryFraction
+        self.isResting = isResting
+        self.isSleeping = isSleeping
+        self.manualOverride = manualOverride
+        self.reduceMotion = reduceMotion
+        self.visibility = visibility
+        self.cadence = cadence
+    }
+}
+
+public struct PipGoAnimationDecision: Equatable, Sendable {
+    public let animation: PipGoAnimationID
+    public let intensity: PipGoAnimationIntensity
+    public let priority: Int
+    public let reason: String
+
+    public init(
+        animation: PipGoAnimationID,
+        intensity: PipGoAnimationIntensity,
+        priority: Int,
+        reason: String
+    ) {
+        self.animation = animation
+        self.intensity = intensity
+        self.priority = priority
+        self.reason = reason
+    }
+}
+
+public struct PipGoAnimationEngine: Sendable {
+    private struct Candidate {
+        let animation: PipGoAnimationID
+        let priority: Int
+        let order: Int
+        let reason: String
+    }
+
+    public init() {}
+
+    public func decide(for context: PipGoAnimationContext) -> PipGoAnimationDecision {
+        let selected = candidates(for: context).max {
+            if $0.priority == $1.priority {
+                return $0.order > $1.order
+            }
+            return $0.priority < $1.priority
+        } ?? Candidate(animation: .walking, priority: 0, order: 99, reason: "Default walking artwork")
+
+        return PipGoAnimationDecision(
+            animation: selected.animation,
+            intensity: intensity(for: context, selected: selected.animation),
+            priority: selected.priority,
+            reason: selected.reason
+        )
+    }
+
+    private func candidates(for context: PipGoAnimationContext) -> [Candidate] {
+        var values: [Candidate] = [
+            Candidate(animation: .walking, priority: 0, order: 99, reason: "Default walking artwork")
+        ]
+
+        if let override = context.manualOverride {
+            values.append(Candidate(
+                animation: override,
+                priority: 1_000,
+                order: 0,
+                reason: "User-selected manual override"
+            ))
+        }
+
+        if let battery = context.batteryFraction, (0...0.10).contains(battery) {
+            values.append(Candidate(
+                animation: .lowBatteryWarning,
+                priority: 900,
+                order: 1,
+                reason: "Battery is at or below ten percent"
+            ))
+        }
+
+        if let workout = context.workout {
+            values.append(Candidate(
+                animation: animation(for: workout),
+                priority: 800,
+                order: 2,
+                reason: "A workout is active"
+            ))
+        }
+
+        if let motion = context.observedMotion {
+            values.append(Candidate(animation: motion.animation, priority: 450, order: 8, reason: "Observed motion"))
+        }
+
+        if context.navigationIsActive {
+            values.append(Candidate(
+                animation: .mapReading,
+                priority: 700,
+                order: 3,
+                reason: "Navigation is active"
+            ))
+        }
+
+        if context.mediaIsPlaying {
+            values.append(Candidate(
+                animation: .radioTuning,
+                priority: 650,
+                order: 4,
+                reason: "Media is playing"
+            ))
+        }
+
+        if let category = context.calendarCategory {
+            values.append(Candidate(
+                animation: animation(for: category),
+                priority: 600,
+                order: 5,
+                reason: "Current calendar category is \(category.rawValue)"
+            ))
+        }
+
+        if context.isSleeping {
+            values.append(Candidate(
+                animation: .sleeping,
+                priority: 500,
+                order: 6,
+                reason: "Sleep context is active"
+            ))
+        } else if context.isResting {
+            values.append(Candidate(
+                animation: .resting,
+                priority: 400,
+                order: 7,
+                reason: "Rest context is active"
+            ))
+        }
+
+        return values
+    }
+
+    private func intensity(
+        for context: PipGoAnimationContext,
+        selected animation: PipGoAnimationID
+    ) -> PipGoAnimationIntensity {
+        guard !context.reduceMotion, context.visibility == .active else {
+            return .staticFrame
+        }
+
+        switch context.cadence {
+        case .minutes:
+            return .staticFrame
+        case .seconds:
+            return .subtle
+        case .live:
+            return animation == .idleScan ? .subtle : .full
+        }
+    }
+
+    private func animation(for workout: PipGoWorkoutKind) -> PipGoAnimationID {
+        switch workout {
+        case .strength: .strengthTraining
+        case .running: .running
+        case .walking: .walking
+        case .cycling: .cycling
+        case .swimming: .swimming
+        case .other: .activeMotion
+        }
+    }
+
+    private func animation(for category: PipGoCalendarCategory) -> PipGoAnimationID {
+        switch category {
+        case .work: .clipboard
+        case .medical: .medical
+        case .birthday: .celebration
+        case .personal, .uncategorized: .idleScan
+        }
+    }
+}

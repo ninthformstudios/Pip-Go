@@ -1,0 +1,11 @@
+# PIP-GO visual specification
+
+Use the owner’s Mark IV references for structure. Lift the horizontal rail at the selected tab. Keep text, fine rules and selection geometry square. Use a filled row to identify the active item. Short labels above the body and a segmented footer leave the middle of the screen available for content. INV has a single vertical column. Details appear after selection. The clock uses oversized digits. STATUS centers Vault Boy walking. MAP retains native Apple cartography and attribution. RADIO uses a separate scope above the source controls at wrist width.
+
+The watch palette lives in PipGoDesignSystem.swift: #061008 screen, #08120A panel, #123719 raised background, #137C29 rules, #18EE35 phosphor, #70FA7C selection and #A3FFAC highlight. For low-prominence text the implementation uses a lighter dim color to keep small text readable. TerminalControls.swift defines reusable label, header, numeric, caption, footer, selection, progress and detail styles. Terminal text uses system condensed forms and monospaced numbers. Browser CSS uses the available local condensed font.
+
+The owner selected the Vault Boy animation from the earlier personal build. The eight walking poses and four jump-rope poses come from the 0.3.1 handoff. Native and browser builds consume identical images. Walk frames advance every 150 ms, the running variant shortens the interval, and a declared rope session uses 200 ms frames. Inactive presentation and Reduce Motion hold a single frame. The character frames are included for the owner’s personal build. Public distribution requires separate artwork clearance.
+
+## Render comparison
+
+At 324 × 394 the Clock capture shows the time and entry control without clipping. STAT Status centers Vault Boy above its power reading. INV Calculator retains the connected tab border and a rectangular grid of keys. The native calculator uses two numeric fields and explicit arithmetic operators. STAT ECG displays the SE 2 restriction without a fictitious trace or measurement action. Browser pixel captures are in [the render folder](References/13_PIP_GO_Original_Mockups/). Source comparisons are in [the reference index](References/REFERENCE_INDEX.md). Review native scale, Crown focus, Dynamic Type, selected-text contrast and system sheet transitions on the 40 mm device before declaring native fidelity complete.

@@ -1,0 +1,62 @@
+import SwiftUI
+
+@MainActor
+final class FieldJournalStore: ObservableObject {
+    @Published private(set) var journal = FieldJournal()
+    @Published private(set) var issue: String?
+    private var file: FieldJournalFile?
+    private var loaded = false
+    private let inMemory: Bool
+
+    init(preview: FieldJournal? = nil) {
+        inMemory = preview != nil
+        if let preview {
+            journal = preview
+            loaded = true
+        } else { reload() }
+    }
+
+    func reload() {
+        guard !inMemory else { return }
+        loaded = false
+        do {
+            let directory = try FileManager.default.url(for: .applicationSupportDirectory,
+                                                        in: .userDomainMask,
+                                                        appropriateFor: nil, create: true)
+            let disk = FieldJournalFile(url: directory.appendingPathComponent("field-journal.json"))
+            if let existing = try disk.load() {
+                journal = existing
+            } else {
+                var initial = FieldJournal()
+                if let previous = UserDefaults.standard.string(forKey: "pipgo.fieldNote"),
+                   !previous.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    initial.addNote(previous)
+                    try disk.save(initial)
+                }
+                journal = initial
+            }
+            file = disk
+            loaded = true
+            issue = nil
+        } catch { issue = "Journal could not open. Unlock the watch and try again." }
+    }
+
+    @discardableResult
+    func update(_ apply: (inout FieldJournal) -> Void) -> Bool {
+        guard loaded else { return false }
+        var next = journal
+        apply(&next)
+        do {
+            if !inMemory {
+                guard let file else { return false }
+                try file.save(next)
+            }
+            journal = next
+            issue = nil
+            return true
+        } catch {
+            issue = "Changes could not be saved. Check available space and try again."
+            return false
+        }
+    }
+}
