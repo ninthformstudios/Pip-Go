@@ -114,8 +114,9 @@ struct PipGoFooter: View {
         HStack(spacing: 2) {
             Button(action: clock) {
                 TimelineView(.everyMinute) { now in
-                    Text(now.date, style: .time).monospacedDigit()
+                    Text(now.date, format: .dateTime.hour().minute()).monospacedDigit()
                         .font(.system(size: 14, weight: .heavy).width(.condensed))
+                        .lineLimit(1).minimumScaleFactor(0.6)
                         .foregroundStyle(PipGoDesignSystem.phosphorBright)
                 }.frame(maxWidth: .infinity, minHeight: 24)
             }.accessibilityLabel("Open PIP-GO clock").accessibilityIdentifier("pipgo.footer.clock")
@@ -130,6 +131,7 @@ struct PipGoFooter: View {
                 Image(systemName: "list.bullet").frame(width: 26, height: 24)
             }.accessibilityLabel("Choose section using Digital Crown")
         }.font(TerminalRole.footer.font).buttonStyle(.plain)
+            .frame(height: 26)
             .background(PipGoDesignSystem.panelRaised)
     }
 }
