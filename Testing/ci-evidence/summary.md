@@ -1,20 +1,20 @@
-# PIP-GO watch evidence · 2026-11-25T22:49:34Z · commit 9688a565bdc405e3b9e6a2e3ab321086c65fbeda
+# PIP-GO watch evidence · 2026-11-25T22:56:21Z · commit cfc5a6ec73a8f6b98ad97b4edb986593d44c040a
 - Toolchain: Xcode 26.6 Build version 17F113 
-- PASS · Swift package tests (PipGoCore, macOS host) (23s) · swift-test.log
-    	 Executed 44 tests, with 0 failures (0 unexpected) in 0.019 (0.025) seconds
+- PASS · Swift package tests (PipGoCore, macOS host) (25s) · swift-test.log
+    	 Executed 44 tests, with 0 failures (0 unexpected) in 0.019 (0.026) seconds
     ✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
 - PASS · XcodeGen default project (0s) · xcodegen.log
-- PASS · Build PIP-GO (watchOS Simulator, unsigned) (23s) · build-sim.log
-- PASS · Build PIP-GO (watchOS device arm64, Release, unsigned) (26s) · build-device.log
+- PASS · Build PIP-GO (watchOS Simulator, unsigned) (24s) · build-sim.log
+- PASS · Build PIP-GO (watchOS device arm64, Release, unsigned) (28s) · build-device.log
 - PASS · XcodeGen health variant (0s) · xcodegen-health.log
-- PASS · Build health variant (Simulator, unsigned) (17s) · build-health.log
+- PASS · Build health variant (Simulator, unsigned) (19s) · build-health.log
 - PASS · XcodeGen weather variant (0s) · xcodegen-weather.log
-- PASS · Build weather variant (Simulator, unsigned) (19s) · build-weather.log
+- PASS · Build weather variant (Simulator, unsigned) (17s) · build-weather.log
 - PASS · module-registry.json bundled
     embedded: PIP-GOComplication.appex
 - Simulator runtime: com.apple.CoreSimulator.SimRuntime.watchOS-26-5 · device type: com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-40mm-2nd-generation
-- PASS · Install on SE 40mm simulator (7s) · install.log
-- PASS · Cold launch (1s) · launch-1.log
+- PASS · Install on SE 40mm simulator (5s) · install.log
+- PASS · Cold launch (0s) · launch-1.log
     screenshot: screens/01-cold-launch.png
 - FAIL(115) · simctl openurl pipgo://open?tab=inv&section=APPS (0s) · openurl-inv.log
 - PASS · Launch with -pipgo-open pipgo://open?tab=inv&section=APPS (1s) · link-inv.log
@@ -34,12 +34,12 @@
     screenshot: screens/04-warm-resume.png
 - PASS · Relaunch after terminate (1s) · launch-3.log
     screenshot: screens/05-cold-restore.png
-- PASS · UI tests on SE 40mm simulator (105s) · uitest.log
-    Test Case '-[PipGoUITests.PipGoUITests test1_ClockShowsCurrentTimeOnLaunch]' passed (7.069 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (12.415 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.351 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (41.061 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (10.788 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (9.630 seconds).
+- PASS · UI tests on SE 40mm simulator (103s) · uitest.log
+    Test Case '-[PipGoUITests.PipGoUITests test1_ClockShowsCurrentTimeOnLaunch]' passed (7.362 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (8.491 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.417 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (41.148 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (10.598 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (9.212 seconds).
 
 Overall: PASS
