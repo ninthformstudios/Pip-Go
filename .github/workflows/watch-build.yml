@@ -36,20 +36,26 @@ jobs:
         if: always() && github.event_name == 'push'
         run: |
           set -x
-          dest=Testing/ci-evidence
-          rm -rf "$dest" && mkdir -p "$dest/screens"
-          cp ci-out/summary.md ci-out/toolchain.txt "$dest/" 2>/dev/null || true
-          cp ci-out/prefs-*.txt ci-out/app-log.txt ci-out/device-app-contents.txt ci-out/openurl-*.log "$dest/" 2>/dev/null || true
-          cp ci-out/screens/*.png "$dest/screens/" 2>/dev/null || true
-          grep -E "Test Case .*(passed|failed)|error:" ci-out/uitest.log > "$dest/uitest-results.txt" 2>/dev/null || true
+          stage="$RUNNER_TEMP/evidence"
+          rm -rf "$stage" && mkdir -p "$stage/screens" "$stage/apps"
+          cp ci-out/summary.md ci-out/toolchain.txt "$stage/" 2>/dev/null || true
+          cp ci-out/prefs-*.txt ci-out/app-log.txt ci-out/device-app-contents.txt ci-out/openurl-*.log "$stage/" 2>/dev/null || true
+          cp ci-out/screens/*.png "$stage/screens/" 2>/dev/null || true
+          grep -E "Test Case .*(passed|failed)|error:" ci-out/uitest.log > "$stage/uitest-results.txt" 2>/dev/null || true
           if [ -d ci-out/uitests.xcresult ]; then
-            mkdir -p "$dest/uitest-attachments"
-            xcrun xcresulttool export attachments --path ci-out/uitests.xcresult --output-path "$dest/uitest-attachments" >/dev/null 2>&1 || true
+            mkdir -p "$stage/uitest-attachments"
+            xcrun xcresulttool export attachments --path ci-out/uitests.xcresult --output-path "$stage/uitest-attachments" >/dev/null 2>&1 || true
           fi
-          mkdir -p "$dest/apps"
-          cp ci-out/PIP-GO-watchos-device-unsigned.zip ci-out/PIP-GO-watchsimulator.zip "$dest/apps/" 2>/dev/null || true
+          cp ci-out/PIP-GO-watchos-device-unsigned.zip ci-out/PIP-GO-watchsimulator.zip "$stage/apps/" 2>/dev/null || true
           git config user.name "pipgo-ci"
           git config user.email "pipgo-ci@users.noreply.github.com"
-          git add -A "$dest"
-          git commit -m "CI evidence for ${GITHUB_SHA::7} [skip ci]" || exit 0
-          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done
+          # Generated evidence always replaces older evidence: rebuild it on the newest branch tip, never rebase.
+          for i in 1 2 3; do
+            git fetch origin "${GITHUB_REF_NAME}" && git checkout -f -B evidence FETCH_HEAD || { sleep 5; continue; }
+            rm -rf Testing/ci-evidence && mkdir -p Testing && cp -R "$stage" Testing/ci-evidence
+            git add -A Testing/ci-evidence
+            git commit -m "CI evidence for ${GITHUB_SHA::7} [skip ci]" || exit 0
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 5
+          done
+          exit 1
