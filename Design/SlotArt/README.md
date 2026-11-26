@@ -17,6 +17,7 @@ Upload images to this folder on GitHub (**Add file › Upload files**). Name eac
 - **More than one image** for a slot plays as frames in order: `running_1.png`, `running_2.png`, … (up to 24).
 - A **single image** shows still, and PIP-GO animates around it: bob, prop icon, ring burst, confetti, breathing halo or pulse.
 - White or near-white backgrounds become transparent. Images are cropped, fitted to the screen size and tinted phosphor green. To keep the original colours, add a file `tint.txt` containing `none`.
-- PNG, JPG, WEBP or GIF (first frame). Files with names that don't match a slot are listed as skipped in the build summary.
+- An **animated GIF or WEBP** plays all its frames (evenly sampled to 24). Video (MP4, `.gifv`) is not read.
+- PNG, JPG, WEBP or GIF. Files with names that don't match a slot are listed as skipped in the build summary.
 
 These images are bundled only in your personal build. Don't publish builds that contain them without clearance for the artwork.

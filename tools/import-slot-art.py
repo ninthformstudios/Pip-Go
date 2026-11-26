@@ -1,7 +1,7 @@
 """Imports the owner's reference images into PIP-GO's animation slots.
 
 Put images in Design/SlotArt/ named after a slot, e.g.  allRingsClosed.png  meditating.jpg  running_1.png running_2.png
-(several numbered images for one slot play in order as frames). Valid slot names are the PipGoAnimationID cases in
+(several numbered images, or one animated GIF/WEBP, play in order as frames; video files are not read). Valid slot names are the PipGoAnimationID cases in
 Sources/PipGoCore/PipGoAnimationEngine.swift plus "jumpRope". Unknown names are reported and skipped.
 
 Each image is processed mechanically, never redrawn: near-white backgrounds become transparent, the image is
@@ -22,9 +22,17 @@ def slots():
     block = engine.split("public enum PipGoAnimationID", 1)[1].split("}", 1)[0]
     return set(re.findall(r"case (\w+)", block)) | {"jumpRope"}
 
-def process(path, tint):
-    from PIL import Image, ImageOps
+def frames(path, limit=24):
+    """All frames of an animated GIF/WEBP (evenly sampled down to `limit`), or the single image."""
+    from PIL import Image, ImageSequence
     img = Image.open(path)
+    seq = [f.convert("RGBA") for f in ImageSequence.Iterator(img)] if getattr(img, "n_frames", 1) > 1 else [img]
+    if len(seq) > limit:
+        seq = [seq[round(i * (len(seq) - 1) / (limit - 1))] for i in range(limit)]
+    return seq
+
+def process(img, tint):
+    from PIL import Image, ImageOps
     img = ImageOps.exif_transpose(img).convert("RGBA")
     px = img.load()
     for y in range(img.height):            # near-white background -> transparent (keeps existing alpha)
@@ -69,13 +77,14 @@ def main():
     except ImportError:
         print("import-slot-art: Pillow is required (pip install pillow)"); return 1
     for slot, files in sorted(groups.items()):
-        for index, (_, f) in enumerate(sorted(files)[:24]):
+        images = [im for _, f in sorted(files) for im in frames(f)][:24]
+        for index, im in enumerate(images):
             name = f"{slot}{index}"
             folder = OUT / f"{name}.imageset"; folder.mkdir()
-            process(f, tint).save(folder / f"{name}.png")
+            process(im, tint).save(folder / f"{name}.png")
             (folder / "Contents.json").write_text(json.dumps({"images": [{"filename": f"{name}.png", "idiom": "universal"}],
                                                               "info": {"author": "xcode", "version": 1}}))
-        print(f"IMPORTED {slot}: {len(files[:24])} frame(s){' (tinted)' if tint else ''}")
+        print(f"IMPORTED {slot}: {len(images)} frame(s){' (tinted)' if tint else ''}")
     return 0
 
 if __name__ == "__main__":
