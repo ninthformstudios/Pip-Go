@@ -1,6 +1,3 @@
-Test Case '-[PipGoUITests.PipGoUITests test1_ClockShowsCurrentTimeOnLaunch]' passed (6.690 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (8.019 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.144 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (35.036 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (10.225 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (9.208 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test1_ClockShowsCurrentTimeOnLaunch]' passed (6.607 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (7.799 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.051 seconds).

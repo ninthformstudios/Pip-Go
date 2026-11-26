@@ -17,5 +17,5 @@ PASS one complication extension: ['Payload/PIP-GO.app/Watch/PIP-GO.app/PlugIns/P
 PASS complication is a WidgetKit extension
 PASS complication id com.ninthformstudios.pipgo.watchkitapp.complication nested under com.ninthformstudios.pipgo.watchkitapp
 PASS complication binary includes arm64_32
-INFO code signatures present: 0 (0 expected for the unsigned build; the signing tool adds them)
+INFO code signatures present: 3 (none or ad-hoc only; the Windows signing tool re-signs with your free Apple Account)
 RESULT PASS
