@@ -12,6 +12,8 @@ final class PipGoNavigator: ObservableObject {
     nonisolated static let log = Logger(subsystem: "pipgo", category: "navigation")
 
     @Published private(set) var state: PipGoNavigationState
+    /// Increments on cold launch and whenever the return policy brings the clock back; the root view plays power-on.
+    @Published private(set) var powerOnRequests = 1
     @Published var policy: PipGoReturnPolicy {
         didSet { defaults.set(policy.rawValue, forKey: Self.policyKey) }
     }
@@ -71,6 +73,7 @@ final class PipGoNavigator: ObservableObject {
         case .active:
             var showedClock = false
             mutate { showedClock = $0.becomeActive(at: date, policy: policy) }
+            if showedClock { powerOnRequests += 1 }
             Self.log.notice("active policy=\(self.policy.rawValue, privacy: .public) clockForced=\(showedClock, privacy: .public) tab=\(self.tab.title, privacy: .public)")
         default:
             if old == .active || state.backgroundedAt == nil {

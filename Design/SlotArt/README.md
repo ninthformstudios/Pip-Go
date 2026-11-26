@@ -21,3 +21,14 @@ Upload images to this folder on GitHub (**Add file › Upload files**). Name eac
 - PNG, JPG, WEBP or GIF. Files with names that don't match a slot are listed as skipped in the build summary.
 
 These images are bundled only in your personal build. Don't publish builds that contain them without clearance for the artwork.
+
+## Mapping file and rotation (slots.json)
+
+`slots.json` maps your uploaded files to slots by file name. When a slot lists several files, they rotate: continuous states change every 30 s, and power on/off take the next one each time.
+
+Extra slots:
+- `powerOn`: launch, and returning to the clock after your On return time.
+- `powerOff`: closing the terminal with the footer time.
+- `idleRotation`: when nothing else is happening, STATUS rotates your original walk with these.
+
+The build summary lists each imported file with its frame count and speed, and flags missing or unused files. Turn power animations off in the clock-screen gear › Power on/off animations. Reduce Motion skips them.

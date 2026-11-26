@@ -13,23 +13,32 @@ import json, re, shutil, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "Design/SlotArt"
+import os
+SRC = Path(os.environ.get("PIPGO_SLOTART", ROOT / "Design/SlotArt"))
 OUT = ROOT / "Apps/PipGoWatch/OwnerArt.xcassets"
+MANIFEST = ROOT / "Apps/PipGoWatch/Resources/owner-art.json"
+EXTRA_SLOTS = {"jumpRope", "powerOn", "powerOff", "idleRotation"}
 W, H = 160, 248
 
 def slots():
     engine = (ROOT / "Sources/PipGoCore/PipGoAnimationEngine.swift").read_text()
     block = engine.split("public enum PipGoAnimationID", 1)[1].split("}", 1)[0]
-    return set(re.findall(r"case (\w+)", block)) | {"jumpRope"}
+    return set(re.findall(r"case (\w+)", block)) | EXTRA_SLOTS
 
 def frames(path, limit=24):
-    """All frames of an animated GIF/WEBP (evenly sampled down to `limit`), or the single image."""
+    """(frames, seconds per frame). Animated GIF/WEBP frames are evenly sampled down to `limit`; the interval is
+    stretched so the sampled loop keeps the original total duration."""
     from PIL import Image, ImageSequence
     img = Image.open(path)
-    seq = [f.convert("RGBA") for f in ImageSequence.Iterator(img)] if getattr(img, "n_frames", 1) > 1 else [img]
+    if getattr(img, "n_frames", 1) <= 1:
+        return [img.convert("RGBA")], 0.5
+    seq, total = [], 0
+    for f in ImageSequence.Iterator(img):
+        seq.append(f.convert("RGBA"))
+        total += f.info.get("duration", 100) or 100
     if len(seq) > limit:
         seq = [seq[round(i * (len(seq) - 1) / (limit - 1))] for i in range(limit)]
-    return seq
+    return seq, max(0.04, total / 1000 / len(seq))
 
 def process(img, tint):
     from PIL import Image, ImageOps
@@ -59,32 +68,61 @@ def main():
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
     (OUT / "Contents.json").write_text(json.dumps({"info": {"author": "xcode", "version": 1}}))
+    MANIFEST.write_text(json.dumps({"slots": {}}))
     if not SRC.exists():
         print("import-slot-art: no Design/SlotArt folder; nothing to import"); return 0
     tint = not ((SRC / "tint.txt").exists() and (SRC / "tint.txt").read_text().strip().lower() == "none")
     valid = slots()
-    groups = {}
-    for f in sorted(SRC.iterdir()):
-        if f.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp", ".gif"): continue
-        m = re.fullmatch(r"([A-Za-z]+)(?:_(\d+))?", f.stem)
-        if not m or m.group(1) not in valid:
-            print(f"SKIP {f.name}: unknown slot. Valid: {', '.join(sorted(valid))}"); continue
-        groups.setdefault(m.group(1), []).append((int(m.group(2) or 0), f))
-    if not groups:
-        print("import-slot-art: no slot images found"); return 0
-    try:
-        import PIL  # noqa: F401
-    except ImportError:
-        print("import-slot-art: Pillow is required (pip install pillow)"); return 1
-    for slot, files in sorted(groups.items()):
-        images = [im for _, f in sorted(files) for im in frames(f)][:24]
-        for index, im in enumerate(images):
-            name = f"{slot}{index}"
-            folder = OUT / f"{name}.imageset"; folder.mkdir()
-            process(im, tint).save(folder / f"{name}.png")
-            (folder / "Contents.json").write_text(json.dumps({"images": [{"filename": f"{name}.png", "idiom": "universal"}],
-                                                              "info": {"author": "xcode", "version": 1}}))
-        print(f"IMPORTED {slot}: {len(images)} frame(s){' (tinted)' if tint else ''}")
+    files = {f.stem: f for f in sorted(SRC.iterdir()) if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".gif")}
+    # slot -> list of variants; each variant is a list of files played in order
+    plan = {}
+    mapping_file = SRC / "slots.json"
+    mapped = set()
+    if mapping_file.exists():
+        for slot, names in json.loads(mapping_file.read_text()).items():
+            if slot.startswith("_"): continue
+            if slot not in valid:
+                print(f"SKIP mapping '{slot}': unknown slot"); continue
+            for name in ([names] if isinstance(names, str) else names):
+                f = files.get(Path(name).stem)
+                if not f: print(f"MISSING {slot}: no uploaded file named {name}"); continue
+                plan.setdefault(slot, []).append([f]); mapped.add(f.stem)
+    for stem, f in files.items():         # files named after a slot (slot.gif, slot_1.png, ...) still work
+        m = re.fullmatch(r"([A-Za-z]+)(?:_(\d+))?", stem)
+        if m and m.group(1) in valid:
+            if m.group(1) in plan and stem not in mapped and not m.group(2):
+                plan[m.group(1)].append([f])
+            elif m.group(1) not in plan:
+                plan[m.group(1)] = [[g for s2, g in sorted(files.items()) if re.fullmatch(m.group(1) + r"(?:_\d+)?", s2)]]
+            mapped.add(stem)
+    for stem in files:
+        if stem not in mapped: print(f"UNUSED {stem}: not in slots.json and not named after a slot")
+    manifest = {"slots": {}}
+    if plan:
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            print("import-slot-art: Pillow is required (pip install pillow)"); return 1
+    for slot, variants in sorted(plan.items()):
+        out = []
+        for k, group in enumerate(variants):
+            prefix = slot if k == 0 else f"{slot}V{k}_"
+            images, interval = [], 0.5
+            for f in group:
+                seq, interval = frames(f)
+                images += seq
+            images = images[:24]
+            for index, im in enumerate(images):
+                name = f"{prefix}{index}"
+                folder = OUT / f"{name}.imageset"; folder.mkdir()
+                process(im, tint).save(folder / f"{name}.png")
+                (folder / "Contents.json").write_text(json.dumps({"images": [{"filename": f"{name}.png", "idiom": "universal"}],
+                                                                  "info": {"author": "xcode", "version": 1}}))
+            out.append({"prefix": prefix, "frames": len(images), "interval": round(interval, 4), "source": ", ".join(f.name for f in group)})
+            print(f"IMPORTED {slot} v{k}: {len(images)} frame(s) @ {interval:.3f}s from {', '.join(f.name for f in group)}{' (tinted)' if tint else ''}")
+        manifest["slots"][slot] = out
+    MANIFEST.write_text(json.dumps(manifest, indent=1, sort_keys=True))
+    print(f"manifest: {len(manifest['slots'])} slot(s), {sum(len(v) for v in manifest['slots'].values())} variant(s)")
     return 0
 
 if __name__ == "__main__":

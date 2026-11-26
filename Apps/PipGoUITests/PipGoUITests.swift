@@ -11,7 +11,7 @@ final class PipGoUITests: XCTestCase {
     }
 
     private func launch(reset: Bool) {
-        app.launchArguments = reset ? ["-pipgo-reset"] : []
+        app.launchArguments = (reset ? ["-pipgo-reset"] : []) + ["-pipgo-no-splash"]
         app.launch()
     }
 
@@ -40,7 +40,7 @@ final class PipGoUITests: XCTestCase {
         for title in ["INV", "DATA", "MAP", "RADIO", "STAT"] {
             tab(title).tap()
             XCTAssertTrue(tab(title).isSelected, "\(title) should be selected after tap")
-            shot("tab-" + title)
+            if title != "STAT" { shot("tab-" + title) }  // STATUS may show owner art; not captured
         }
         // Sub-section by touch
         tab("DATA").tap()
@@ -67,7 +67,7 @@ final class PipGoUITests: XCTestCase {
         }
         let end = ["STAT", "INV", "DATA", "MAP", "RADIO"].first { tab($0).isSelected }
         XCTAssertNotEqual(start, end, "Crown rotation in TAB mode should move to another tab")
-        shot("crown-" + (end ?? "none"))
+        if end != "STAT" { shot("crown-" + (end ?? "none")) }
         app.buttons["pipgo.footer.crown"].tap() // back to SCROLL mode
     }
 
@@ -86,30 +86,29 @@ final class PipGoUITests: XCTestCase {
     }
 
     func test6_ComplicationDeepLinkOpensTabAndSection() {
-        app.launchArguments = ["-pipgo-reset", "-pipgo-open", "pipgo://open?tab=data&section=LOGS"]
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=data&section=LOGS"]
         app.launch()
         XCTAssertTrue(tab("DATA").waitForExistence(timeout: 10))
         XCTAssertTrue(tab("DATA").isSelected)
         XCTAssertTrue(app.buttons["LOGS"].firstMatch.isSelected)
         shot("deeplink-DATA-LOGS")
         app.terminate()
-        app.launchArguments = ["-pipgo-open", "pipgo://clock"]
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-open", "pipgo://clock"]
         app.launch()
         XCTAssertTrue(app.staticTexts["pipgo.clock.time"].waitForExistence(timeout: 10), "pipgo://clock shows the clock")
         XCTAssertTrue(app.buttons["pipgo.clock.enter"].label.contains("DATA"), "clock remembers the saved tab")
     }
 
     func test7_RingCelebrationShowsOnStatus() {
-        app.launchArguments = ["-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS", "-pipgo-celebrate", "allRingsClosed"]
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS", "-pipgo-celebrate", "allRingsClosed"]
         app.launch()
         let boy = app.descendants(matching: .any)["pipgo.vaultboy"]
         XCTAssertTrue(boy.waitForExistence(timeout: 10))
         XCTAssertTrue(boy.label.lowercased().contains("all rings closed"), "label: \(boy.label)")
-        shot("celebrate-allRingsClosed")
     }
 
     func test8_MeditationTimerByTouch() {
-        app.launchArguments = ["-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
         app.launch()
         let meditate = app.buttons["pipgo.meditate"]
         for _ in 0..<4 where !meditate.isHittable { app.swipeUp() }
@@ -122,9 +121,20 @@ final class PipGoUITests: XCTestCase {
         for _ in 0..<4 { app.swipeDown() }
         let boy = app.descendants(matching: .any)["pipgo.vaultboy"]
         XCTAssertTrue(boy.label.lowercased().contains("meditating"), "label: \(boy.label)")
-        shot("meditating")
         for _ in 0..<4 where !app.buttons["End meditation"].isHittable { app.swipeUp() }
         app.buttons["End meditation"].tap()
         XCTAssertTrue(app.buttons["pipgo.meditate"].waitForExistence(timeout: 5), "back to idle after ending")
+    }
+
+    func test9_PowerOnSplashPlaysAndCanBeSkipped() throws {
+        app.launchArguments = ["-pipgo-reset"]
+        app.launch()
+        let splash = app.descendants(matching: .any)["pipgo.power.on"]
+        guard splash.waitForExistence(timeout: 3) else {
+            throw XCTSkip("No powerOn art imported in this build (Design/SlotArt/slots.json)")
+        }
+        splash.tap()
+        XCTAssertTrue(app.staticTexts["pipgo.clock.time"].waitForExistence(timeout: 5), "clock after power-on")
+        XCTAssertFalse(splash.exists)
     }
 }

@@ -10,7 +10,11 @@ struct VaultBoyStatus: View {
     var detail: String? = nil
     private var art: PipGoArtwork { .artwork(for: decision.animation, ropeSession: ropeSession) }
     private var playing: Bool { decision.intensity != .staticFrame }
-    private var tick: Double { art.effect == .none ? art.interval : min(art.interval, 1.0 / 15) }
+    private var tick: Double {
+        let owner = art.customPrefix.flatMap { OwnerArtCatalog.shared.variants($0).map(\.interval).min() } ?? art.interval
+        let base = min(art.interval, owner, OwnerArtCatalog.shared.variants(PipGoOwnerArt.idleRotation).map(\.interval).min() ?? art.interval)
+        return art.effect == .none ? base : min(base, 1.0 / 15)
+    }
     private var label: String {
         if ropeSession && decision.animation == .activeMotion { return "Vault Boy · jump rope" }
         if decision.priority == 0 { return "Vault Boy · walking" }
@@ -41,21 +45,36 @@ struct VaultBoyStatus: View {
         }
     }
 
+    /// Owner art for this moment: the slot's rotating variant, or for the default walk an idle-rotation entry.
+    private func ownerVariant(at date: Date) -> PipGoOwnerArt.Variant? {
+        let catalog = OwnerArtCatalog.shared
+        if decision.priority == 0 && !ropeSession { return catalog.idleVariant(at: date) }
+        if let slot = art.customPrefix, let v = catalog.variant(slot, at: date) { return v }
+        if let slot = art.customPrefix, let n = OwnerFrames.count(for: slot) {
+            return .init(prefix: slot, frames: n, interval: art.interval)
+        }
+        return nil
+    }
+
     @ViewBuilder private func character(at date: Date, live: Bool, beat: Int) -> some View {
-        let custom = art.customPrefix.flatMap(OwnerFrames.count(for:)).map { (prefix: art.customPrefix!, count: $0) }
-        let name: String = {
-            if let custom {
-                guard live, custom.count > 1 else { return custom.prefix + "0" }
-                return custom.prefix + String(Int(date.timeIntervalSinceReferenceDate / art.interval) % custom.count)
-            }
-            return art.frameName(at: date, playing: live)
-        }()
-        Image(name).resizable().interpolation(.none).scaledToFit()
-            .colorMultiply(custom == nil ? .green : .white)
-            .offset(y: art.bob && live && beat % 2 == 1 ? -2 : 0)
-            .opacity(decision.animation == .sleeping ? 0.55 : 1)
+        let owner = ownerVariant(at: date)
+        Image(owner?.frameName(at: date, playing: live) ?? art.frameName(at: date, playing: live))
+            .resizable().interpolation(.none).scaledToFit()
+            .colorMultiply(owner == nil ? .green : .white)
+            .offset(y: owner == nil && art.bob && live && beat % 2 == 1 ? -2 : 0)
+            .opacity(decision.animation == .sleeping && owner == nil ? 0.55 : 1)
             .accessibilityHidden(true)
     }
+}
+
+/// Loads `owner-art.json`, written by tools/import-slot-art.py at build time.
+enum OwnerArtCatalog {
+    static let shared: PipGoOwnerArt = {
+        guard let url = Bundle.main.url(forResource: "owner-art", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let art = try? JSONDecoder().decode(PipGoOwnerArt.self, from: data) else { return PipGoOwnerArt() }
+        return art
+    }()
 }
 
 /// Owner-supplied frame sets: images named `<prefix>0`, `<prefix>1`, … in Assets.xcassets.

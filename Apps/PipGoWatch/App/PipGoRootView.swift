@@ -16,6 +16,10 @@ struct PipGoRootView: View {
     @AppStorage("pipgo.display.crt") private var texture = true
     @AppStorage("pipgo.haptics") private var feedback = true
     @AppStorage("pipgo.crown.tabs") private var crownTabs = false
+    @AppStorage("pipgo.power.animations") private var powerAnimations = true
+    @AppStorage("pipgo.power.count") private var powerCount = 0
+    @State private var splash: (variant: PipGoOwnerArt.Variant, label: String, after: () -> Void)?
+    @State private var shownPowerOn = 0
     @State private var sheet: ConsoleSheet?
     @State private var crownTab = PipGoTab.stat
     @State private var crownValue = 0.0
@@ -57,13 +61,25 @@ struct PipGoRootView: View {
                     }
                     FieldTerminal(tab: tab, section: section)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    PipGoFooter(clock: { navigator.showClock(true); click() },
+                    PipGoFooter(clock: { powerOff() },
                                 crownTabs: crownTabs, toggleCrown: { setCrownTabs(!crownTabs) },
                                 chooser: { crownTab = tab; sheet = .sections })
                 }
                 .onAppear { syncCrown(); if crownTabs { railFocused = true } }
             }
             if texture { PipGoCRTOverlay() }
+            if let splash {
+                PipGoPowerSplash(variant: splash.variant, label: splash.label) {
+                    let after = splash.after
+                    self.splash = nil
+                    after()
+                }.transition(.opacity)
+            }
+        }
+        .onChange(of: navigator.powerOnRequests, initial: true) { _, count in
+            guard count != shownPowerOn else { return }
+            shownPowerOn = count
+            play(PipGoOwnerArt.powerOn, label: "Power on") {}
         }
         .padding(.horizontal, 3)
         .foregroundStyle(PipGoDesignSystem.phosphor)
@@ -87,6 +103,7 @@ struct PipGoRootView: View {
                         Picker("On return", selection: $navigator.policy) {
                             ForEach(PipGoReturnPolicy.allCases) { Text($0.title).tag($0) }
                         }
+                        Toggle("Power on/off animations", isOn: $powerAnimations)
                         Toggle("Crown changes tabs", isOn: Binding(get: { crownTabs }, set: setCrownTabs))
                         Button("Frontmost test") {
                             lifecycleRecorder.recordDiagnosticsOpened()
@@ -97,6 +114,23 @@ struct PipGoRootView: View {
             case .diagnostics: PipGoDiagnosticsView().environmentObject(lifecycleRecorder)
             }
         }
+    }
+
+    private var splashAllowed: Bool {
+        powerAnimations && !reduced && !ProcessInfo.processInfo.arguments.contains("-pipgo-no-splash")
+    }
+
+    /// Plays the next variant of a power slot full screen, then runs `after`. Skipped when the slot is empty,
+    /// the setting is off or Reduce Motion is on, in which case `after` runs immediately.
+    private func play(_ slot: String, label: String, after: @escaping () -> Void) {
+        guard splashAllowed, let variant = OwnerArtCatalog.shared.variant(slot, occurrence: powerCount) else { after(); return }
+        powerCount += 1
+        withAnimation(.easeOut(duration: 0.15)) { splash = (variant, label, after) }
+    }
+
+    private func powerOff() {
+        click()
+        play(PipGoOwnerArt.powerOff, label: "Power off") { navigator.showClock(true) }
     }
 
     private func syncCrown() {
