@@ -132,7 +132,16 @@ public struct PipGoArtwork: Equatable, Sendable {
     public var effect: PipGoArtEffect = .none
     public var customPrefix: String? = nil
 
+    /// The owner art slot for an animation: images named `<slot>0`, `<slot>1`, … replace the default frames.
+    public static func slot(for animation: PipGoAnimationID) -> String { animation.rawValue }
+
     public static func artwork(for animation: PipGoAnimationID, ropeSession: Bool = false) -> PipGoArtwork {
+        var art = baseArtwork(for: animation, ropeSession: ropeSession)
+        art.customPrefix = ropeSession && animation == .activeMotion ? "jumpRope" : slot(for: animation)
+        return art
+    }
+
+    private static func baseArtwork(for animation: PipGoAnimationID, ropeSession: Bool) -> PipGoArtwork {
         if ropeSession && animation == .activeMotion {
             return .init(framePrefix: "Rope", frameCount: 4, interval: 0.20, prop: nil, label: "Jump rope", bob: false)
         }
@@ -154,25 +163,25 @@ public struct PipGoArtwork: Equatable, Sendable {
         case .idleScan: return .init(framePrefix: "Walk", frameCount: 8, interval: 0.15, prop: nil, label: "Walking", bob: false)
         case .moveRingClosed:
             return .init(framePrefix: "Rope", frameCount: 4, interval: 0.16, prop: "flame.fill", label: "Move ring closed", bob: true,
-                         effect: .ringBurst, customPrefix: "RingMove")
+                         effect: .ringBurst)
         case .exerciseRingClosed:
             return .init(framePrefix: "Rope", frameCount: 4, interval: 0.16, prop: "figure.run", label: "Exercise ring closed", bob: true,
-                         effect: .ringBurst, customPrefix: "RingExercise")
+                         effect: .ringBurst)
         case .standRingClosed:
             return .init(framePrefix: "Rope", frameCount: 4, interval: 0.16, prop: "figure.stand", label: "Stand ring closed", bob: true,
-                         effect: .ringBurst, customPrefix: "RingStand")
+                         effect: .ringBurst)
         case .allRingsClosed:
             return .init(framePrefix: "Rope", frameCount: 4, interval: 0.12, prop: "trophy.fill", label: "All rings closed", bob: true,
-                         effect: .confetti, customPrefix: "RingAll")
+                         effect: .confetti)
         case .meditating:
             return .init(framePrefix: "Walk", frameCount: 1, interval: 0.5, prop: "leaf.fill", label: "Meditating", bob: false,
-                         effect: .breathe, customPrefix: "Meditate")
+                         effect: .breathe)
         case .meditationComplete:
             return .init(framePrefix: "Walk", frameCount: 1, interval: 0.6, prop: "checkmark.seal.fill", label: "Meditated", bob: true,
-                         effect: .pulse, customPrefix: "MeditateDone")
+                         effect: .pulse)
         case .standReminder:
             return .init(framePrefix: "Walk", frameCount: 8, interval: 0.15, prop: "figure.stand", label: "Time to stand", bob: true,
-                         effect: .pulse, customPrefix: "StandUp")
+                         effect: .pulse)
         }
     }
 

@@ -31,6 +31,10 @@ note "- Toolchain: $(xcodebuild -version | tr '\n' ' ')"
 step "Swift package tests (PipGoCore, macOS host)" 1 swift-test.log -- swift test
 grep -E "Executed [0-9]+ tests|Test run with" "$OUT/swift-test.log" | tail -2 | sed 's/^/    /' | tee -a "$SUMMARY"
 
+# Owner reference images (Design/SlotArt) -> Apps/PipGoWatch/OwnerArt.xcassets, before any project is generated.
+if [ ! -x .venv-art/bin/python ]; then python3 -m venv .venv-art >/dev/null 2>&1 && .venv-art/bin/pip -q install pillow >/dev/null 2>&1; fi
+step "Import owner slot art" 1 slot-art.log -- .venv-art/bin/python tools/import-slot-art.py
+sed 's/^/    /' "$OUT/slot-art.log" | tee -a "$SUMMARY" >/dev/null
 step "XcodeGen default project" 1 xcodegen.log -- xcodegen generate --spec project.yml
 DD=DerivedData
 SIM_OK=0

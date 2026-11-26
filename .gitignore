@@ -13,3 +13,5 @@ DD-*/
 *.xcodeproj/
 companion-project.yml
 companion-health-project.yml
+Apps/PipGoWatch/OwnerArt.xcassets/
+.venv-art/
