@@ -11,3 +11,4 @@ Design/References/**/*.private.png
 ci-out/
 DD-*/
 *.xcodeproj/
+companion-project.yml

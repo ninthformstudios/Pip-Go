@@ -49,6 +49,24 @@ for variant in health weather; do
     -derivedDataPath DD-$variant CODE_SIGNING_ALLOWED=NO build
 done
 
+# ---- Companion .ipa for Windows signing tools (iPhone container embedding the watch app) ----
+step "Generate companion spec" 1 companion-spec.log -- python3 tools/make-companion-spec.py
+step "XcodeGen companion project" 1 xcodegen-companion.log -- xcodegen generate --spec companion-project.yml
+step "Build companion (iOS device + embedded watchOS app, Release, unsigned)" 1 build-companion.log -- \
+  xcodebuild -project PipGoCompanion.xcodeproj -scheme PIP-GO-iPhone -configuration Release \
+  -destination 'generic/platform=iOS' -derivedDataPath DD-companion CODE_SIGNING_ALLOWED=NO build
+IOSAPP=$(find DD-companion/Build/Products -path '*iphoneos*' -maxdepth 3 -name 'PIP-GO.app' -type d -print -quit)
+if [ -n "$IOSAPP" ]; then
+  rm -rf "$OUT/ipa" && mkdir -p "$OUT/ipa/Payload" && cp -R "$IOSAPP" "$OUT/ipa/Payload/"
+  (cd "$OUT/ipa" && /usr/bin/zip -qry ../PIP-GO-unsigned.ipa Payload)
+  step "Check companion .ipa structure" 1 check-ipa.log -- python3 tools/check-ipa.py "$OUT/PIP-GO-unsigned.ipa"
+  sed 's/^/    /' "$OUT/check-ipa.log" | tee -a "$SUMMARY" >/dev/null
+  shasum -a 256 "$OUT/PIP-GO-unsigned.ipa" | tee "$OUT/PIP-GO-unsigned.ipa.sha256" | sed 's/^/    sha256 /' | tee -a "$SUMMARY"
+  rm -rf "$OUT/ipa"
+else
+  note "- FAIL · companion PIP-GO.app not found"; FAILED=1
+fi
+
 APP=$(find $DD/Build/Products -path '*watchsimulator*' -name 'PIP-GO.app' -type d -print -quit)
 DEVAPP=$(find DD-device/Build/Products -path '*watchos*' -name 'PIP-GO.app' -type d -print -quit)
 if [ -n "$DEVAPP" ]; then
