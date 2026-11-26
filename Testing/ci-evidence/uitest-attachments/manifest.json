@@ -1,0 +1,104 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E14538F2-2FD8-4067-8088-4C6F9FB188A0",
+        "deviceName" : "PIP-GO SE 40mm",
+        "exportedFileName" : "52149D13-6C63-46B8-B858-27A7955AB883.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "clock_0_23DF59DC-C686-4FEF-9616-E3A517209989.png",
+        "timestamp" : 1795665619.03
+      }
+    ],
+    "testIdentifier" : "PipGoUITests/test1_ClockShowsCurrentTimeOnLaunch()",
+    "testIdentifierURL" : "test://com.apple.xcode/PipGo/PipGoUITests/PipGoUITests/test1_ClockShowsCurrentTimeOnLaunch"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E14538F2-2FD8-4067-8088-4C6F9FB188A0",
+        "deviceName" : "PIP-GO SE 40mm",
+        "exportedFileName" : "3045206D-40E4-4C9A-8212-017FD94FB1D3.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "tab-RADIO_0_6594C0D6-C202-4911-A603-7D380EED74FB.png",
+        "timestamp" : 1795665625.632
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E14538F2-2FD8-4067-8088-4C6F9FB188A0",
+        "deviceName" : "PIP-GO SE 40mm",
+        "exportedFileName" : "9954738C-51BC-4114-9BBA-2BB1B29FE6DF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "tab-MAP_0_D275CDFD-8EE4-4954-B462-BEB2ECFBDB63.png",
+        "timestamp" : 1795665625.27
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E14538F2-2FD8-4067-8088-4C6F9FB188A0",
+        "deviceName" : "PIP-GO SE 40mm",
+        "exportedFileName" : "BCC88F53-770F-4D90-B7A0-6B1F4F6E8A28.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "tab-DATA_0_EDD3E601-8FB4-4B42-96D5-8D4105365A35.png",
+        "timestamp" : 1795665624.717
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E14538F2-2FD8-4067-8088-4C6F9FB188A0",
+        "deviceName" : "PIP-GO SE 40mm",
+        "exportedFileName" : "D2EB9F26-91AE-407F-A011-8711B6592D78.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "tab-INV_0_F1948358-E4CC-4698-9F17-14E5234A3364.png",
+        "timestamp" : 1795665624.361
+      }
+    ],
+    "testIdentifier" : "PipGoUITests/test2_TouchNavigatesAllFiveTabs()",
+    "testIdentifierURL" : "test://com.apple.xcode/PipGo/PipGoUITests/PipGoUITests/test2_TouchNavigatesAllFiveTabs"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E14538F2-2FD8-4067-8088-4C6F9FB188A0",
+        "deviceName" : "PIP-GO SE 40mm",
+        "exportedFileName" : "504BC522-DA48-4404-A0E4-7B261BBF4107.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "crown-INV_0_C8ADD1F1-C149-4742-B192-ABE394D96F3E.png",
+        "timestamp" : 1795665666.617
+      }
+    ],
+    "testIdentifier" : "PipGoUITests/test4_DigitalCrownChangesTabsInTabMode()",
+    "testIdentifierURL" : "test://com.apple.xcode/PipGo/PipGoUITests/PipGoUITests/test4_DigitalCrownChangesTabsInTabMode"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E14538F2-2FD8-4067-8088-4C6F9FB188A0",
+        "deviceName" : "PIP-GO SE 40mm",
+        "exportedFileName" : "500D78BC-829A-4806-9D54-C49E453E88B6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "restored-RADIO-SIGNALS_0_EC0E5B66-7C10-41CB-936B-E9F58CA61684.png",
+        "timestamp" : 1795665677.016
+      }
+    ],
+    "testIdentifier" : "PipGoUITests/test5_NavigationRestoresAfterTerminate()",
+    "testIdentifierURL" : "test://com.apple.xcode/PipGo/PipGoUITests/PipGoUITests/test5_NavigationRestoresAfterTerminate"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "E14538F2-2FD8-4067-8088-4C6F9FB188A0",
+        "deviceName" : "PIP-GO SE 40mm",
+        "exportedFileName" : "2FD35243-9A40-4F7F-ABDA-362AFDBCA1EC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "deeplink-DATA-LOGS_0_608F26FA-34DE-4D46-8288-7A3E3DDCB492.png",
+        "timestamp" : 1795665681.775
+      }
+    ],
+    "testIdentifier" : "PipGoUITests/test6_ComplicationDeepLinkOpensTabAndSection()",
+    "testIdentifierURL" : "test://com.apple.xcode/PipGo/PipGoUITests/PipGoUITests/test6_ComplicationDeepLinkOpensTabAndSection"
+  }
+]

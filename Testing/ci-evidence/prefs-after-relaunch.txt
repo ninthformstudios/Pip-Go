@@ -1,5 +1,5 @@
 {
-  "pipgo.lifecycle.launchCount.v1" => 6
-  "pipgo.lifecycle.records.v1" => {length = 3321, bytes = 0x5b7b226964223a223442373033304536 ... 3938393235387d5d}
+  "pipgo.lifecycle.launchCount.v1" => 5
+  "pipgo.lifecycle.records.v1" => {length = 2925, bytes = 0x5b7b2273657373696f6e4944223a2238 ... 3136323738347d5d}
   "pipgo.navigation.v2" => {length = 106, bytes = 0x7b22636c6f636b56697369626c65223a ... 22746162223a327d}
 }

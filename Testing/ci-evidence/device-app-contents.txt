@@ -12,4 +12,5 @@ PIP-GO.app/field-interval.wav
 PIP-GO.app/Assets.car
 PIP-GO.app/PIP-GO
 PIP-GO.app/Info.plist
+PIP-GO.app/owner-art.json
 PIP-GO.app/PkgInfo
