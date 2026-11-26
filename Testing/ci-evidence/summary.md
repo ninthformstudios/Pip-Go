@@ -1,75 +1,88 @@
-# PIP-GO watch evidence · 2026-11-26T03:55:24Z · commit 630505996d0df88acf4a0d3927a09488242dc7a9
+# PIP-GO watch evidence · 2026-11-26T04:06:18Z · commit 65d0baf73ba6b31a93f63990ffe6c21516c33f07
 - Toolchain: Xcode 26.6 Build version 17F113 
-- PASS · Swift package tests (PipGoCore, macOS host) (19s) · swift-test.log
-    	 Executed 59 tests, with 0 failures (0 unexpected) in 0.019 (0.026) seconds
+- PASS · Swift package tests (PipGoCore, macOS host) (25s) · swift-test.log
+    	 Executed 59 tests, with 0 failures (0 unexpected) in 0.020 (0.027) seconds
     ✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
-- PASS · Import owner slot art (23s) · slot-art.log
-    IMPORTED activeMotion v0: 24 frame(s) @ 0.128s from EnduranceVault.gif (tinted)
-    IMPORTED activeMotion v1: 24 frame(s) @ 0.225s from FeralStrengthGhoulFitnessWorkoutVaultboy.gif (tinted)
-    IMPORTED allRingsClosed v0: 24 frame(s) @ 0.113s from CHampionTrophyVaultboy.gif (tinted)
-    IMPORTED allRingsClosed v1: 24 frame(s) @ 0.104s from LuckyVaultboy.gif (tinted)
-    IMPORTED celebration v0: 24 frame(s) @ 0.104s from LuckyVaultboy.gif (tinted)
-    IMPORTED celebration v1: 24 frame(s) @ 0.113s from CHampionTrophyVaultboy.gif (tinted)
-    IMPORTED clipboard v0: 24 frame(s) @ 0.113s from CalendarListofthingsVaultboy.gif (tinted)
-    IMPORTED clipboard v1: 24 frame(s) @ 0.156s from SmartVaultboy.gif (tinted)
-    IMPORTED cycling v0: 24 frame(s) @ 0.128s from EnduranceVault.gif (tinted)
-    IMPORTED exerciseRingClosed v0: 24 frame(s) @ 0.128s from EnduranceVault.gif (tinted)
-    IMPORTED idleRotation v0: 24 frame(s) @ 0.169s from CowboyVaultboy.gif (tinted)
-    IMPORTED idleRotation v1: 24 frame(s) @ 0.250s from GhoulEcologyVaultBoyPRofessor.gif (tinted)
-    IMPORTED idleRotation v2: 24 frame(s) @ 0.250s from MirelurkEcologyProfessorVaultBoy.gif (tinted)
-    IMPORTED idleRotation v3: 24 frame(s) @ 0.150s from GHoulBoyVaultBoy.gif (tinted)
-    IMPORTED lowBatteryWarning v0: 24 frame(s) @ 0.225s from GhoulBoyTransformVaultBoy.gif (tinted)
-    IMPORTED lowBatteryWarning v1: 24 frame(s) @ 0.150s from GHoulBoyVaultBoy.gif (tinted)
-    IMPORTED mapReading v0: 24 frame(s) @ 0.150s from MapsVaultboy.gif (tinted)
-    IMPORTED medical v0: 24 frame(s) @ 0.344s from StageFrightVaultBoy.gif (tinted)
-    IMPORTED meditating v0: 24 frame(s) @ 0.131s from RadiantGhoulMeditationVaultboy.gif (tinted)
-    IMPORTED meditationComplete v0: 24 frame(s) @ 0.131s from RadiantGhoulMeditationVaultboy.gif (tinted)
-    IMPORTED moveRingClosed v0: 24 frame(s) @ 0.104s from LuckyVaultboy.gif (tinted)
-    IMPORTED moveRingClosed v1: 24 frame(s) @ 0.225s from FeralStrengthGhoulFitnessWorkoutVaultboy.gif (tinted)
-    IMPORTED powerOff v0: 24 frame(s) @ 0.246s from Comeflywithmemoonvaultboy.gif (tinted)
-    IMPORTED powerOn v0: 24 frame(s) @ 0.113s from Enclavestartinglogoanimation.gif (tinted)
-    IMPORTED powerOn v1: 24 frame(s) @ 0.225s from EnclavePowersuitboy.gif (tinted)
-    IMPORTED radioTuning v0: 24 frame(s) @ 0.129s from NewsAlertVaultboy.gif (tinted)
-    IMPORTED resting v0: 24 frame(s) @ 0.075s from SubDermalArmorImperviousVautboy.gif (tinted)
-    IMPORTED running v0: 24 frame(s) @ 0.128s from EnduranceVault.gif (tinted)
-    IMPORTED sleeping v0: 24 frame(s) @ 0.246s from Comeflywithmemoonvaultboy.gif (tinted)
-    IMPORTED standReminder v0: 24 frame(s) @ 0.078s from MorningRiserVaultboy.gif (tinted)
-    IMPORTED standRingClosed v0: 24 frame(s) @ 0.078s from MorningRiserVaultboy.gif (tinted)
-    IMPORTED strengthTraining v0: 24 frame(s) @ 0.225s from FeralStrengthGhoulFitnessWorkoutVaultboy.gif (tinted)
+- PASS · Import owner slot art (62s) · slot-art.log
+    IMPORTED EnduranceVault.gif: 96 frame(s) @ 0.040s (tinted)
+    IMPORTED FeralStrengthGhoulFitnessWorkoutVaultboy.gif: 96 frame(s) @ 0.056s (tinted)
+    SLOT activeMotion: EnduranceVault.gif | FeralStrengthGhoulFitnessWorkoutVaultboy.gif
+    IMPORTED CHampionTrophyVaultboy.gif: 90 frame(s) @ 0.040s (tinted)
+    IMPORTED LuckyVaultboy.gif: 83 frame(s) @ 0.040s (tinted)
+    SLOT allRingsClosed: CHampionTrophyVaultboy.gif | LuckyVaultboy.gif
+    SLOT celebration: LuckyVaultboy.gif | CHampionTrophyVaultboy.gif
+    IMPORTED CalendarListofthingsVaultboy.gif: 90 frame(s) @ 0.040s (tinted)
+    IMPORTED SmartVaultboy.gif: 96 frame(s) @ 0.040s (tinted)
+    SLOT clipboard: CalendarListofthingsVaultboy.gif | SmartVaultboy.gif
+    SLOT cycling: EnduranceVault.gif
+    SLOT exerciseRingClosed: EnduranceVault.gif
+    IMPORTED CowboyVaultboy.gif: 96 frame(s) @ 0.042s (tinted)
+    IMPORTED GhoulEcologyVaultBoyPRofessor.gif: 96 frame(s) @ 0.062s (tinted)
+    IMPORTED MirelurkEcologyProfessorVaultBoy.gif: 96 frame(s) @ 0.062s (tinted)
+    IMPORTED GHoulBoyVaultBoy.gif: 96 frame(s) @ 0.040s (tinted)
+    SLOT idleRotation: CowboyVaultboy.gif | GhoulEcologyVaultBoyPRofessor.gif | MirelurkEcologyProfessorVaultBoy.gif | GHoulBoyVaultBoy.gif
+    IMPORTED GhoulBoyTransformVaultBoy.gif: 96 frame(s) @ 0.056s (tinted)
+    SLOT lowBatteryWarning: GhoulBoyTransformVaultBoy.gif | GHoulBoyVaultBoy.gif
+    IMPORTED MapsVaultboy.gif: 96 frame(s) @ 0.040s (tinted)
+    SLOT mapReading: MapsVaultboy.gif
+    IMPORTED StageFrightVaultBoy.gif: 96 frame(s) @ 0.086s (tinted)
+    SLOT medical: StageFrightVaultBoy.gif
+    IMPORTED RadiantGhoulMeditationVaultboy.gif: 96 frame(s) @ 0.040s (tinted)
+    SLOT meditating: RadiantGhoulMeditationVaultboy.gif
+    SLOT meditationComplete: RadiantGhoulMeditationVaultboy.gif
+    SLOT moveRingClosed: LuckyVaultboy.gif | FeralStrengthGhoulFitnessWorkoutVaultboy.gif
+    IMPORTED Comeflywithmemoonvaultboy.gif: 96 frame(s) @ 0.062s (tinted)
+    SLOT powerOff: Comeflywithmemoonvaultboy.gif
+    IMPORTED Enclavestartinglogoanimation.gif: 90 frame(s) @ 0.040s (tinted)
+    IMPORTED EnclavePowersuitboy.gif: 96 frame(s) @ 0.056s (tinted)
+    SLOT powerOn: Enclavestartinglogoanimation.gif | EnclavePowersuitboy.gif
+    IMPORTED NewsAlertVaultboy.gif: 96 frame(s) @ 0.040s (tinted)
+    SLOT radioTuning: NewsAlertVaultboy.gif
+    IMPORTED SubDermalArmorImperviousVautboy.gif: 60 frame(s) @ 0.040s (tinted)
+    SLOT resting: SubDermalArmorImperviousVautboy.gif
+    SLOT running: EnduranceVault.gif
+    SLOT sleeping: Comeflywithmemoonvaultboy.gif
+    IMPORTED MorningRiserVaultboy.gif: 47 frame(s) @ 0.040s (tinted)
+    SLOT standReminder: MorningRiserVaultboy.gif
+    SLOT standRingClosed: MorningRiserVaultboy.gif
+    SLOT strengthTraining: FeralStrengthGhoulFitnessWorkoutVaultboy.gif
+    frames: 1804 images, 35.8 MB before asset compilation
     manifest: 22 slot(s), 32 variant(s)
 - PASS · XcodeGen default project (0s) · xcodegen.log
-- PASS · Build PIP-GO (watchOS Simulator, unsigned) (24s) · build-sim.log
-- PASS · Build PIP-GO (watchOS device arm64, Release, unsigned) (26s) · build-device.log
+- PASS · Build PIP-GO (watchOS Simulator, unsigned) (33s) · build-sim.log
+- PASS · Build PIP-GO (watchOS device arm64, Release, unsigned) (31s) · build-device.log
 - PASS · XcodeGen health variant (0s) · xcodegen-health.log
-- PASS · Build health variant (Simulator, unsigned) (18s) · build-health.log
+- PASS · Build health variant (Simulator, unsigned) (26s) · build-health.log
 - PASS · XcodeGen weather variant (0s) · xcodegen-weather.log
-- PASS · Build weather variant (Simulator, unsigned) (18s) · build-weather.log
-- PASS · Generate companion specs (0s) · companion-spec.log
-- PASS · XcodeGen companion (default) (1s) · xcodegen-companion-default.log
-- PASS · Build companion default (iOS device + embedded watchOS app, Release) (30s) · build-companion-default.log
+- PASS · Build weather variant (Simulator, unsigned) (28s) · build-weather.log
+- PASS · Generate companion specs (1s) · companion-spec.log
+- PASS · XcodeGen companion (default) (0s) · xcodegen-companion-default.log
+- PASS · Build companion default (iOS device + embedded watchOS app, Release) (39s) · build-companion-default.log
 - PASS · Check PIP-GO-unsigned.ipa structure (0s) · check-ipa-default.log
-    sha256 28027d92f9d7a7b8fd01b386fce9ba8d1b6c76a7f0d57e33c79f25ce32dd9d49  ci-out/PIP-GO-unsigned.ipa
+    sha256 cb7959608d95e91f6d4214f2277486dac46fea2bc6b3080576c71ee0c6e9705e  ci-out/PIP-GO-unsigned.ipa
+    size PIP-GO-unsigned.ipa:  25M · watch app  32M
 - PASS · XcodeGen companion (health) (0s) · xcodegen-companion-health.log
-- PASS · Build companion health (iOS device + embedded watchOS app, Release) (28s) · build-companion-health.log
+- PASS · Build companion health (iOS device + embedded watchOS app, Release) (33s) · build-companion-health.log
 - PASS · Check PIP-GO-health-unsigned.ipa structure (0s) · check-ipa-health.log
     PASS HealthKit entitlement embedded in watch app
-    sha256 bbaf883a5aa9d147014d4d926ff0cbf6bb47206ac9cf12b5d3abf28b8c77a52d  ci-out/PIP-GO-health-unsigned.ipa
+    sha256 d5a567e36d81a2fe9f895c0d3fa93c08d988f1b8d8c49b60ffe44db87904772c  ci-out/PIP-GO-health-unsigned.ipa
+    size PIP-GO-health-unsigned.ipa:  25M · watch app  32M
 - PASS · module-registry.json bundled
     embedded: PIP-GOComplication.appex
 - Simulator runtime: com.apple.CoreSimulator.SimRuntime.watchOS-26-5 · device type: com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-40mm-2nd-generation
-- PASS · Install on SE 40mm simulator (4s) · install.log
+- PASS · Install on SE 40mm simulator (5s) · install.log
 - PASS · Cold launch (1s) · launch-1.log
     screenshot: screens/01-cold-launch.png
-- FAIL(115) · simctl openurl pipgo://open?tab=inv&section=APPS (1s) · openurl-inv.log
+- FAIL(115) · simctl openurl pipgo://open?tab=inv&section=APPS (0s) · openurl-inv.log
 - PASS · Launch with -pipgo-open pipgo://open?tab=inv&section=APPS (0s) · link-inv.log
     screenshot: screens/02-link-inv-APPS.png
 - FAIL(115) · simctl openurl pipgo://open?tab=map&section=WORLD (0s) · openurl-map.log
 - PASS · Launch with -pipgo-open pipgo://open?tab=map&section=WORLD (0s) · link-map.log
     screenshot: screens/02-link-map-WORLD.png
-- FAIL(115) · simctl openurl pipgo://open?tab=radio&section=NOW%20PLAYING (0s) · openurl-radio.log
+- FAIL(115) · simctl openurl pipgo://open?tab=radio&section=NOW%20PLAYING (1s) · openurl-radio.log
 - PASS · Launch with -pipgo-open pipgo://open?tab=radio&section=NOW%20PLAYING (0s) · link-radio.log
     screenshot: screens/02-link-radio-NOWPLAYING.png
-- FAIL(115) · simctl openurl pipgo://open?tab=data&section=LOGS (1s) · openurl-data.log
+- FAIL(115) · simctl openurl pipgo://open?tab=data&section=LOGS (0s) · openurl-data.log
 - PASS · Launch with -pipgo-open pipgo://open?tab=data&section=LOGS (0s) · link-data.log
     screenshot: screens/02-link-data-LOGS.png
 - Left PIP-GO for: com.apple.NanoSettings
@@ -78,15 +91,15 @@
     screenshot: screens/04-warm-resume.png
 - PASS · Relaunch after terminate (0s) · launch-3.log
     screenshot: screens/05-cold-restore.png
-- PASS · UI tests on SE 40mm simulator (117s) · uitest.log
-    Test Case '-[PipGoUITests.PipGoUITests test1_ClockShowsCurrentTimeOnLaunch]' passed (6.926 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (7.726 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.090 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (35.096 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (10.074 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (9.169 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test7_RingCelebrationShowsOnStatus]' passed (4.872 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test8_MeditationTimerByTouch]' passed (13.696 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test9_PowerOnSplashPlaysAndCanBeSkipped]' passed (6.391 seconds).
+- PASS · UI tests on SE 40mm simulator (129s) · uitest.log
+    Test Case '-[PipGoUITests.PipGoUITests test1_ClockShowsCurrentTimeOnLaunch]' passed (6.872 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (7.978 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.146 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (41.181 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (10.001 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (9.151 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test7_RingCelebrationShowsOnStatus]' passed (4.985 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test8_MeditationTimerByTouch]' passed (13.430 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test9_PowerOnSplashPlaysAndCanBeSkipped]' passed (5.990 seconds).
 
 Overall: PASS
