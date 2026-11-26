@@ -1,7 +1,7 @@
 # PIP-GO
 
 **0.5.0 editions**
-- **SwiftUI (installable):** `Apps/PipGoWatch` with the complication in `Apps/PipGoComplication`. To install, follow [Editions/SwiftUI/INSTALL.md](Editions/SwiftUI/INSTALL.md).
+- **SwiftUI (installable):** `Apps/PipGoWatch` with the complication in `Apps/PipGoComplication`. To install without a Mac, use [INSTALL-WINDOWS.md](Editions/SwiftUI/INSTALL-WINDOWS.md) with `Testing/ci-evidence/apps/PIP-GO-unsigned.ipa`. With a Mac, use [INSTALL.md](Editions/SwiftUI/INSTALL.md).
 - **Jailbroken-watch theme (blocked: no host for S8 / watchOS 26.6.1):** [Editions/Jailbreak/README.md](Editions/Jailbreak/README.md).
 - **Native build and simulator evidence:** [Testing/TEST_RESULTS.md](Testing/TEST_RESULTS.md) and `Testing/ci-evidence/`.
 
