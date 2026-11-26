@@ -46,7 +46,7 @@ jobs:
             mkdir -p "$stage/uitest-attachments"
             xcrun xcresulttool export attachments --path ci-out/uitests.xcresult --output-path "$stage/uitest-attachments" >/dev/null 2>&1 || true
           fi
-          cp ci-out/PIP-GO-watchos-device-unsigned.zip ci-out/PIP-GO-watchsimulator.zip ci-out/PIP-GO-unsigned.ipa ci-out/PIP-GO-unsigned.ipa.sha256 ci-out/check-ipa.log "$stage/apps/" 2>/dev/null || true
+          cp ci-out/PIP-GO-watchos-device-unsigned.zip ci-out/PIP-GO-watchsimulator.zip ci-out/*.ipa ci-out/*.ipa.sha256 ci-out/check-ipa-*.log ci-out/adhoc-*.log "$stage/apps/" 2>/dev/null || true
           git config user.name "pipgo-ci"
           git config user.email "pipgo-ci@users.noreply.github.com"
           # Generated evidence always replaces older evidence: rebuild it on the newest branch tip, never rebase.

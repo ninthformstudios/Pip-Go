@@ -16,6 +16,13 @@ public enum PipGoAnimationID: String, CaseIterable, Codable, Equatable, Sendable
     case mapReading
     case radioTuning
     case lowBatteryWarning
+    case moveRingClosed
+    case exerciseRingClosed
+    case standRingClosed
+    case allRingsClosed
+    case meditating
+    case meditationComplete
+    case standReminder
 }
 
 public enum PipGoWorkoutKind: String, Codable, Equatable, Sendable {
@@ -75,6 +82,11 @@ public struct PipGoAnimationContext: Equatable, Sendable {
     public var isResting: Bool
     public var isSleeping: Bool
     public var manualOverride: PipGoAnimationID?
+    /// A one-shot celebration (ring closed, meditation finished) that is still within its display window.
+    public var celebration: PipGoAnimationID?
+    public var isMeditating: Bool
+    public var meditatedRecently: Bool
+    public var standReminderDue: Bool
     public var reduceMotion: Bool
     public var visibility: PipGoAppVisibility
     public var cadence: PipGoRenderCadence
@@ -89,6 +101,10 @@ public struct PipGoAnimationContext: Equatable, Sendable {
         isResting: Bool = false,
         isSleeping: Bool = false,
         manualOverride: PipGoAnimationID? = nil,
+        celebration: PipGoAnimationID? = nil,
+        isMeditating: Bool = false,
+        meditatedRecently: Bool = false,
+        standReminderDue: Bool = false,
         reduceMotion: Bool = false,
         visibility: PipGoAppVisibility = .active,
         cadence: PipGoRenderCadence = .live
@@ -102,6 +118,10 @@ public struct PipGoAnimationContext: Equatable, Sendable {
         self.isResting = isResting
         self.isSleeping = isSleeping
         self.manualOverride = manualOverride
+        self.celebration = celebration
+        self.isMeditating = isMeditating
+        self.meditatedRecently = meditatedRecently
+        self.standReminderDue = standReminderDue
         self.reduceMotion = reduceMotion
         self.visibility = visibility
         self.cadence = cadence
@@ -174,6 +194,27 @@ public struct PipGoAnimationEngine: Sendable {
                 order: 1,
                 reason: "Battery is at or below ten percent"
             ))
+        }
+
+        if let celebration = context.celebration {
+            values.append(Candidate(
+                animation: celebration,
+                priority: 850,
+                order: 2,
+                reason: Self.celebrationReason(celebration)
+            ))
+        }
+
+        if context.isMeditating {
+            values.append(Candidate(animation: .meditating, priority: 780, order: 3, reason: "Meditation in progress"))
+        }
+
+        if context.standReminderDue {
+            values.append(Candidate(animation: .standReminder, priority: 620, order: 5, reason: "Stand for a minute this hour"))
+        }
+
+        if context.meditatedRecently {
+            values.append(Candidate(animation: .meditationComplete, priority: 550, order: 6, reason: "Meditated in the last 10 minutes"))
         }
 
         if let workout = context.workout {
@@ -250,6 +291,17 @@ public struct PipGoAnimationEngine: Sendable {
             return .subtle
         case .live:
             return animation == .idleScan ? .subtle : .full
+        }
+    }
+
+    static func celebrationReason(_ id: PipGoAnimationID) -> String {
+        switch id {
+        case .moveRingClosed: "Move ring closed"
+        case .exerciseRingClosed: "Exercise ring closed"
+        case .standRingClosed: "Stand ring closed"
+        case .allRingsClosed: "All three rings closed"
+        case .meditationComplete: "Meditation complete"
+        default: "Celebration"
         }
     }
 

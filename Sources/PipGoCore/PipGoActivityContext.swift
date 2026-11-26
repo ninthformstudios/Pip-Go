@@ -110,7 +110,18 @@ public struct PipGoCalendarClassifier: Sendable {
     }
 }
 
-/// How each animation is drawn from the restored Vault Boy frames plus an SF Symbol prop.
+/// An original effect drawn in code around the character frames.
+public enum PipGoArtEffect: String, Equatable, Sendable {
+    case none
+    case ringBurst      // expanding ring arcs
+    case confetti       // falling phosphor squares
+    case breathe        // slow inhale/exhale halo
+    case pulse          // attention pulse
+}
+
+/// How each animation is drawn from the owner-supplied Vault Boy frames plus an SF Symbol prop and an effect.
+/// `customPrefix` names an optional owner-supplied frame set (e.g. "Meditate0"…"Meditate7" in the asset
+/// catalog); when present it replaces the reused walk/rope frames for that animation.
 public struct PipGoArtwork: Equatable, Sendable {
     public let framePrefix: String
     public let frameCount: Int
@@ -118,6 +129,8 @@ public struct PipGoArtwork: Equatable, Sendable {
     public let prop: String?
     public let label: String
     public let bob: Bool
+    public var effect: PipGoArtEffect = .none
+    public var customPrefix: String? = nil
 
     public static func artwork(for animation: PipGoAnimationID, ropeSession: Bool = false) -> PipGoArtwork {
         if ropeSession && animation == .activeMotion {
@@ -139,6 +152,27 @@ public struct PipGoArtwork: Equatable, Sendable {
         case .sleeping: return .init(framePrefix: "Walk", frameCount: 1, interval: 1, prop: "zzz", label: "Sleeping", bob: false)
         case .lowBatteryWarning: return .init(framePrefix: "Walk", frameCount: 1, interval: 1, prop: "battery.25percent", label: "Low battery", bob: false)
         case .idleScan: return .init(framePrefix: "Walk", frameCount: 8, interval: 0.15, prop: nil, label: "Walking", bob: false)
+        case .moveRingClosed:
+            return .init(framePrefix: "Rope", frameCount: 4, interval: 0.16, prop: "flame.fill", label: "Move ring closed", bob: true,
+                         effect: .ringBurst, customPrefix: "RingMove")
+        case .exerciseRingClosed:
+            return .init(framePrefix: "Rope", frameCount: 4, interval: 0.16, prop: "figure.run", label: "Exercise ring closed", bob: true,
+                         effect: .ringBurst, customPrefix: "RingExercise")
+        case .standRingClosed:
+            return .init(framePrefix: "Rope", frameCount: 4, interval: 0.16, prop: "figure.stand", label: "Stand ring closed", bob: true,
+                         effect: .ringBurst, customPrefix: "RingStand")
+        case .allRingsClosed:
+            return .init(framePrefix: "Rope", frameCount: 4, interval: 0.12, prop: "trophy.fill", label: "All rings closed", bob: true,
+                         effect: .confetti, customPrefix: "RingAll")
+        case .meditating:
+            return .init(framePrefix: "Walk", frameCount: 1, interval: 0.5, prop: "leaf.fill", label: "Meditating", bob: false,
+                         effect: .breathe, customPrefix: "Meditate")
+        case .meditationComplete:
+            return .init(framePrefix: "Walk", frameCount: 1, interval: 0.6, prop: "checkmark.seal.fill", label: "Meditated", bob: true,
+                         effect: .pulse, customPrefix: "MeditateDone")
+        case .standReminder:
+            return .init(framePrefix: "Walk", frameCount: 8, interval: 0.15, prop: "figure.stand", label: "Time to stand", bob: true,
+                         effect: .pulse, customPrefix: "StandUp")
         }
     }
 

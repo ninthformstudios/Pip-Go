@@ -55,6 +55,7 @@ targets:
         INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: Show your outstanding reminders privately in the DATA tab.
         INFOPLIST_KEY_WKApplication: YES
         INFOPLIST_KEY_WKWatchOnly: YES
+        INFOPLIST_KEY_WKBackgroundModes: mindfulness
         CODE_SIGN_STYLE: Automatic
         TARGETED_DEVICE_FAMILY: "4"
         SUPPORTS_MACCATALYST: NO

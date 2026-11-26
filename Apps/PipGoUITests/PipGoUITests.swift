@@ -98,4 +98,33 @@ final class PipGoUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["pipgo.clock.time"].waitForExistence(timeout: 10), "pipgo://clock shows the clock")
         XCTAssertTrue(app.buttons["pipgo.clock.enter"].label.contains("DATA"), "clock remembers the saved tab")
     }
+
+    func test7_RingCelebrationShowsOnStatus() {
+        app.launchArguments = ["-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS", "-pipgo-celebrate", "allRingsClosed"]
+        app.launch()
+        let boy = app.descendants(matching: .any)["pipgo.vaultboy"]
+        XCTAssertTrue(boy.waitForExistence(timeout: 10))
+        XCTAssertTrue(boy.label.lowercased().contains("all rings closed"), "label: \(boy.label)")
+        shot("celebrate-allRingsClosed")
+    }
+
+    func test8_MeditationTimerByTouch() {
+        app.launchArguments = ["-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        let meditate = app.buttons["pipgo.meditate"]
+        for _ in 0..<4 where !meditate.isHittable { app.swipeUp() }
+        XCTAssertTrue(meditate.waitForExistence(timeout: 5))
+        meditate.tap()
+        let one = app.buttons["pipgo.meditate.1"]
+        XCTAssertTrue(one.waitForExistence(timeout: 5))
+        one.tap()
+        XCTAssertTrue(app.staticTexts["MEDITATING"].waitForExistence(timeout: 5))
+        for _ in 0..<4 { app.swipeDown() }
+        let boy = app.descendants(matching: .any)["pipgo.vaultboy"]
+        XCTAssertTrue(boy.label.lowercased().contains("meditating"), "label: \(boy.label)")
+        shot("meditating")
+        for _ in 0..<4 where !app.buttons["End meditation"].isHittable { app.swipeUp() }
+        app.buttons["End meditation"].tap()
+        XCTAssertTrue(app.buttons["pipgo.meditate"].waitForExistence(timeout: 5), "back to idle after ending")
+    }
 }

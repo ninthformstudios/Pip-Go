@@ -7,6 +7,7 @@ struct PipGoApp: App {
     @StateObject private var journal = FieldJournalStore()
     @StateObject private var navigator = PipGoNavigator()
     @StateObject private var activity = PipGoActivityStore()
+    @StateObject private var wellness = PipGoWellnessStore()
 
     init() {
         // UI tests start from a clean install state.
@@ -22,6 +23,7 @@ struct PipGoApp: App {
                 .environmentObject(journal)
                 .environmentObject(navigator)
                 .environmentObject(activity)
+                .environmentObject(wellness)
                 .onOpenURL { navigator.handle($0) }
                 .task {
                     // Same path as a complication tap; used by simulator tests where `simctl openurl` is unsupported.
@@ -34,6 +36,7 @@ struct PipGoApp: App {
                     lifecycleRecorder.handle(phase)
                     navigator.scenePhaseChanged(from: old, to: phase)
                     activity.scenePhaseChanged(phase)
+                    wellness.scenePhaseChanged(phase)
                 }
         }
     }

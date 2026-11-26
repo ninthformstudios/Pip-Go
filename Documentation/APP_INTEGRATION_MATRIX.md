@@ -4,11 +4,11 @@ Scope is for the native implementation targeting the SE 2. DIRECT and PARTIAL de
 
 | # | Apple app | Tab / category | Type | Function and boundary | Permission or build | Hardware / connection |
 |---:|---|---|---|---|---|---|
-| 1 | Activity | STAT / ACTIVITY | PARTIAL | Read steps today. Core Motion reports steps recorded today when you request access. | Motion and Fitness | Motion sensors |
+| 1 | Activity | STAT / ACTIVITY | PARTIAL | Read steps today (Core Motion). Health build: live Move/Exercise/Stand rings on STATUS (`HKActivitySummaryQuery`). Closing a ring plays its Vault Boy celebration once per day, and closing all three plays a bigger one. A stand nudge plays from :50 of an hour with no stand. | Motion and Fitness; Health read (rings) | Motion sensors |
 | 2 | Workout | STAT / WORKOUT | PARTIAL | Start a PIP-GO workout (Walk, Run, Cycle, Strength, Swim, Other) that drives the STATUS animation and survives relaunch; the Health build records it as an HKWorkoutSession. Read workout history. Sessions running in Apple's Workout app are not observable. | Health read/write (Health build) | Motion sensors |
 | 3 | Heart Rate | STAT / HEART | PARTIAL | Read timestamped heart rate. This is a stored sample. Use Heart Rate for an on-demand measurement. | Health read | Optical heart sensor |
 | 4 | Sleep | STAT / SLEEP | PARTIAL | Read recorded sleep. Sleep history depends on recorded samples and read access. | Health read | — |
-| 5 | Mindfulness | STAT / MIND | PARTIAL | Read latest mindful session. Health records supply session history. Guided sessions live in Mindfulness. | Health read | — |
+| 5 | Mindfulness | STAT / MIND | PARTIAL | Daily meditation check (✓ today, minutes, streak) and a PIP-GO meditation timer (1/3/5/10 min) with a breathing animation. The timer runs in a mindfulness extended-runtime session and ends with a haptic. Health build: reads sessions from Apple's Mindfulness app and saves PIP-GO sessions as Mindful Minutes. Guided sessions stay in Mindfulness. | Health read/write (Health build) | — |
 | 6 | Noise | STAT / ENVIRONMENT | PARTIAL | Read recorded sound levels. Sound exposure samples require Health access. | Health read | — |
 | 7 | Cycle Tracking | STAT / MEDICAL | PARTIAL | Read date of last flow entry. With Health access, PIP-GO shows the date of the last menstrual-flow entry. | Health read | — |
 | 8 | Medications | STAT / MEDICAL | UNAVAILABLE | Use Medications for your schedule and dose logging. This build has no medication-data integration. | — | — |

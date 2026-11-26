@@ -7,6 +7,8 @@ struct FieldTerminal: View {
     let section: String
     @State private var charging = false
     @EnvironmentObject private var activity: PipGoActivityStore
+    @EnvironmentObject private var wellness: PipGoWellnessStore
+    @State private var lastPowerRead = Date.distantPast
     @Environment(\.scenePhase) private var phase
     @AppStorage("pipgo.timer.started") private var start = 0.0
     private enum Destination: String, Identifiable {
@@ -32,7 +34,7 @@ struct FieldTerminal: View {
                 FieldAttributesView(section: section)
             case .stat:
                 ScrollView {
-                TimelineView(.periodic(from: .now, by: 30)) { tick in
+                TimelineView(.periodic(from: .now, by: 1)) { tick in
                     let ropeSession = start != 0 && ropeMode && activity.workout == nil
                     let decision = PipGoAnimationEngine().decide(for: .init(
                         workout: activity.workout?.animationWorkout ?? (ropeSession ? .other : nil),
@@ -40,6 +42,10 @@ struct FieldTerminal: View {
                         calendarCategory: activity.calendarCategory,
                         batteryFraction: battery >= 0 ? Double(battery) : nil,
                         isResting: activity.workout?.isPaused == true,
+                        celebration: wellness.celebration(at: tick.date),
+                        isMeditating: wellness.isMeditating,
+                        meditatedRecently: wellness.meditatedRecently(at: tick.date),
+                        standReminderDue: wellness.standReminderDue(at: tick.date),
                         reduceMotion: reduced,
                         visibility: phase == .active ? .active : .inactive))
                     VStack(spacing: 1) {
@@ -60,13 +66,17 @@ struct FieldTerminal: View {
                                 }
                             }.buttonStyle(.plain)
                         }
-                    }.onChange(of: tick.date, initial: true) { _, _ in
+                    }.onChange(of: tick.date, initial: true) { _, now in
+                        wellness.checkMeditation(at: now)
+                        guard now.timeIntervalSince(lastPowerRead) >= 30 else { return }
+                        lastPowerRead = now
                         let device = WKInterfaceDevice.current()
                         device.isBatteryMonitoringEnabled = true
                         battery = device.batteryLevel
                         charging = device.batteryState == .charging
                     }
                 }.onDisappear { WKInterfaceDevice.current().isBatteryMonitoringEnabled = false }
+                WellnessControls()
                 WorkoutControls()
                 #if PIPGO_HEALTH
                 HealthReading()

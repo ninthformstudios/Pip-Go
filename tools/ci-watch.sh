@@ -49,23 +49,33 @@ for variant in health weather; do
     -derivedDataPath DD-$variant CODE_SIGNING_ALLOWED=NO build
 done
 
-# ---- Companion .ipa for Windows signing tools (iPhone container embedding the watch app) ----
-step "Generate companion spec" 1 companion-spec.log -- python3 tools/make-companion-spec.py
-step "XcodeGen companion project" 1 xcodegen-companion.log -- xcodegen generate --spec companion-project.yml
-step "Build companion (iOS device + embedded watchOS app, Release, unsigned)" 1 build-companion.log -- \
-  xcodebuild -project PipGoCompanion.xcodeproj -scheme PIP-GO-iPhone -configuration Release \
-  -destination 'generic/platform=iOS' -derivedDataPath DD-companion CODE_SIGNING_ALLOWED=NO build
-IOSAPP=$(find DD-companion/Build/Products -path '*iphoneos*' -maxdepth 3 -name 'PIP-GO.app' -type d -print -quit)
-if [ -n "$IOSAPP" ]; then
+# ---- Companion .ipa files for Windows signing tools (iPhone container embedding the watch app) ----
+# Default and Health variants. Each is ad-hoc signed here so the entitlements (HealthKit for the Health
+# variant) are embedded for the Windows signing tool to carry over; that tool replaces the signature.
+step "Generate companion specs" 1 companion-spec.log -- python3 tools/make-companion-spec.py
+for variant in default health; do
+  if [ $variant = default ]; then spec=companion-project.yml; proj=PipGoCompanion; ipa=PIP-GO-unsigned.ipa; ent=""
+  else spec=companion-health-project.yml; proj=PipGoCompanionHealth; ipa=PIP-GO-health-unsigned.ipa; ent=Health/PipGo.entitlements; fi
+  step "XcodeGen companion ($variant)" 1 xcodegen-companion-$variant.log -- xcodegen generate --spec $spec
+  step "Build companion $variant (iOS device + embedded watchOS app, Release)" 1 build-companion-$variant.log -- \
+    xcodebuild -project $proj.xcodeproj -scheme PIP-GO-iPhone -configuration Release \
+    -destination 'generic/platform=iOS' -derivedDataPath DD-companion-$variant CODE_SIGNING_ALLOWED=NO build
+  IOSAPP=$(find DD-companion-$variant/Build/Products -path '*iphoneos*' -maxdepth 3 -name 'PIP-GO.app' -type d -print -quit)
+  if [ -z "$IOSAPP" ]; then note "- FAIL · companion $variant PIP-GO.app not found"; FAILED=1; continue; fi
+  W="$IOSAPP/Watch/PIP-GO.app"
+  {
+    for appex in "$W"/PlugIns/*.appex; do codesign --force --sign - "$appex"; done
+    if [ -n "$ent" ]; then codesign --force --sign - --entitlements "$ent" "$W"; else codesign --force --sign - "$W"; fi
+    codesign --force --sign - "$IOSAPP"
+    echo "--- watch app entitlements ($variant)"; codesign -d --entitlements - "$W" 2>&1
+  } > "$OUT/adhoc-$variant.log" 2>&1
   rm -rf "$OUT/ipa" && mkdir -p "$OUT/ipa/Payload" && cp -R "$IOSAPP" "$OUT/ipa/Payload/"
-  (cd "$OUT/ipa" && /usr/bin/zip -qry ../PIP-GO-unsigned.ipa Payload)
-  step "Check companion .ipa structure" 1 check-ipa.log -- python3 tools/check-ipa.py "$OUT/PIP-GO-unsigned.ipa"
-  sed 's/^/    /' "$OUT/check-ipa.log" | tee -a "$SUMMARY" >/dev/null
-  shasum -a 256 "$OUT/PIP-GO-unsigned.ipa" | tee "$OUT/PIP-GO-unsigned.ipa.sha256" | sed 's/^/    sha256 /' | tee -a "$SUMMARY"
+  (cd "$OUT/ipa" && /usr/bin/zip -qry ../$ipa Payload)
   rm -rf "$OUT/ipa"
-else
-  note "- FAIL · companion PIP-GO.app not found"; FAILED=1
-fi
+  step "Check $ipa structure" 1 check-ipa-$variant.log -- python3 tools/check-ipa.py "$OUT/$ipa"
+  [ -n "$ent" ] && { grep -q "com.apple.developer.healthkit" "$OUT/adhoc-$variant.log" && note "    PASS HealthKit entitlement embedded in watch app" || { note "    FAIL HealthKit entitlement missing"; FAILED=1; }; }
+  shasum -a 256 "$OUT/$ipa" | tee "$OUT/$ipa.sha256" | sed 's/^/    sha256 /' | tee -a "$SUMMARY"
+done
 
 APP=$(find $DD/Build/Products -path '*watchsimulator*' -name 'PIP-GO.app' -type d -print -quit)
 DEVAPP=$(find DD-device/Build/Products -path '*watchos*' -name 'PIP-GO.app' -type d -print -quit)

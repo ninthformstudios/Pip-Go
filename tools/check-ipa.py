@@ -58,7 +58,7 @@ def main(path):
         exe = e.rsplit("/", 1)[0] + "/" + p["CFBundleExecutable"]
         check("arm64_32" in archs(z.read(exe)), "complication binary includes arm64_32")
     signed = [n for n in names if n.endswith("_CodeSignature/CodeResources")]
-    print(f"INFO code signatures present: {len(signed)} (0 expected for the unsigned build; the signing tool adds them)")
+    print(f"INFO code signatures present: {len(signed)} (none or ad-hoc only; the Windows signing tool re-signs with your free Apple Account)")
     print("RESULT", "PASS" if not failures else f"FAIL ({len(failures)})")
     return 1 if failures else 0
 

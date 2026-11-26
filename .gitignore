@@ -12,3 +12,4 @@ ci-out/
 DD-*/
 *.xcodeproj/
 companion-project.yml
+companion-health-project.yml
