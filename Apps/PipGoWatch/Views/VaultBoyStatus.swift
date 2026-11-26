@@ -59,7 +59,7 @@ struct VaultBoyStatus: View {
     @ViewBuilder private func character(at date: Date, live: Bool, beat: Int) -> some View {
         let owner = ownerVariant(at: date)
         Image(owner?.frameName(at: date, playing: live) ?? art.frameName(at: date, playing: live))
-            .resizable().interpolation(.none).scaledToFit()
+            .resizable().interpolation(owner == nil ? .none : .high).antialiased(owner != nil).scaledToFit()
             .colorMultiply(owner == nil ? .green : .white)
             .offset(y: owner == nil && art.bob && live && beat % 2 == 1 ? -2 : 0)
             .opacity(decision.animation == .sleeping && owner == nil ? 0.55 : 1)

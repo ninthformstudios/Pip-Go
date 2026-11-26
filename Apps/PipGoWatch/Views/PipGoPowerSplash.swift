@@ -13,7 +13,7 @@ struct PipGoPowerSplash: View {
             ZStack {
                 PipGoDesignSystem.screen.ignoresSafeArea()
                 Image(variant.frameName(at: Date(timeIntervalSinceReferenceDate: frame.date.timeIntervalSince(start)), playing: true))
-                    .resizable().interpolation(.none).scaledToFit().padding(8)
+                    .resizable().interpolation(.high).antialiased(true).scaledToFit().padding(4)
                     .accessibilityHidden(true)
             }
         }

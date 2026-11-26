@@ -79,6 +79,7 @@ for variant in default health; do
   step "Check $ipa structure" 1 check-ipa-$variant.log -- python3 tools/check-ipa.py "$OUT/$ipa"
   [ -n "$ent" ] && { grep -q "com.apple.developer.healthkit" "$OUT/adhoc-$variant.log" && note "    PASS HealthKit entitlement embedded in watch app" || { note "    FAIL HealthKit entitlement missing"; FAILED=1; }; }
   shasum -a 256 "$OUT/$ipa" | tee "$OUT/$ipa.sha256" | sed 's/^/    sha256 /' | tee -a "$SUMMARY"
+  note "    size $ipa: $(du -h "$OUT/$ipa" | cut -f1) · watch app $(du -sh "$W" | cut -f1)"
 done
 
 APP=$(find $DD/Build/Products -path '*watchsimulator*' -name 'PIP-GO.app' -type d -print -quit)

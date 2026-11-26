@@ -5,30 +5,31 @@ Put images in Design/SlotArt/ named after a slot, e.g.  allRingsClosed.png  medi
 Sources/PipGoCore/PipGoAnimationEngine.swift plus "jumpRope". Unknown names are reported and skipped.
 
 Each image is processed mechanically, never redrawn: near-white backgrounds become transparent, the image is
-cropped to its content, fitted inside 160x248 px (the size of the walk frames) and, unless Design/SlotArt/tint.txt
+cropped to its content, fitted inside 240x372 px (2x for the 40 mm screen), up to 96 frames per file and, unless Design/SlotArt/tint.txt
 says "none", mapped to the phosphor-green screen palette. Output: Apps/PipGoWatch/OwnerArt.xcassets (generated).
 Usage: python3 -I tools/import-slot-art.py   (needs Pillow; CI installs it)
 """
-import json, re, shutil, sys
+import json, os, re, shutil, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-import os
 SRC = Path(os.environ.get("PIPGO_SLOTART", ROOT / "Design/SlotArt"))
 OUT = ROOT / "Apps/PipGoWatch/OwnerArt.xcassets"
 MANIFEST = ROOT / "Apps/PipGoWatch/Resources/owner-art.json"
 EXTRA_SLOTS = {"jumpRope", "powerOn", "powerOff", "idleRotation"}
-W, H = 160, 248
+W, H = 240, 372          # sharp on the 40 mm SE (324x394 px) for STATUS and full-screen power animations
+MAX_FRAMES = int(os.environ.get("PIPGO_MAX_FRAMES", "96"))
 
 def slots():
     engine = (ROOT / "Sources/PipGoCore/PipGoAnimationEngine.swift").read_text()
     block = engine.split("public enum PipGoAnimationID", 1)[1].split("}", 1)[0]
     return set(re.findall(r"case (\w+)", block)) | EXTRA_SLOTS
 
-def frames(path, limit=24):
+def frames(path, limit=None):
     """(frames, seconds per frame). Animated GIF/WEBP frames are evenly sampled down to `limit`; the interval is
     stretched so the sampled loop keeps the original total duration."""
     from PIL import Image, ImageSequence
+    limit = limit or MAX_FRAMES
     img = Image.open(path)
     if getattr(img, "n_frames", 1) <= 1:
         return [img.convert("RGBA")], 0.5
@@ -103,24 +104,32 @@ def main():
             import PIL  # noqa: F401
         except ImportError:
             print("import-slot-art: Pillow is required (pip install pillow)"); return 1
+    imported = {}   # source stem(s) -> variant entry; each file is imported once and shared by every slot using it
     for slot, variants in sorted(plan.items()):
         out = []
-        for k, group in enumerate(variants):
-            prefix = slot if k == 0 else f"{slot}V{k}_"
-            images, interval = [], 0.5
-            for f in group:
-                seq, interval = frames(f)
-                images += seq
-            images = images[:24]
-            for index, im in enumerate(images):
-                name = f"{prefix}{index}"
-                folder = OUT / f"{name}.imageset"; folder.mkdir()
-                process(im, tint).save(folder / f"{name}.png")
-                (folder / "Contents.json").write_text(json.dumps({"images": [{"filename": f"{name}.png", "idiom": "universal"}],
-                                                                  "info": {"author": "xcode", "version": 1}}))
-            out.append({"prefix": prefix, "frames": len(images), "interval": round(interval, 4), "source": ", ".join(f.name for f in group)})
-            print(f"IMPORTED {slot} v{k}: {len(images)} frame(s) @ {interval:.3f}s from {', '.join(f.name for f in group)}{' (tinted)' if tint else ''}")
+        for group in variants:
+            key = "+".join(f.stem for f in group)
+            if key not in imported:
+                prefix = "art" + re.sub(r"[^A-Za-z0-9]", "", key) + "_"
+                images, interval = [], 0.5
+                for f in group:
+                    seq, interval = frames(f)
+                    images += seq
+                images = images[:MAX_FRAMES]
+                for index, im in enumerate(images):
+                    name = f"{prefix}{index}"
+                    folder = OUT / f"{name}.imageset"; folder.mkdir()
+                    process(im, tint).save(folder / f"{name}.png", optimize=True)
+                    (folder / "Contents.json").write_text(json.dumps({"images": [{"filename": f"{name}.png", "idiom": "universal", "scale": "2x"}],
+                                                                      "info": {"author": "xcode", "version": 1}}))
+                imported[key] = {"prefix": prefix, "frames": len(images), "interval": round(interval, 4), "source": ", ".join(f.name for f in group)}
+                print(f"IMPORTED {', '.join(f.name for f in group)}: {len(images)} frame(s) @ {interval:.3f}s{' (tinted)' if tint else ''}")
+            out.append(imported[key])
         manifest["slots"][slot] = out
+        print(f"SLOT {slot}: " + " | ".join(v["source"] for v in out))
+    total = sum(1 for _ in OUT.glob("*.imageset"))
+    size = sum(p.stat().st_size for p in OUT.rglob("*.png"))
+    print(f"frames: {total} images, {size / 1e6:.1f} MB before asset compilation")
     MANIFEST.write_text(json.dumps(manifest, indent=1, sort_keys=True))
     print(f"manifest: {len(manifest['slots'])} slot(s), {sum(len(v) for v in manifest['slots'].values())} variant(s)")
     return 0
