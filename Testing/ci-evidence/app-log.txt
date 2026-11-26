@@ -1,0 +1,20 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-11-26 03:06:11.216 Df PIP-GO[10084:8a35] [pipgo:navigation] restored tab=STAT section=STATUS clock=true
+2026-11-26 03:06:11.723 Df PIP-GO[10084:8a35] [pipgo:navigation] active policy=lastScreen clockForced=false tab=STAT
+2026-11-26 03:06:17.982 Df PIP-GO[10611:8fa5] [pipgo:navigation] restored tab=STAT section=STATUS clock=true
+2026-11-26 03:06:18.053 Df PIP-GO[10611:8fa5] [pipgo:navigation] deep link pipgo://open?tab=inv&section=APPS
+2026-11-26 03:06:18.424 Df PIP-GO[10611:8fa5] [pipgo:navigation] active policy=lastScreen clockForced=false tab=INV
+2026-11-26 03:06:23.045 Df PIP-GO[10683:915a] [pipgo:navigation] restored tab=INV section=APPS clock=false
+2026-11-26 03:06:23.149 Df PIP-GO[10683:915a] [pipgo:navigation] deep link pipgo://open?tab=map&section=WORLD
+2026-11-26 03:06:23.891 Df PIP-GO[10683:915a] [pipgo:navigation] active policy=lastScreen clockForced=false tab=MAP
+2026-11-26 03:06:28.163 Df PIP-GO[11210:9664] [pipgo:navigation] restored tab=MAP section=WORLD clock=false
+2026-11-26 03:06:28.324 Df PIP-GO[11210:9664] [pipgo:navigation] deep link pipgo://open?tab=radio&section=NOW%20PLAYING
+2026-11-26 03:06:28.407 Df PIP-GO[11210:9664] [pipgo:navigation] active policy=lastScreen clockForced=false tab=RADIO
+2026-11-26 03:06:33.105 Df PIP-GO[11288:97c3] [pipgo:navigation] restored tab=RADIO section=NOW PLAYING clock=false
+2026-11-26 03:06:33.211 Df PIP-GO[11288:97c3] [pipgo:navigation] deep link pipgo://open?tab=data&section=LOGS
+2026-11-26 03:06:33.377 Df PIP-GO[11288:97c3] [pipgo:navigation] active policy=lastScreen clockForced=false tab=DATA
+2026-11-26 03:06:41.855 Df PIP-GO[11288:97c3] [pipgo:navigation] active policy=lastScreen clockForced=false tab=DATA
+2026-11-26 03:06:42.229 Df PIP-GO[11288:97c3] [pipgo:navigation] active policy=lastScreen clockForced=false tab=DATA
+2026-11-26 03:06:46.088 Df PIP-GO[11921:9e73] [pipgo:navigation] restored tab=DATA section=LOGS clock=false
+2026-11-26 03:06:46.328 Df PIP-GO[11921:9e73] [pipgo:navigation] active policy=lastScreen clockForced=false tab=DATA
