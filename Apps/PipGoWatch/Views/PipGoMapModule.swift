@@ -99,9 +99,11 @@ struct PipGoMapModule: View {
     let section: String
     @StateObject private var location = FieldLocation()
     @Environment(\.scenePhase) private var phase
-    @SceneStorage("pipgo.map.pin.name") private var pinName = ""
-    @SceneStorage("pipgo.map.pin.lat") private var latitude = 0.0
-    @SceneStorage("pipgo.map.pin.lon") private var longitude = 0.0
+    @AppStorage("pipgo.map.pin.name") private var pinName = ""
+    @AppStorage("pipgo.map.pin.lat") private var latitude = 0.0
+    @AppStorage("pipgo.map.pin.lon") private var longitude = 0.0
+    /// Directions requested within the last 90 minutes: STATUS shows the navigating animation.
+    @AppStorage("pipgo.map.navigatingUntil") private var navigatingUntil = 0.0
     @State private var camera: MapCameraPosition = .region(MKCoordinateRegion(
         center: .init(latitude: 20, longitude: 0), span: .init(latitudeDelta: 130, longitudeDelta: 300)))
     @State private var searching = false
@@ -174,8 +176,9 @@ struct PipGoMapModule: View {
                 let item = MKMapItem(placemark: MKPlacemark(coordinate: pin))
                 item.name = pinName
                 openMaps(item)
+                if !launchError { navigatingUntil = Date.now.addingTimeInterval(90 * 60).timeIntervalSince1970 }
             }
-            control("xmark", "Clear destination") { pinName = ""; launchError = false }
+            control("xmark", "Clear destination") { pinName = ""; launchError = false; navigatingUntil = 0 }
         }
     }
 

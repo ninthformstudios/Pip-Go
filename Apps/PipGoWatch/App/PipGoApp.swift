@@ -1,4 +1,12 @@
 import SwiftUI
+import UserNotifications
+
+/// Shows PIP-GO's own countdown alert even while PIP-GO is the frontmost app.
+final class PipGoNotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = PipGoNotificationPresenter()
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async
+        -> UNNotificationPresentationOptions { [.banner, .sound, .list] }
+}
 
 @main
 struct PipGoApp: App {
@@ -10,6 +18,7 @@ struct PipGoApp: App {
     @StateObject private var wellness = PipGoWellnessStore()
 
     init() {
+        UNUserNotificationCenter.current().delegate = PipGoNotificationPresenter.shared
         // UI tests start from a clean install state.
         if ProcessInfo.processInfo.arguments.contains("-pipgo-reset"), let domain = Bundle.main.bundleIdentifier {
             UserDefaults.standard.removePersistentDomain(forName: domain)

@@ -24,14 +24,15 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     @Published private(set) var mindfulness = PipGoMindfulness(sessions: [])
     @Published private(set) var meditation: PipGoMeditationTimer?
     @Published private(set) var queue = PipGoCelebrationQueue(duration: 8)
-    @Published private(set) var standAtHourStart: Double?
+    /// Whether Health credited the current hour as a stand hour (nil = unknown, e.g. default build).
+    @Published private(set) var stoodThisHour: Bool?
 
     private let defaults: UserDefaults
     private var tracker: PipGoRingTracker
     private var localSessions: [PipGoMindfulness.Session]
     private var healthSessions: [PipGoMindfulness.Session] = []
-    private var standHour: Int?
     private var runtime: WKExtendedRuntimeSession?
+    private var endTask: Task<Void, Never>?
     #if PIPGO_HEALTH
     private let health = HKHealthStore()
     private var summaryQuery: HKActivitySummaryQuery?
@@ -45,6 +46,7 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         super.init()
         rebuildMindfulness()
         checkMeditation()
+        if let meditation { scheduleEnd(meditation) }
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
         if let i = args.firstIndex(of: "-pipgo-celebrate"), i + 1 < args.count, let id = PipGoAnimationID(rawValue: args[i + 1]) {
@@ -63,7 +65,7 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     var isMeditating: Bool { meditation != nil }
     func meditatedRecently(at date: Date) -> Bool { mindfulness.recentlyCompleted(at: date) }
     func standReminderDue(at date: Date) -> Bool {
-        PipGoRingTracker.standReminderDue(standHoursNow: rings?.stand ?? 0, standHoursAtHourStart: standAtHourStart, snapshot: rings, at: date)
+        PipGoRingTracker.standReminderDue(stoodThisHour: stoodThisHour, snapshot: rings, at: date)
     }
 
     func scenePhaseChanged(_ phase: ScenePhase) {
@@ -79,8 +81,9 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
 
     private func received(_ snapshot: PipGoRingSnapshot, at date: Date = .now) {
         rings = snapshot
-        let hour = Calendar.current.component(.hour, from: date)
-        if standHour != hour { standHour = hour; standAtHourStart = snapshot.stand }
+        #if PIPGO_HEALTH
+        Task { await refreshStandHour() }
+        #endif
         let events = tracker.update(with: snapshot, at: date)
         if let data = try? JSONEncoder().encode(tracker) { defaults.set(data, forKey: Self.trackerKey) }
         guard !events.isEmpty else { return }
@@ -104,6 +107,7 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         session.delegate = self
         session.start(at: .now)
         runtime = session
+        scheduleEnd(timer)
         WKInterfaceDevice.current().play(.start)
         Self.log.notice("meditation started \(Int(seconds), privacy: .public)s")
     }
@@ -112,6 +116,7 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         guard let timer = meditation else { return }
         meditation = nil
         persistTimer()
+        endTask?.cancel(); endTask = nil
         runtime?.invalidate(); runtime = nil
         let end = min(date, timer.end)
         guard completed || end.timeIntervalSince(timer.start) >= 60 else { return }  // under a minute and cancelled: not a session
@@ -129,6 +134,17 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     /// Called on activation and every tick while STATUS is visible.
     func checkMeditation(at date: Date = .now) {
         if let timer = meditation, timer.isFinished(at: date) { endMeditation(completed: true, at: timer.end) }
+    }
+
+    /// Ends the session on time even when STATUS is not on screen (the mindfulness runtime session keeps PIP-GO running).
+    private func scheduleEnd(_ timer: PipGoMeditationTimer) {
+        endTask?.cancel()
+        endTask = Task { [weak self] in
+            let wait = max(0, timer.end.timeIntervalSinceNow)
+            try? await Task.sleep(for: .seconds(wait))
+            guard !Task.isCancelled else { return }
+            self?.checkMeditation()
+        }
     }
 
     private func persistTimer() {
@@ -152,7 +168,8 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         let mindful = HKCategoryType(.mindfulSession)
         if requesting {
             do {
-                try await health.requestAuthorization(toShare: [mindful], read: [HKObjectType.activitySummaryType(), mindful])
+                try await health.requestAuthorization(toShare: [mindful],
+                                                      read: [HKObjectType.activitySummaryType(), mindful, HKCategoryType(.appleStandHour)])
             } catch { ringStatus = "Health access not granted"; return }
         }
         startRingQuery()
@@ -186,6 +203,16 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
             exerciseGoal: s.exerciseTimeGoal?.doubleValue(for: .minute()) ?? s.appleExerciseTimeGoal.doubleValue(for: .minute()),
             stand: s.appleStandHours.doubleValue(for: .count()),
             standGoal: s.standHoursGoal?.doubleValue(for: .count()) ?? s.appleStandHoursGoal.doubleValue(for: .count()))
+    }
+
+    /// Apple's per-hour stand record for the current hour.
+    private func refreshStandHour() async {
+        let hourStart = Calendar.current.dateInterval(of: .hour, for: .now)?.start ?? .now
+        let type = HKCategoryType(.appleStandHour)
+        let query = HKSampleQueryDescriptor(predicates: [.categorySample(type: type, predicate: HKQuery.predicateForSamples(withStart: hourStart, end: nil))],
+                                            sortDescriptors: [], limit: 4)
+        guard let samples = try? await query.result(for: health) else { stoodThisHour = nil; return }
+        stoodThisHour = samples.contains { $0.value == HKCategoryValueAppleStandHour.stood.rawValue }
     }
 
     private func loadMindful() async {

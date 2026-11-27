@@ -84,6 +84,8 @@ struct PipGoRadioModule: View {
     let section: String
     @StateObject private var audio = FieldAudio()
     @State private var showingSystemPlayer = false
+    /// Media opened from RADIO within the last 30 minutes: STATUS shows the radio animation.
+    @AppStorage("pipgo.radio.listeningUntil") private var listeningUntil = 0.0
     @State private var route = ""
     @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var reduced
@@ -107,6 +109,7 @@ struct PipGoRadioModule: View {
                 Button {
                     audio.pause()
                     showingSystemPlayer = true
+                    listeningUntil = Date.now.addingTimeInterval(30 * 60).timeIntervalSince1970
                 } label: {
                     Label("System Now Playing", systemImage: "playpause.fill")
                         .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
@@ -144,7 +147,10 @@ struct PipGoRadioModule: View {
 
     private func clipRow(_ clip: FieldClip, title: String? = nil) -> some View {
         let selected = audio.selected == clip
-        return Button { audio.toggle(clip); refreshRoute() } label: {
+        return Button {
+            audio.toggle(clip); refreshRoute()
+            if audio.state == .playing { listeningUntil = Date.now.addingTimeInterval(30 * 60).timeIntervalSince1970 }
+        } label: {
             HStack {
                 Text(title ?? clip.title)
                 Spacer()

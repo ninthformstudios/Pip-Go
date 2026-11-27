@@ -70,13 +70,14 @@ public struct PipGoRingTracker: Codable, Equatable, Sendable {
         return events
     }
 
-    /// Stand reminder: from minute 50 of an hour in which the stand count has not gone up, while the stand ring is open.
-    public static func standReminderDue(standHoursNow: Double, standHoursAtHourStart: Double?, snapshot: PipGoRingSnapshot?,
+    /// Stand reminder: minute 50–59 of a daytime hour (07–21 h) that Health has not credited as a stand hour,
+    /// while the stand ring is open. `stoodThisHour` comes from Apple's per-hour stand record; nil (unknown) never nags.
+    public static func standReminderDue(stoodThisHour: Bool?, snapshot: PipGoRingSnapshot?,
                                         at date: Date, calendar: Calendar = .current) -> Bool {
-        guard let snapshot, !snapshot.isClosed(.stand), let start = standHoursAtHourStart else { return false }
+        guard let snapshot, !snapshot.isClosed(.stand), stoodThisHour == false else { return false }
         let minute = calendar.component(.minute, from: date)
         let hour = calendar.component(.hour, from: date)
-        return minute >= 50 && (7...21).contains(hour) && standHoursNow <= start
+        return minute >= 50 && (7...21).contains(hour)
     }
 }
 

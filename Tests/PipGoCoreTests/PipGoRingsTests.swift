@@ -44,11 +44,12 @@ final class PipGoRingsTests: XCTestCase {
 
     func testStandReminder() {
         let open = rings(0, 0, 5)
-        XCTAssertTrue(PipGoRingTracker.standReminderDue(standHoursNow: 5, standHoursAtHourStart: 5, snapshot: open, at: at(14, 52), calendar: cal))
-        XCTAssertFalse(PipGoRingTracker.standReminderDue(standHoursNow: 6, standHoursAtHourStart: 5, snapshot: open, at: at(14, 52), calendar: cal), "already stood")
-        XCTAssertFalse(PipGoRingTracker.standReminderDue(standHoursNow: 5, standHoursAtHourStart: 5, snapshot: open, at: at(14, 30), calendar: cal), "too early in hour")
-        XCTAssertFalse(PipGoRingTracker.standReminderDue(standHoursNow: 5, standHoursAtHourStart: 5, snapshot: open, at: at(23, 55), calendar: cal), "quiet hours")
-        XCTAssertFalse(PipGoRingTracker.standReminderDue(standHoursNow: 12, standHoursAtHourStart: 12, snapshot: rings(0, 0, 12), at: at(14, 55), calendar: cal), "ring closed")
+        XCTAssertTrue(PipGoRingTracker.standReminderDue(stoodThisHour: false, snapshot: open, at: at(14, 52), calendar: cal))
+        XCTAssertFalse(PipGoRingTracker.standReminderDue(stoodThisHour: true, snapshot: open, at: at(14, 52), calendar: cal), "already stood this hour")
+        XCTAssertFalse(PipGoRingTracker.standReminderDue(stoodThisHour: nil, snapshot: open, at: at(14, 52), calendar: cal), "unknown never nags")
+        XCTAssertFalse(PipGoRingTracker.standReminderDue(stoodThisHour: false, snapshot: open, at: at(14, 30), calendar: cal), "too early in hour")
+        XCTAssertFalse(PipGoRingTracker.standReminderDue(stoodThisHour: false, snapshot: open, at: at(23, 55), calendar: cal), "quiet hours")
+        XCTAssertFalse(PipGoRingTracker.standReminderDue(stoodThisHour: false, snapshot: rings(0, 0, 12), at: at(14, 55), calendar: cal), "ring closed")
     }
 
     func testCelebrationQueuePlaysInSequence() {

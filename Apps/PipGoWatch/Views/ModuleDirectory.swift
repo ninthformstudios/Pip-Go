@@ -105,8 +105,9 @@ struct ModuleDestination: View {
             ScrollView {
                 PipGoDetailPanel(title: "FIELD MANUAL") {
                     Text("Tap a main tab. Swipe the smaller labels to find a section. APPS lists its Apple app mappings.")
-                    Text("Turn the Crown to scroll. Tap a row for available actions. Dismiss the sheet to return.")
-                    Text("Tap the time for the clock. Its gear controls the display and opens the wrist-raise test.")
+                    Text("Turn the Crown to scroll. Tap ⟲ SCR in the footer (or long-press the tab rail) for TAB mode: each Crown click moves to the next main section.")
+                    Text("Tap a row for available actions. Dismiss the sheet to return.")
+                    Text("Tap the footer time for the clock. Its gear sets On return, power animations, display and the wrist-raise test.")
                 }.font(.caption)
             }
         }

@@ -40,9 +40,10 @@ final class PipGoNavigator: ObservableObject {
         ApplicationCatalog.registry?.sections(for: tab) ?? tab.sections
     }
 
-    /// Every tab/section pair in rail order. The Digital Crown steps through this list in TAB mode.
+    /// The 14 main sections in rail order. The Digital Crown steps through these in TAB mode; app-category
+    /// sections (APPS, MARKET DATA, …) stay one swipe away in the section bar.
     static let crownStops: [(tab: PipGoTab, section: String)] =
-        PipGoTab.allCases.flatMap { tab in options(for: tab).map { (tab, $0) } }
+        PipGoTab.allCases.flatMap { tab in tab.sections.map { (tab, $0) } }
 
     var tab: PipGoTab { state.tab }
     var clockVisible: Bool { state.clockVisible }
@@ -50,7 +51,8 @@ final class PipGoNavigator: ObservableObject {
     func section(for tab: PipGoTab) -> String { state.section(for: tab, options: Self.options(for: tab)) }
 
     var crownIndex: Int {
-        Self.crownStops.firstIndex { $0.tab == tab && $0.section == section } ?? 0
+        Self.crownStops.firstIndex { $0.tab == tab && $0.section == section }
+            ?? Self.crownStops.firstIndex { $0.tab == tab } ?? 0
     }
 
     func open(_ tab: PipGoTab, section: String? = nil) {

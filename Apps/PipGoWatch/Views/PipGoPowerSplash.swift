@@ -10,11 +10,18 @@ struct PipGoPowerSplash: View {
 
     var body: some View {
         TimelineView(.animation(minimumInterval: max(0.04, variant.interval))) { frame in
-            ZStack {
+            ZStack(alignment: .top) {
                 PipGoDesignSystem.screen.ignoresSafeArea()
                 Image(variant.frameName(at: Date(timeIntervalSinceReferenceDate: frame.date.timeIntervalSince(start)), playing: true))
                     .resizable().interpolation(.high).antialiased(true).scaledToFit().padding(4)
+                    .frame(maxHeight: .infinity)
                     .accessibilityHidden(true)
+                // The time stays readable during the animation (wrist raise must show the time at once).
+                Text(frame.date.formatted(.dateTime.hour().minute()))
+                    .font(.system(size: 22, weight: .heavy).width(.compressed)).monospacedDigit()
+                    .foregroundStyle(PipGoDesignSystem.phosphorBright)
+                    .padding(.horizontal, 6).background(PipGoDesignSystem.screen.opacity(0.75))
+                    .accessibilityIdentifier("pipgo.power.time")
             }
         }
         .contentShape(Rectangle())

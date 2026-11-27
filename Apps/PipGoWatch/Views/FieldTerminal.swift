@@ -9,6 +9,8 @@ struct FieldTerminal: View {
     @EnvironmentObject private var activity: PipGoActivityStore
     @EnvironmentObject private var wellness: PipGoWellnessStore
     @State private var lastPowerRead = Date.distantPast
+    @AppStorage("pipgo.map.navigatingUntil") private var navigatingUntil = 0.0
+    @AppStorage("pipgo.radio.listeningUntil") private var listeningUntil = 0.0
     @Environment(\.scenePhase) private var phase
     @AppStorage("pipgo.timer.started") private var start = 0.0
     private enum Destination: String, Identifiable {
@@ -40,8 +42,11 @@ struct FieldTerminal: View {
                         workout: activity.workout?.animationWorkout ?? (ropeSession ? .other : nil),
                         observedMotion: motion.activity,
                         calendarCategory: activity.calendarCategory,
+                        navigationIsActive: tick.date.timeIntervalSince1970 < navigatingUntil,
+                        mediaIsPlaying: tick.date.timeIntervalSince1970 < listeningUntil,
                         batteryFraction: battery >= 0 ? Double(battery) : nil,
                         isResting: activity.workout?.isPaused == true,
+                        isSleeping: PipGoNight.contains(tick.date) && (motion.activity == nil || motion.activity == .resting),
                         celebration: wellness.celebration(at: tick.date),
                         isMeditating: wellness.isMeditating,
                         meditatedRecently: wellness.meditatedRecently(at: tick.date),
@@ -111,5 +116,13 @@ struct FieldTerminal: View {
 
     private func row(_ title: String, _ action: @escaping () -> Void) -> some View {
         PipGoSelectionRow(title: title, value: "›", action: action)
+    }
+}
+
+/// Night hours (23:00–05:59 local) show the sleeping animation. watchOS gives third-party apps no live sleep state.
+enum PipGoNight {
+    static func contains(_ date: Date, calendar: Calendar = .current) -> Bool {
+        let hour = calendar.component(.hour, from: date)
+        return hour >= 23 || hour < 6
     }
 }

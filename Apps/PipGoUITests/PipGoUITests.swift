@@ -137,4 +137,49 @@ final class PipGoUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["pipgo.clock.time"].waitForExistence(timeout: 5), "clock after power-on")
         XCTAssertFalse(splash.exists)
     }
+
+    /// Every main section, each tab's APPS list and one app category per tab, opened the way a complication link does.
+    func test10_EverySectionOpensAndRenders() {
+        let stops: [(String, String)] = [
+            ("stat", "STATUS"), ("stat", "SPECIAL"), ("stat", "PERKS"), ("stat", "APPS"), ("stat", "WORKOUT"),
+            ("inv", "APPS"),
+            ("data", "QUESTS"), ("data", "WORKSHOPS"), ("data", "STATS"), ("data", "LOGS"), ("data", "APPS"), ("data", "COMMS"),
+            ("map", "WORLD"), ("map", "LOCAL"), ("map", "COMPASS"), ("map", "APPS"), ("map", "ATMOSPHERE"),
+            ("radio", "NOW PLAYING"), ("radio", "LIBRARY"), ("radio", "SIGNALS"), ("radio", "APPS"), ("radio", "MUSIC"),
+        ]
+        for (tabName, section) in stops {
+            let encoded = section.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? section
+            app.launchArguments = ["-pipgo-no-splash", "-pipgo-open", "pipgo://open?tab=\(tabName)&section=\(encoded)"]
+            app.launch()
+            let rail = tab(tabName.uppercased())
+            XCTAssertTrue(rail.waitForExistence(timeout: 10), "\(tabName)/\(section): rail missing")
+            XCTAssertTrue(rail.isSelected, "\(tabName)/\(section): wrong tab selected")
+            XCTAssertFalse(app.staticTexts["App catalog could not load. Reinstall this build to restore its resource."].exists,
+                           "\(tabName)/\(section): catalog failed")
+            XCTAssertTrue(app.staticTexts["pipgo.footer.time"].exists || app.buttons["pipgo.footer.clock"].exists,
+                          "\(tabName)/\(section): footer time missing")
+            if section != "STATUS" { shot("section-\(tabName)-\(section)") }  // STATUS may show owner art
+            app.terminate()
+        }
+    }
+
+    func test11_StopwatchRunsFromInventory() {
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=inv&section=APPS"]
+        app.launch()
+        let row = app.buttons["Stopwatch"]
+        for _ in 0..<8 where !row.isHittable { app.swipeUp() }
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        let open = app.buttons["Start, stop and reset"]
+        XCTAssertTrue(open.waitForExistence(timeout: 5), "module detail shows its action")
+        open.tap()
+        let start = app.buttons["Start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+        sleep(2)
+        app.buttons["Stop"].tap()
+        XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 5), "stopwatch returns to Start after Stop")
+        XCTAssertTrue(app.buttons["Reset"].exists)
+        shot("stopwatch")
+    }
 }
