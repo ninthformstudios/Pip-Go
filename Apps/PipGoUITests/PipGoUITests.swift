@@ -59,6 +59,7 @@ final class PipGoUITests: XCTestCase {
         launch(reset: true)
         app.buttons["pipgo.clock.enter"].tap()
         XCTAssertTrue(tab("STAT").waitForExistence(timeout: 5))
+        tab("INV").tap()   // STATUS has no footer; start from a tab that does
         app.buttons["pipgo.footer.crown"].tap()
         let start = ["STAT", "INV", "DATA", "MAP", "RADIO"].first { tab($0).isSelected }
         for _ in 0..<12 {
@@ -156,8 +157,9 @@ final class PipGoUITests: XCTestCase {
             XCTAssertTrue(rail.isSelected, "\(tabName)/\(section): wrong tab selected")
             XCTAssertFalse(app.staticTexts["App catalog could not load. Reinstall this build to restore its resource."].exists,
                            "\(tabName)/\(section): catalog failed")
-            XCTAssertTrue(app.staticTexts["pipgo.footer.time"].exists || app.buttons["pipgo.footer.clock"].exists,
-                          "\(tabName)/\(section): footer time missing")
+            if section != "STATUS" {   // STATUS gives the footer's space to the figure
+                XCTAssertTrue(app.buttons["pipgo.footer.clock"].exists, "\(tabName)/\(section): footer time missing")
+            }
             if section != "STATUS" { shot("section-\(tabName)-\(section)") }  // STATUS may show owner art
             app.terminate()
         }
@@ -213,8 +215,9 @@ final class PipGoUITests: XCTestCase {
         XCTAssertEqual(name.frame.midX, figure.frame.midX, accuracy: 4, "name centred under the figure")
         XCTAssertFalse(app.buttons["SPECIAL"].exists, "section bar hidden on STATUS")
         let screen = app.windows.firstMatch.frame
-        XCTAssertLessThanOrEqual(figure.frame.maxY, screen.maxY, "feet fully on screen")
-        XCTAssertLessThanOrEqual(name.frame.maxY, screen.maxY, "name fully on screen")
+        XCTAssertLessThanOrEqual(figure.frame.maxY, screen.maxY - 12, "feet fully on screen")
+        XCTAssertLessThanOrEqual(name.frame.maxY, screen.maxY - 2, "name fully on screen")
+        XCTAssertTrue(name.isHittable || name.frame.height > 0, "name rendered")
         XCTAssertFalse(app.buttons["pipgo.footer.clock"].exists, "footer gives its space to the figure on STATUS")
         XCTAssertTrue(app.buttons["pipgo.shortcut.quest"].isHittable)
         XCTAssertTrue(app.buttons["pipgo.shortcut.rings"].isHittable)

@@ -63,6 +63,9 @@ struct PipGoRootView: View {
                     }
                     FieldTerminal(tab: tab, section: section)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        // STATUS uses the bottom strip the system reserves for the rounded corners: the 116 pt
+                        // figure plus the name need ~126 pt, and only ~114 pt sits above that strip on 40 mm.
+                        .ignoresSafeArea(.container, edges: tab == .stat && section == "STATUS" ? .bottom : [])
                     // STATUS gives the footer's height to the figure; the watch's own clock stays top-right.
                     if !(tab == .stat && section == "STATUS") {
                         PipGoFooter(clock: { powerOff() },
