@@ -55,12 +55,13 @@ struct FieldAttributesView: View {
         .foregroundStyle(PipGoDesignSystem.phosphor)
         .sheet(item: $metric) { item in
             JournalDetail(title: item.name, symbol: item.symbol,
-                          reading: "\(item.value) \(item.unit)", detail: item.detail, history: history(for: item))
+                          reading: "\(item.value) \(item.unit)", detail: item.detail, history: history(for: item),
+                          artSlot: "stat." + item.name.lowercased())
         }
         .sheet(item: $perk) { item in
             JournalDetail(title: item.name, symbol: item.symbol,
                           reading: item.earned ? "EARNED" : "\(item.count) / \(item.goal)",
-                          detail: item.detail, history: nil)
+                          detail: item.detail, history: nil, artSlot: PipGoAnimationID.perkEarned.rawValue)
         }
         .sheet(isPresented: $configure) {
             ScrollView {
@@ -100,9 +101,17 @@ private struct JournalDetail: View {
     let reading: String
     let detail: String
     let history: String?
+    var artSlot: String? = nil
+    @Environment(\.accessibilityReduceMotion) private var reduced
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 6) {
+                if let artSlot, let art = OwnerArtCatalog.shared.variant(artSlot, at: .now) {
+                    TimelineView(.animation(minimumInterval: art.interval, paused: reduced)) { frame in
+                        Image(art.frameName(at: frame.date, playing: !reduced))
+                            .resizable().interpolation(.high).scaledToFit().frame(height: 70).frame(maxWidth: .infinity)
+                    }.accessibilityHidden(true)
+                }
                 Label(title.uppercased(), systemImage: symbol).fontWeight(.bold)
                 Text(reading).font(.system(.title3, design: .monospaced, weight: .bold))
                 PipGoDivider()

@@ -109,6 +109,12 @@ public struct PipGoCelebrationQueue: Codable, Equatable, Sendable {
         items.first { $0.start <= date && date < $0.start.addingTimeInterval(duration) }
     }
 
+    /// Queues one celebration with its own art slot and title (journal events, achievements).
+    public mutating func enqueue(_ animation: PipGoAnimationID, slot: String?, title: String?, at date: Date) {
+        let start = max(date, (items.last?.start).map { $0.addingTimeInterval(duration) } ?? date)
+        items.append(Item(animation: animation, start: start, slot: slot, title: title))
+    }
+
     /// Queues achievements: each plays the generic achievement animation, preferring its own art slot.
     public mutating func enqueue(achievements: [PipGoAchievement], at date: Date) {
         var start = max(date, (items.last?.start).map { $0.addingTimeInterval(duration) } ?? date)

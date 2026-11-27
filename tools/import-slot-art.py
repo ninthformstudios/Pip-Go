@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = Path(os.environ.get("PIPGO_SLOTART", ROOT / "Design/SlotArt"))
 OUT = ROOT / "Apps/PipGoWatch/OwnerArt.xcassets"
 MANIFEST = ROOT / "Apps/PipGoWatch/Resources/owner-art.json"
-EXTRA_SLOTS = {"jumpRope", "powerOn", "powerOff", "idleRotation"}
+EXTRA_SLOTS = {"jumpRope", "powerOn", "powerOff", "idleRotation"} | {
+    "stat." + s for s in ("strength", "perception", "endurance", "charisma", "intelligence", "agility", "luck")}
 W, H = 240, 372          # sharp on the 40 mm SE (324x394 px) for STATUS and full-screen power animations
 MAX_FRAMES = int(os.environ.get("PIPGO_MAX_FRAMES", "96"))
 

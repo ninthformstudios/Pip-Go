@@ -25,6 +25,12 @@ public enum PipGoAnimationID: String, CaseIterable, Codable, Equatable, Sendable
     case standReminder
     case achievementEarned
     case appInUse
+    case questCompleted
+    case questAdded
+    case noteRecorded
+    case workshopCreated
+    case statIncreased
+    case perkEarned
 }
 
 public enum PipGoWorkoutKind: String, Codable, Equatable, Sendable {
@@ -312,6 +318,12 @@ public struct PipGoAnimationEngine: Sendable {
         case .allRingsClosed: "All three rings closed"
         case .meditationComplete: "Meditation complete"
         case .achievementEarned: "Achievement earned"
+        case .questCompleted: "Quest complete"
+        case .questAdded: "New quest"
+        case .noteRecorded: "Field note saved"
+        case .workshopCreated: "Workshop started"
+        case .statIncreased: "SPECIAL stat up"
+        case .perkEarned: "Perk earned"
         default: "Celebration"
         }
     }

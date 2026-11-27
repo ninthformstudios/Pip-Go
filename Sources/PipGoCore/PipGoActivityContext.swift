@@ -182,6 +182,18 @@ public struct PipGoArtwork: Equatable, Sendable {
         case .achievementEarned:
             return .init(framePrefix: "Rope", frameCount: 4, interval: 0.14, prop: "medal.fill", label: "Achievement", bob: true,
                          effect: .confetti)
+        case .questCompleted:
+            return .init(framePrefix: "Rope", frameCount: 4, interval: 0.14, prop: "checkmark.seal.fill", label: "Quest complete", bob: true, effect: .confetti)
+        case .questAdded:
+            return .init(framePrefix: "Walk", frameCount: 8, interval: 0.15, prop: "list.bullet.clipboard", label: "New quest", bob: false, effect: .pulse)
+        case .noteRecorded:
+            return .init(framePrefix: "Walk", frameCount: 1, interval: 0.6, prop: "pencil", label: "Field note", bob: true, effect: .pulse)
+        case .workshopCreated:
+            return .init(framePrefix: "Walk", frameCount: 8, interval: 0.15, prop: "hammer.fill", label: "Workshop", bob: false, effect: .pulse)
+        case .statIncreased:
+            return .init(framePrefix: "Rope", frameCount: 4, interval: 0.16, prop: "arrow.up.circle.fill", label: "Stat up", bob: true, effect: .ringBurst)
+        case .perkEarned:
+            return .init(framePrefix: "Rope", frameCount: 4, interval: 0.14, prop: "star.fill", label: "Perk earned", bob: true, effect: .confetti)
         case .appInUse:
             return .init(framePrefix: "Walk", frameCount: 8, interval: 0.15, prop: "square.grid.2x2.fill", label: "On the job", bob: false,
                          effect: .pulse)

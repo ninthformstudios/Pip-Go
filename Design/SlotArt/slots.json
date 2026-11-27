@@ -291,5 +291,48 @@
   ],
   "app.world-clock": [
     "MorningRiserVaultboy"
+  ],
+  "questCompleted": [
+    "LuckyVaultboy",
+    "CHampionTrophyVaultboy"
+  ],
+  "questAdded": [
+    "CalendarListofthingsVaultboy"
+  ],
+  "noteRecorded": [
+    "SmartVaultboy"
+  ],
+  "workshopCreated": [
+    "EnclavePowersuitboy"
+  ],
+  "perkEarned": [
+    "CHampionTrophyVaultboy",
+    "LuckyVaultboy"
+  ],
+  "statIncreased": [
+    "CHampionTrophyVaultboy"
+  ],
+  "stat.strength": [
+    "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "stat.perception": [
+    "Eyeforaneyeanimation",
+    "EntomologistVaultboy"
+  ],
+  "stat.endurance": [
+    "EnduranceVault"
+  ],
+  "stat.charisma": [
+    "CowboyVaultboy"
+  ],
+  "stat.intelligence": [
+    "SmartVaultboy",
+    "GhoulEcologyVaultBoyPRofessor"
+  ],
+  "stat.agility": [
+    "Feralghoulvaultboy"
+  ],
+  "stat.luck": [
+    "LuckyVaultboy"
   ]
 }

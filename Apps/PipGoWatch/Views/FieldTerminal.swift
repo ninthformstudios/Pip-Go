@@ -71,7 +71,7 @@ struct FieldTerminal: View {
                             VStack(spacing: 0) {
                                 HStack(alignment: .center, spacing: 2) {
                                     shortcut("QUEST", "list.bullet.clipboard", id: "pipgo.shortcut.quest") { sheet = .quest }
-                                    let item = decision.animation == .achievementEarned ? wellness.celebrationItem(at: tick.date) : nil
+                                    let item = decision.priority == 850 ? wellness.celebrationItem(at: tick.date) : nil
                                     VaultBoyStatus(decision: decision, ropeSession: ropeSession,
                                                    detail: item?.title ?? (decision.animation == .appInUse ? recentAppName : (decision.priority > 0 ? decision.reason : nil)),
                                                    slotOverride: item?.slot ?? (decision.animation == .appInUse ? "app." + recentApp : nil),

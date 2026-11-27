@@ -20,6 +20,7 @@ struct VaultBoyStatus: View {
         if idle { return "Vault Boy walking" }
         if ropeSession && decision.animation == .activeMotion { return "Vault Boy, jump rope" }
         if decision.animation == .achievementEarned, let detail { return "Achievement, " + detail }
+        if decision.priority == 850, let detail { return "Vault Boy, " + art.label.lowercased() + ", " + detail }
         return "Vault Boy, " + art.label.lowercased() + (detail.map { ", " + $0 } ?? "")
     }
 

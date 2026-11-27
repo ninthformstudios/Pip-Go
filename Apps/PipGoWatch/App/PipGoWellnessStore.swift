@@ -175,6 +175,14 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         else { defaults.removeObject(forKey: Self.timerKey) }
     }
 
+    /// DATA / SPECIAL / PERKS changes celebrate on STATUS with their own art slots.
+    func celebrateJournal(_ events: [PipGoJournalEvent]) {
+        guard !events.isEmpty else { return }
+        queue.prune(at: .now)
+        for e in events { queue.enqueue(e.animation, slot: e.slot, title: e.title, at: .now) }
+        Self.log.notice("journal \(events.map(\.slot).joined(separator: ","), privacy: .public)")
+    }
+
     /// Runs the achievement rules on the latest history (rings, workouts, meditation) and queues new ones.
     func evaluateAchievements(at date: Date = .now) {
         guard historyReady else { return }

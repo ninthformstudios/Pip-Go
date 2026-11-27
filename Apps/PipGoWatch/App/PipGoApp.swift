@@ -34,6 +34,9 @@ struct PipGoApp: App {
                 .environmentObject(activity)
                 .environmentObject(wellness)
                 .onOpenURL { navigator.handle($0) }
+                .onChange(of: journal.journal) { old, new in
+                    wellness.celebrateJournal(PipGoJournalEvent.detect(from: old, to: new))
+                }
                 .task {
                     // Same path as a complication tap; used by simulator tests where `simctl openurl` is unsupported.
                     let args = ProcessInfo.processInfo.arguments
