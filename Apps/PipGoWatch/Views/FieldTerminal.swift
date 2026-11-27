@@ -84,7 +84,7 @@ struct FieldTerminal: View {
                                         .onLongPressGesture(minimumDuration: 0.6) { sheet = .motionOptions }
                                         .accessibilityAction(named: "Motion options") { sheet = .motionOptions }
                                     artShortcut(id: "pipgo.shortcut.rings", label: "Fitness rings", value: ringsSummary) {
-                                        RocketRingsView(rings: wellness.rings, size: 38)
+                                        Image("FitnessRings").resizable().interpolation(.high).scaledToFit()   // owner sprite, as made
                                     } action: { sheet = .rings }
                                 }
                                 if let s = wellness.surprise(at: tick.date), s.simulated {
@@ -238,11 +238,12 @@ struct TodayRingsView: View {
         ScrollView {
             VStack(alignment: .center, spacing: 4) {
                 Text("ACTIVITY · TODAY").font(.system(size: 13, weight: .regular)).foregroundStyle(PipGoDesignSystem.phosphor)
-                RocketRingsView(rings: wellness.rings, size: 110)
+                Image("FitnessRings").resizable().interpolation(.high).scaledToFit().frame(width: 110, height: 110)
+                    .accessibilityHidden(true)
                 if let r = wellness.rings {
-                    row("MOVE", r.move, r.moveGoal, r.moveUnit, 0)
-                    row("EXERCISE", r.exercise, r.exerciseGoal, "MIN", 1)
-                    row("STAND", r.stand, r.standGoal, "HR", 2)
+                    row("MOVE", r.move, r.moveGoal, r.moveUnit, 0).accessibilityIdentifier("pipgo.ring.move")
+                    row("EXERCISE", r.exercise, r.exerciseGoal, "MIN", 1).accessibilityIdentifier("pipgo.ring.exercise")
+                    row("STAND", r.stand, r.standGoal, "HR", 2).accessibilityIdentifier("pipgo.ring.stand")
                 } else {
                     Text("Activity unavailable").font(.caption2).foregroundStyle(PipGoDesignSystem.phosphorDim)
                     #if PIPGO_HEALTH
@@ -260,11 +261,12 @@ struct TodayRingsView: View {
         HStack {
             Text(name).font(.system(size: 11))
             Spacer()
-            Text(goal > 0 ? "\(Int(value.rounded()))/\(Int(goal.rounded())) \(unit)" : "unavailable")
+            Text(goal > 0 ? "\(Int(value.rounded()))/\(Int(goal.rounded())) \(unit) · \(PipGoRingGeometry.percent(value: value, goal: goal) ?? 0)%" : "unavailable")
                 .font(.system(size: 11)).monospacedDigit()
         }
         .foregroundStyle(PipGoDesignSystem.phosphor)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(name.capitalized)
         .accessibilityValue(PipGoRingGeometry.accessibilityValue(value: value, goal: goal))
     }
 }

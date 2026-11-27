@@ -5,6 +5,7 @@ import base64, json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 clip = base64.b64encode((ROOT / "Design/Sprites/quest-log.png").read_bytes()).decode()
+ringsprite = base64.b64encode((ROOT / "Design/Sprites/fitness-rings.png").read_bytes()).decode()
 page = r"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>PIP-GO rocket rings preview</title><style>
 body{margin:0;background:#0a0d0a;color:#00E700;font:13px system-ui;padding:16px}
 .w{width:324px;height:394px;background:#101710;position:relative;display:inline-block;margin:0 12px 12px 0;vertical-align:top}
@@ -16,11 +17,11 @@ body{margin:0;background:#0a0d0a;color:#00E700;font:13px system-ui;padding:16px}
 <div class="rail"><b>STAT</b><span>INV</span><span>DATA</span><span>MAP</span><span>RADIO</span></div>
 <img id="clip" src="data:image/png;base64,__CLIP__" style="position:absolute;left:26px;top:190px;width:76px;height:76px;image-rendering:auto">
 <canvas id="fig" width="112" height="196" style="position:absolute;left:106px;top:134px"></canvas>
-<canvas id="ring" width="76" height="76" style="position:absolute;left:222px;top:190px"></canvas>
+<img id="ring" src="data:image/png;base64,__RINGS__" style="position:absolute;left:222px;top:190px;width:76px;height:76px">
 <div style="position:absolute;top:334px;width:100%;text-align:center;font-size:13px">Go Decker</div>
 <div style="position:absolute;bottom:8px;left:94px;width:136px;height:34px;background:#1B2E1B;font:800 26px system-ui;text-align:center;line-height:34px">10:09</div></div>
-<div id="strip"></div>
-<p class="lbl">Browser mock at 324 x 394 px (40 mm SE). Rings use the same maths as PipGoRingGeometry. Stand-in stick figure in place of the character art.</p>
+
+<p class="lbl">Browser mock at 324 x 394 px (40 mm SE). QUEST = your quest-log.png, RINGS = your fitness-rings.png, both unchanged. Stand-in stick figure in place of the character art.</p>
 <script>
 const BANDS=[[50/54,9/54],[35/54,9/54],[19.5/54,9.5/54]], COL=['#26F506','#5ACC40','#2EA52B'];
 const tipAngle=f=>-Math.PI/2+2*Math.PI*Math.min(Math.max(f,0),1);
@@ -40,14 +41,9 @@ function figure(t){const cv=document.getElementById('fig'),x=cv.getContext('2d')
  L(W/2,58,.55*s,52);L(W/2,58,-.55*s,52);L(W/2,118,-.45*s,74);L(W/2,118,.45*s,74);x.stroke();}
 let cur=[0,0,0],from=[0,0,0],to=[0.62,0.45,0.9],start=performance.now();
 function ease(u){return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2}
-function frame(t){const u=Math.min(1,(t-start)/400);cur=from.map((a,i)=>a+(to[i]-a)*ease(u));rings(document.getElementById('ring'),cur);figure(t);requestAnimationFrame(frame);}
+function frame(t){figure(t);requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 window.setRings=v=>{from=cur.slice();to=v;start=performance.now();};
-const strip=document.getElementById('strip');
-[[0,'0 %'],[0.25,'25 %'],[0.5,'50 %'],[0.75,'75 %'],[1,'100 %'],[1.5,'150 % (closed)'],[null,'unavailable']].forEach(([f,l])=>{
- const d=document.createElement('div');d.style.cssText='display:inline-block;text-align:center;margin:4px 6px';
- const cv=document.createElement('canvas');cv.width=cv.height=120;rings(cv,[f,f,f]);d.appendChild(cv);
- const t=document.createElement('div');t.className='lbl';t.textContent=l;d.appendChild(t);strip.appendChild(d);});
-</script></body></html>""".replace("__CLIP__", clip)
+</script></body></html>""".replace("__CLIP__", clip).replace("__RINGS__", ringsprite)
 (ROOT / "Prototype/rings-preview.html").write_text(page)
 print("wrote Prototype/rings-preview.html")
