@@ -167,7 +167,7 @@ final class PipGoUITests: XCTestCase {
         app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=inv&section=APPS"]
         app.launch()
         let row = app.buttons["pipgo.module.stopwatch"]
-        for _ in 0..<12 where !(row.exists && row.isHittable) { app.swipeUp() }
+        for _ in 0..<12 where !(row.exists && row.isHittable) { app.scrollViews.firstMatch.swipeUp() }
         if !row.waitForExistence(timeout: 5) {
             XCTFail("Stopwatch row in INV missing. Hierarchy: " + app.debugDescription.replacingOccurrences(of: "\n", with: " | ").prefix(4000))
             return
@@ -212,6 +212,10 @@ final class PipGoUITests: XCTestCase {
         XCTAssertGreaterThan(name.frame.minY, figure.frame.maxY - 1, "name sits beneath the figure")
         XCTAssertEqual(name.frame.midX, figure.frame.midX, accuracy: 4, "name centred under the figure")
         XCTAssertFalse(app.buttons["SPECIAL"].exists, "section bar hidden on STATUS")
+        let screen = app.windows.firstMatch.frame
+        XCTAssertLessThanOrEqual(figure.frame.maxY, screen.maxY, "feet fully on screen")
+        XCTAssertLessThanOrEqual(name.frame.maxY, screen.maxY, "name fully on screen")
+        XCTAssertFalse(app.buttons["pipgo.footer.clock"].exists, "footer gives its space to the figure on STATUS")
         XCTAssertTrue(app.buttons["pipgo.shortcut.quest"].isHittable)
         XCTAssertTrue(app.buttons["pipgo.shortcut.rings"].isHittable)
         shot("status-layout-324x394-figure-masked")

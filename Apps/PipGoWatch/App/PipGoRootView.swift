@@ -63,9 +63,12 @@ struct PipGoRootView: View {
                     }
                     FieldTerminal(tab: tab, section: section)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    PipGoFooter(clock: { powerOff() },
-                                crownTabs: crownTabs, toggleCrown: { setCrownTabs(!crownTabs) },
-                                chooser: { crownTab = tab; sheet = .sections })
+                    // STATUS gives the footer's height to the figure; the watch's own clock stays top-right.
+                    if !(tab == .stat && section == "STATUS") {
+                        PipGoFooter(clock: { powerOff() },
+                                    crownTabs: crownTabs, toggleCrown: { setCrownTabs(!crownTabs) },
+                                    chooser: { crownTab = tab; sheet = .sections })
+                    }
                 }
                 .onAppear { syncCrown(); if crownTabs { railFocused = true } }
             }
