@@ -71,7 +71,10 @@ struct FieldTerminal: View {
                             let fig = max(60, min(figureHeight, space.size.height - nameLine - 2))
                             VStack(spacing: 0) {
                                 HStack(alignment: .center, spacing: 2) {
-                                    shortcut("QUEST", "list.bullet.clipboard", id: "pipgo.shortcut.quest") { sheet = .quest }
+                                    artShortcut(id: "pipgo.shortcut.quest", label: "Quest journal",
+                                                value: trackedObjective?.title ?? "No active quest") {
+                                        Image("QuestLog").resizable().interpolation(.high).scaledToFit()   // static
+                                    } action: { sheet = .quest }
                                     let item = decision.priority == 850 ? wellness.celebrationItem(at: tick.date) : nil
                                     VaultBoyStatus(decision: decision, ropeSession: ropeSession,
                                                    detail: item?.title ?? (decision.animation == .appInUse ? recentAppName : (decision.priority > 0 ? decision.reason : nil)),
@@ -80,7 +83,9 @@ struct FieldTerminal: View {
                                                    oneShot: decision.animation == .surprise ? wellness.surprise(at: tick.date).map { ($0.variant, $0.start) } : nil)
                                         .onLongPressGesture(minimumDuration: 0.6) { sheet = .motionOptions }
                                         .accessibilityAction(named: "Motion options") { sheet = .motionOptions }
-                                    shortcut("RINGS", "circle.circle", id: "pipgo.shortcut.rings") { sheet = .rings }
+                                    artShortcut(id: "pipgo.shortcut.rings", label: "Fitness rings", value: ringsSummary) {
+                                        RocketRingsView(rings: wellness.rings, size: 38)
+                                    } action: { sheet = .rings }
                                 }
                                 if let s = wellness.surprise(at: tick.date), s.simulated {
                                     Text("SIMULATED WRIST RAISE").font(.system(size: 7)).foregroundStyle(PipGoDesignSystem.phosphorDim)
@@ -169,6 +174,29 @@ struct FieldTerminal: View {
         return active.sorted { ($0.due ?? .distantFuture, $0.title) < ($1.due ?? .distantFuture, $1.title) }.first
     }
 
+    /// Small artwork inside a generous tap area (44 × 64 pt) beside the figure, with an accessible name.
+    private func artShortcut<Art: View>(id: String, label: String, value: String, @ViewBuilder art: () -> Art,
+                                        action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            art().frame(width: 38, height: 38)
+                .frame(width: 44, height: 64)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier(id)
+    }
+
+    private var ringsSummary: String {
+        guard let r = wellness.rings else { return "unavailable" }
+        return "Move " + PipGoRingGeometry.accessibilityValue(value: r.move, goal: r.moveGoal)
+            + ", Exercise " + PipGoRingGeometry.accessibilityValue(value: r.exercise, goal: r.exerciseGoal)
+            + ", Stand " + PipGoRingGeometry.accessibilityValue(value: r.stand, goal: r.standGoal)
+    }
+
     /// A tall tap target beside the figure; stays responsive while any animation plays.
     private func shortcut(_ title: String, _ symbol: String, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -203,37 +231,40 @@ enum PipGoNight {
     }
 }
 
-/// RINGS shortcut: today's Activity rings in one tap.
+/// RINGS shortcut: today's Activity rings in one tap — rocket rings plus values in the wearer's Move mode.
 struct TodayRingsView: View {
     @EnvironmentObject private var wellness: PipGoWellnessStore
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .center, spacing: 4) {
                 Text("ACTIVITY · TODAY").font(.system(size: 13, weight: .regular)).foregroundStyle(PipGoDesignSystem.phosphor)
-                PipGoDivider()
-                #if PIPGO_HEALTH
-                if let rings = wellness.rings {
-                    ring("MOVE", rings, .move, unit: "CAL")
-                    ring("EXERCISE", rings, .exercise, unit: "MIN")
-                    ring("STAND", rings, .stand, unit: "HR")
+                RocketRingsView(rings: wellness.rings, size: 110)
+                if let r = wellness.rings {
+                    row("MOVE", r.move, r.moveGoal, r.moveUnit, 0)
+                    row("EXERCISE", r.exercise, r.exerciseGoal, "MIN", 1)
+                    row("STAND", r.stand, r.standGoal, "HR", 2)
                 } else {
-                    PipGoSelectionRow(title: "Show activity rings", value: "›") { Task { await wellness.refreshHealth(requesting: true) } }
+                    Text("Activity unavailable").font(.caption2).foregroundStyle(PipGoDesignSystem.phosphorDim)
+                    #if PIPGO_HEALTH
+                    PipGoSelectionRow(title: "Allow Health access", value: "›") { Task { await wellness.refreshHealth(requesting: true) } }
                     if !wellness.ringStatus.isEmpty { Text(wellness.ringStatus).font(.caption2) }
+                    #else
+                    Text("Rings need the Health build of PIP-GO.").font(.caption2).foregroundStyle(PipGoDesignSystem.phosphorDim)
+                    #endif
                 }
-                #else
-                Text("Activity rings need the Health build of PIP-GO.").font(.caption2).foregroundStyle(PipGoDesignSystem.phosphorDim)
-                #endif
-            }
+            }.frame(maxWidth: .infinity)
         }
     }
 
-    #if PIPGO_HEALTH
-    private func ring(_ name: String, _ rings: PipGoRingSnapshot, _ ring: PipGoRingSnapshot.Ring, unit: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            PipGoStatusIndicator(name: name + (rings.isClosed(ring) ? " ✓" : ""),
-                                 value: "\(Int(rings.value(ring).rounded()))/\(Int(rings.goal(ring).rounded())) \(unit)")
-            PipGoProgressBar(value: rings.fraction(ring))
+    private func row(_ name: String, _ value: Double, _ goal: Double, _ unit: String, _ i: Int) -> some View {
+        HStack {
+            Text(name).font(.system(size: 11))
+            Spacer()
+            Text(goal > 0 ? "\(Int(value.rounded()))/\(Int(goal.rounded())) \(unit)" : "unavailable")
+                .font(.system(size: 11)).monospacedDigit()
         }
+        .foregroundStyle(PipGoDesignSystem.phosphor)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(PipGoRingGeometry.accessibilityValue(value: value, goal: goal))
     }
-    #endif
 }

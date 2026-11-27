@@ -73,6 +73,11 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
             if let id = PipGoAnimationID(rawValue: args[i + 1]) { queue.enqueue([id], at: .now) }
             else if let a = PipGoAchievement(rawValue: args[i + 1]) { queue.enqueue(achievements: [a], at: .now) }
         }
+        if let i = args.firstIndex(of: "-pipgo-demo-rings"), i + 1 < args.count {
+            // "move,exercise,stand" fractions of goal, e.g. 0.25,0.5,1.5; "none" for unavailable.
+            let f = args[i + 1].split(separator: ",").compactMap { Double($0) }
+            if f.count == 3 { rings = PipGoRingSnapshot(move: f[0] * 500, moveGoal: 500, exercise: f[1] * 30, exerciseGoal: 30, stand: f[2] * 12, standGoal: 12) }
+        }
         if let i = args.firstIndex(of: "-pipgo-celebrate-in"), i + 2 < args.count,
            let seconds = Double(args[i + 1]), let id = PipGoAnimationID(rawValue: args[i + 2]) {
             queue.enqueue([id], at: Date.now.addingTimeInterval(seconds))   // plays for 8 s, then back to the walk
@@ -295,13 +300,16 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     }
 
     nonisolated private static func snapshot(_ s: HKActivitySummary) -> PipGoRingSnapshot {
-        PipGoRingSnapshot(
-            move: s.activeEnergyBurned.doubleValue(for: .kilocalorie()),
-            moveGoal: s.activeEnergyBurnedGoal.doubleValue(for: .kilocalorie()),
+        // Respect the wearer's Move mode: active energy (kcal) or Move minutes.
+        let minutes = s.activityMoveMode == .appleMoveTime
+        return PipGoRingSnapshot(
+            move: minutes ? s.appleMoveTime.doubleValue(for: .minute()) : s.activeEnergyBurned.doubleValue(for: .kilocalorie()),
+            moveGoal: minutes ? s.appleMoveTimeGoal.doubleValue(for: .minute()) : s.activeEnergyBurnedGoal.doubleValue(for: .kilocalorie()),
             exercise: s.appleExerciseTime.doubleValue(for: .minute()),
             exerciseGoal: s.exerciseTimeGoal?.doubleValue(for: .minute()) ?? s.appleExerciseTimeGoal.doubleValue(for: .minute()),
             stand: s.appleStandHours.doubleValue(for: .count()),
-            standGoal: s.standHoursGoal?.doubleValue(for: .count()) ?? s.appleStandHoursGoal.doubleValue(for: .count()))
+            standGoal: s.standHoursGoal?.doubleValue(for: .count()) ?? s.appleStandHoursGoal.doubleValue(for: .count()),
+            moveIsMinutes: minutes)
     }
 
     /// Ring history (last 120 days) and all workouts, for achievements. At most every 30 minutes.

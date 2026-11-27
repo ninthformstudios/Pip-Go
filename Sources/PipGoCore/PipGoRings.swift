@@ -5,11 +5,15 @@ public struct PipGoRingSnapshot: Codable, Equatable, Sendable {
     public var move: Double, moveGoal: Double
     public var exercise: Double, exerciseGoal: Double
     public var stand: Double, standGoal: Double
+    /// The wearer's Move mode: true when Move is measured in minutes (HKActivityMoveMode.appleMoveTime).
+    public var moveIsMinutes: Bool
 
-    public init(move: Double, moveGoal: Double, exercise: Double, exerciseGoal: Double, stand: Double, standGoal: Double) {
+    public init(move: Double, moveGoal: Double, exercise: Double, exerciseGoal: Double, stand: Double, standGoal: Double,
+                moveIsMinutes: Bool = false) {
         self.move = move; self.moveGoal = moveGoal
         self.exercise = exercise; self.exerciseGoal = exerciseGoal
         self.stand = stand; self.standGoal = standGoal
+        self.moveIsMinutes = moveIsMinutes
     }
 
     public enum Ring: String, Codable, CaseIterable, Sendable { case move, exercise, stand }

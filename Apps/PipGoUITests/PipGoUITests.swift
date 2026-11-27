@@ -316,4 +316,32 @@ final class PipGoUITests: XCTestCase {
         app.buttons["pipgo.shortcut.quest"].tap()
         sleep(2)
     }
+
+    /// Clipboard and rocket-ring shortcuts: accessible names, one-tap destinations, ring values incl. over goal.
+    func test17_QuestAndFitnessShortcutsAndRingValues() {
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-demo-rings", "0.25,0.5,1.5",
+                               "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        let quest = app.buttons["pipgo.shortcut.quest"], rings = app.buttons["pipgo.shortcut.rings"]
+        XCTAssertTrue(quest.waitForExistence(timeout: 10))
+        XCTAssertEqual(quest.label, "Quest journal")
+        XCTAssertEqual(rings.label, "Fitness rings")
+        XCTAssertGreaterThanOrEqual(quest.frame.width, 44); XCTAssertGreaterThanOrEqual(rings.frame.height, 44)
+        XCTAssertTrue((rings.value as? String ?? "").contains("Stand 150 percent"), "\(String(describing: rings.value))")
+        rings.tap()
+        let move = app.descendants(matching: .any)["pipgo.ring.move"]
+        XCTAssertTrue(move.waitForExistence(timeout: 5), "RINGS opens the fitness view")
+        XCTAssertEqual(move.value as? String, "25 percent")
+        XCTAssertEqual(app.descendants(matching: .any)["pipgo.ring.exercise"].value as? String, "50 percent")
+        XCTAssertEqual(app.descendants(matching: .any)["pipgo.ring.stand"].value as? String, "150 percent", "closed ring reports actual percent")
+        shot("fitness-rings-25-50-150")
+        app.terminate()
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        XCTAssertTrue(quest.waitForExistence(timeout: 10))
+        XCTAssertEqual(rings.value as? String, "unavailable", "no Activity summary: unavailable")
+        quest.tap()
+        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5) || app.descendants(matching: .any)["pipgo.sheet.quest"].exists,
+                      "QUEST opens the quest journal")
+    }
 }
