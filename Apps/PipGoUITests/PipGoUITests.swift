@@ -166,11 +166,11 @@ final class PipGoUITests: XCTestCase {
     func test11_StopwatchRunsFromInventory() {
         app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=inv&section=APPS"]
         app.launch()
-        let row = app.buttons["Stopwatch"]
-        for _ in 0..<8 where !row.isHittable { app.swipeUp() }
-        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        let row = app.buttons["pipgo.module.stopwatch"]
+        for _ in 0..<12 where !(row.exists && row.isHittable) { app.swipeUp() }
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "Stopwatch row in INV")
         row.tap()
-        let open = app.buttons["Start, stop and reset"]
+        let open = app.buttons["pipgo.module.action"]
         XCTAssertTrue(open.waitForExistence(timeout: 5), "module detail shows its action")
         open.tap()
         let start = app.buttons["Start"]

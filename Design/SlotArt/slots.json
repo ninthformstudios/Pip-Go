@@ -2,7 +2,8 @@
   "_about": "Maps your uploaded files (by name, without extension) to PIP-GO animation slots. Several files on one slot rotate. Edit on GitHub; the next build re-imports. Slot kinds: moments (see README.md), powerOn, powerOff, idleRotation, achievementEarned and achievement.<id> (fitness achievements), app.<id> (each of the 52 watch apps).",
   "powerOn": [
     "Enclavestartinglogoanimation",
-    "EnclavePowersuitboy"
+    "EnclavePowersuitboy",
+    "Vaultboyemergingfromvaultsleepy"
   ],
   "powerOff": [
     "Comeflywithmemoonvaultboy"
@@ -28,7 +29,8 @@
     "FeralStrengthGhoulFitnessWorkoutVaultboy"
   ],
   "running": [
-    "EnduranceVault"
+    "EnduranceVault",
+    "Feralghoulvaultboy"
   ],
   "cycling": [
     "EnduranceVault"
@@ -62,10 +64,12 @@
   ],
   "lowBatteryWarning": [
     "GhoulBoyTransformVaultBoy",
-    "GHoulBoyVaultBoy"
+    "GHoulBoyVaultBoy",
+    "Feralghoulvaultboy"
   ],
   "resting": [
-    "SubDermalArmorImperviousVautboy"
+    "SubDermalArmorImperviousVautboy",
+    "Vaultboydrunkanddrinkingonpileoftrash"
   ],
   "sleeping": [
     "Comeflywithmemoonvaultboy"
@@ -74,7 +78,9 @@
     "CowboyVaultboy",
     "GhoulEcologyVaultBoyPRofessor",
     "MirelurkEcologyProfessorVaultBoy",
-    "GHoulBoyVaultBoy"
+    "GHoulBoyVaultBoy",
+    "EntomologistVaultboy",
+    "Eyeforaneyeanimation"
   ],
   "achievementEarned": [
     "CHampionTrophyVaultboy",
@@ -130,7 +136,7 @@
     "LuckyVaultboy"
   ],
   "app.alarms": [
-    "MorningRiserVaultboy"
+    "Vaultboyemergingfromvaultsleepy"
   ],
   "app.app-store": [
     "CHampionTrophyVaultboy",
@@ -149,7 +155,7 @@
     "CalendarListofthingsVaultboy"
   ],
   "app.camera-remote": [
-    "CowboyVaultboy"
+    "Eyeforaneyeanimation"
   ],
   "app.compass": [
     "MapsVaultboy"
@@ -170,16 +176,16 @@
     "MapsVaultboy"
   ],
   "app.find-items": [
-    "MapsVaultboy"
+    "EntomologistVaultboy"
   ],
   "app.find-people": [
-    "MapsVaultboy"
+    "Vaultboybetrayingbackstabbingfriend"
   ],
   "app.heart-rate": [
     "StageFrightVaultBoy"
   ],
   "app.home": [
-    "EnclavePowersuitboy"
+    "Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation"
   ],
   "app.mail": [
     "CalendarListofthingsVaultboy"
@@ -204,7 +210,7 @@
     "Comeflywithmemoonvaultboy"
   ],
   "app.music-recognition": [
-    "SubDermalArmorImperviousVautboy"
+    "EntomologistVaultboy"
   ],
   "app.news": [
     "NewsAlertVaultboy"
@@ -241,13 +247,13 @@
     "SmartVaultboy"
   ],
   "app.siren": [
-    "EnclavePowersuitboy"
+    "Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation"
   ],
   "app.sleep": [
-    "MorningRiserVaultboy"
+    "Vaultboyemergingfromvaultsleepy"
   ],
   "app.stocks": [
-    "NewsAlertVaultboy"
+    "Vaultboydrunkanddrinkingonpileoftrash"
   ],
   "app.stopwatch": [
     "MorningRiserVaultboy"
@@ -271,7 +277,7 @@
     "SubDermalArmorImperviousVautboy"
   ],
   "app.walkie-talkie": [
-    "NewsAlertVaultboy"
+    "Vaultboybetrayingbackstabbingfriend"
   ],
   "app.wallet": [
     "CHampionTrophyVaultboy",

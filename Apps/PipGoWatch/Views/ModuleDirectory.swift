@@ -44,7 +44,7 @@ struct ModuleDirectory: View {
                             if let data = try? JSONEncoder().encode(updated) { savedSelection = data }
                             if haptics { WKInterfaceDevice.current().play(.click) }
                             presented = entry
-                        }
+                        }.accessibilityIdentifier("pipgo.module." + entry.id)
                     }
                     if tab == .inv {
                         PipGoDivider()
@@ -87,6 +87,7 @@ struct ModuleDetail: View {
                 switch integration.resolve(module) {
                 case .ready(let route):
                     PipGoSelectionRow(title: module.operations.first ?? "Open", selected: true) { opened = true }
+                        .accessibilityIdentifier("pipgo.module.action")
                         .sheet(isPresented: $opened) { ModuleDestination(route: route) }
                 case .unavailable(let reason):
                     if reason != module.explanation { Text(reason).font(TerminalRole.caption.font) }
