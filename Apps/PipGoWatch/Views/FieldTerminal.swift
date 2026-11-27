@@ -84,7 +84,7 @@ struct FieldTerminal: View {
                                         .onLongPressGesture(minimumDuration: 0.6) { sheet = .motionOptions }
                                         .accessibilityAction(named: "Motion options") { sheet = .motionOptions }
                                     artShortcut(id: "pipgo.shortcut.rings", label: "Fitness rings", value: ringsSummary) {
-                                        Image("FitnessRings").resizable().interpolation(.high).scaledToFit()   // owner sprite, as made
+                                        SpriteRingsView(rings: wellness.rings, size: 38)   // owner's sprite, split into layers
                                     } action: { sheet = .rings }
                                 }
                                 if let s = wellness.surprise(at: tick.date), s.simulated {
@@ -238,8 +238,7 @@ struct TodayRingsView: View {
         ScrollView {
             VStack(alignment: .center, spacing: 4) {
                 Text("ACTIVITY · TODAY").font(.system(size: 13, weight: .regular)).foregroundStyle(PipGoDesignSystem.phosphor)
-                Image("FitnessRings").resizable().interpolation(.high).scaledToFit().frame(width: 110, height: 110)
-                    .accessibilityHidden(true)
+                SpriteRingsView(rings: wellness.rings, size: 110).accessibilityHidden(true)
                 if let r = wellness.rings {
                     row("MOVE", r.move, r.moveGoal, r.moveUnit, 0).accessibilityIdentifier("pipgo.ring.move")
                     row("EXERCISE", r.exercise, r.exerciseGoal, "MIN", 1).accessibilityIdentifier("pipgo.ring.exercise")

@@ -1,0 +1,3 @@
+rings: Move r=50.8px tip=313.2deg, Exercise r=35.8px tip=242.6deg, Stand r=20.2px tip=160.4deg
+pixels: Move rocket 134, cap 30, stroke 2477; Exercise rocket 139, cap 31, stroke 1330; Stand rocket 148, cap 26, stroke 469
+recombined at drawn positions vs original: 215 of 20736 pixels differ in coverage by >25% (1.04%), mean alpha difference 3.55/255
