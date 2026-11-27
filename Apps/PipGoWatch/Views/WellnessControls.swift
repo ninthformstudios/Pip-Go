@@ -9,7 +9,7 @@ struct WellnessControls: View {
         VStack(alignment: .leading, spacing: 1) {
             #if PIPGO_HEALTH
             if let rings = wellness.rings {
-                ringRow("MOVE", rings, .move, unit: "CAL")
+                ringRow("MOVE", rings, .move, unit: rings.moveUnit)   // CAL or MIN, per Move mode
                 ringRow("EXER", rings, .exercise, unit: "MIN")
                 ringRow("STAND", rings, .stand, unit: "HR")
             } else {

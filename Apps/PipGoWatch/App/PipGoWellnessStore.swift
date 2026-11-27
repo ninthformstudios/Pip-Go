@@ -53,6 +53,8 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     #if PIPGO_HEALTH
     private let health = HKHealthStore()
     private var summaryQuery: HKActivitySummaryQuery?
+    /// The day the live summary query is for; it is restarted after midnight.
+    private var summaryDay = ""
     #endif
 
     init(defaults: UserDefaults = .standard) {
@@ -281,14 +283,23 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     }
 
     private func startRingQuery() {
-        guard summaryQuery == nil else { return }
+        // The predicate is fixed to one day: after midnight the old query keeps reporting yesterday's rings
+        // (and would re-celebrate them under today's key), so replace it on the first look of a new day.
+        let today = PipGoRingTracker.dayKey(.now)
+        if let old = summaryQuery {
+            guard today != summaryDay else { return }
+            health.stop(old)
+            summaryQuery = nil
+            rings = nil
+        }
+        summaryDay = today
         var components = Calendar.current.dateComponents([.era, .year, .month, .day], from: .now)
         components.calendar = Calendar.current
         let predicate = HKQuery.predicateForActivitySummary(with: components)
         let handler: (HKActivitySummaryQuery, [HKActivitySummary]?, Error?) -> Void = { [weak self] _, summaries, error in
             let snapshot = summaries?.first.map(Self.snapshot)
             Task { @MainActor in
-                guard let self else { return }
+                guard let self, PipGoRingTracker.dayKey(.now) == today else { return }   // ignore a stale day's update
                 if let snapshot { self.ringStatus = ""; self.received(snapshot) }
                 else { self.ringStatus = error == nil ? "No ring data yet today" : "Rings unavailable: check Health sharing" }
             }

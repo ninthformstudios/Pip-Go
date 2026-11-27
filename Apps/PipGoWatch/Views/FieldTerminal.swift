@@ -197,22 +197,6 @@ struct FieldTerminal: View {
             + ", Stand " + PipGoRingGeometry.accessibilityValue(value: r.stand, goal: r.standGoal)
     }
 
-    /// A tall tap target beside the figure; stays responsive while any animation plays.
-    private func shortcut(_ title: String, _ symbol: String, id: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 2) {
-                Image(systemName: symbol).font(.system(size: 14, weight: .regular))
-                Text(title).font(.system(size: 9, weight: .regular)).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .foregroundStyle(PipGoDesignSystem.phosphor)
-            .frame(width: 40, height: 56)
-            .overlay(Rectangle().stroke(PipGoDesignSystem.rule, lineWidth: 1))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(id)
-    }
-
     private var recentAppName: String {
         ApplicationCatalog.registry?.modules.first { $0.id == recentApp }?.name ?? "Watch app"
     }

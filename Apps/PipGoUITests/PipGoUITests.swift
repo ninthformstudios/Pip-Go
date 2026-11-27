@@ -303,7 +303,15 @@ final class PipGoUITests: XCTestCase {
         shot("after-DATA-QUESTS-quest1-standin")
         sleep(3)
         let other = app.buttons["pipgo.quest.row"].firstMatch
-        for _ in 0..<4 where !(other.exists && other.isHittable) { selected.swipeUp() }   // scroll the quest list itself
+        // Short drags kept inside the quest list (y 138 → 103 of 197 pt). A swipe that starts on, or ends over,
+        // the sub-tab strip above (y 67–83) taps a section button there (CI run at 43771e8 landed on APPS).
+        let window = app.windows.firstMatch
+        for _ in 0..<3 where !(other.exists && other.isHittable) {
+            let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.70))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -35)))
+            sleep(1)
+        }
+        XCTAssertTrue(app.buttons["pipgo.tab.DATA"].isSelected && app.buttons["QUESTS"].firstMatch.isSelected, "still on DATA › QUESTS")
         other.tap()
         sleep(1)
         XCTAssertNotEqual(app.staticTexts["pipgo.quest.objective"].label, firstObjective, "tapping another quest updates title, clip and objective")

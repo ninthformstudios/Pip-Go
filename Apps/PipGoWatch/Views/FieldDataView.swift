@@ -23,6 +23,7 @@ struct FieldDataView: View {
     @AppStorage("pipgo.quest.tracked") private var trackedQuest = ""
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 2) {
                 if let issue = store.issue {
@@ -36,6 +37,12 @@ struct FieldDataView: View {
                 default: quests
                 }
             }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .onChange(of: selectedID) { _, id in
+            // Keep the Crown-selected quest (title, clip, objective) on screen.
+            guard let id, section != "WORKSHOPS" else { return }
+            withAnimation(.easeOut(duration: 0.12)) { proxy.scrollTo(id, anchor: .center) }
+        }
         }
         .font(.system(.caption2, design: .monospaced))
         .foregroundStyle(PipGoDesignSystem.phosphor)
@@ -59,6 +66,9 @@ struct FieldDataView: View {
         }
         if items.isEmpty { Text(showFinished ? "No completed quests." : "No active quests.").padding(.vertical, 4) }
         let current = items.first { $0.id == selectedID } ?? items.first
+        // One focusable container owns the Crown. (Modifiers on a ForEach apply to every row, which made each
+        // row focusable with its own Crown binding and stole the Crown from the scroll view.)
+        VStack(alignment: .leading, spacing: 2) {
         ForEach(items) { item in
             if item.id == current?.id {
                 SelectedQuestRow(quest: item, tracked: item.id.uuidString == trackedQuest) { page = .quest(item) }
@@ -70,6 +80,7 @@ struct FieldDataView: View {
                 .accessibilityIdentifier("pipgo.quest.row")
                 .id(item.id)
             }
+        }
         }
         .focusable(!items.isEmpty)
         .digitalCrownRotation(crownSelection(items, current: current), from: 0, through: Double(max(items.count - 1, 0)), by: 1,
@@ -165,14 +176,14 @@ private struct SelectedQuestRow: View {
                 HStack(alignment: .top, spacing: 4) {
                     // Fallout 4 style: only the title carries the bright highlight; the clip plays on the dark screen.
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(quest.title).font(.system(size: 13, weight: .bold)).lineLimit(3)
+                        Text(quest.title).font(.system(size: 13, weight: .bold)).lineLimit(2)
                             .foregroundStyle(PipGoDesignSystem.screen)
                             .padding(.horizontal, 3).padding(.vertical, 2)
                             .background(PipGoDesignSystem.selection)
                         if tracked { Text("◆ TRACKED").font(.system(size: 9)).foregroundStyle(PipGoDesignSystem.phosphorDim) }
                     }
                     Spacer(minLength: 2)
-                    QuestClipView(quest: quest, height: 46)
+                    QuestClipView(quest: quest, height: 40)   // the 40 mm quest area is ~62 pt tall
                 }
                 Text(objective).font(.system(size: 11)).lineLimit(2)
                     .foregroundStyle(PipGoDesignSystem.phosphor)
