@@ -31,6 +31,7 @@ public enum PipGoAnimationID: String, CaseIterable, Codable, Equatable, Sendable
     case workshopCreated
     case statIncreased
     case perkEarned
+    case surprise
 }
 
 public enum PipGoWorkoutKind: String, Codable, Equatable, Sendable {
@@ -97,6 +98,8 @@ public struct PipGoAnimationContext: Equatable, Sendable {
     public var standReminderDue: Bool
     /// A watch-app module was opened in PIP-GO within the last minute.
     public var appInUse: Bool
+    /// A wrist-raise surprise clip is playing (lowest priority above the idle walk; real triggers pre-empt it).
+    public var surprise: Bool
     public var reduceMotion: Bool
     public var visibility: PipGoAppVisibility
     public var cadence: PipGoRenderCadence
@@ -116,6 +119,7 @@ public struct PipGoAnimationContext: Equatable, Sendable {
         meditatedRecently: Bool = false,
         standReminderDue: Bool = false,
         appInUse: Bool = false,
+        surprise: Bool = false,
         reduceMotion: Bool = false,
         visibility: PipGoAppVisibility = .active,
         cadence: PipGoRenderCadence = .live
@@ -134,6 +138,7 @@ public struct PipGoAnimationContext: Equatable, Sendable {
         self.meditatedRecently = meditatedRecently
         self.standReminderDue = standReminderDue
         self.appInUse = appInUse
+        self.surprise = surprise
         self.reduceMotion = reduceMotion
         self.visibility = visibility
         self.cadence = cadence
@@ -223,6 +228,10 @@ public struct PipGoAnimationEngine: Sendable {
 
         if context.standReminderDue {
             values.append(Candidate(animation: .standReminder, priority: 620, order: 5, reason: "Stand for a minute this hour"))
+        }
+
+        if context.surprise {
+            values.append(Candidate(animation: .surprise, priority: 120, order: 9, reason: "Wrist-raise surprise"))
         }
 
         if context.appInUse {

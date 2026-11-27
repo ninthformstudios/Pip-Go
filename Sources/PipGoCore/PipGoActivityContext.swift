@@ -194,6 +194,8 @@ public struct PipGoArtwork: Equatable, Sendable {
             return .init(framePrefix: "Rope", frameCount: 4, interval: 0.16, prop: "arrow.up.circle.fill", label: "Stat up", bob: true, effect: .ringBurst)
         case .perkEarned:
             return .init(framePrefix: "Rope", frameCount: 4, interval: 0.14, prop: "star.fill", label: "Perk earned", bob: true, effect: .confetti)
+        case .surprise:
+            return .init(framePrefix: "Walk", frameCount: 8, interval: 0.15, prop: nil, label: "Surprise", bob: false)
         case .appInUse:
             return .init(framePrefix: "Walk", frameCount: 8, interval: 0.15, prop: "square.grid.2x2.fill", label: "On the job", bob: false,
                          effect: .pulse)

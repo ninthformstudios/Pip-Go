@@ -60,6 +60,7 @@ struct FieldTerminal: View {
                         meditatedRecently: wellness.meditatedRecently(at: tick.date),
                         standReminderDue: wellness.standReminderDue(at: tick.date),
                         appInUse: !recentApp.isEmpty && tick.date.timeIntervalSince1970 < recentAppUntil,
+                        surprise: wellness.surprise(at: tick.date) != nil,
                         reduceMotion: reduced,
                         visibility: phase == .active ? .active : .inactive))
                     VStack(spacing: 0) {
@@ -75,10 +76,15 @@ struct FieldTerminal: View {
                                     VaultBoyStatus(decision: decision, ropeSession: ropeSession,
                                                    detail: item?.title ?? (decision.animation == .appInUse ? recentAppName : (decision.priority > 0 ? decision.reason : nil)),
                                                    slotOverride: item?.slot ?? (decision.animation == .appInUse ? "app." + recentApp : nil),
-                                                   height: fig)
+                                                   height: fig,
+                                                   oneShot: decision.animation == .surprise ? wellness.surprise(at: tick.date).map { ($0.variant, $0.start) } : nil)
                                         .onLongPressGesture(minimumDuration: 0.6) { sheet = .motionOptions }
                                         .accessibilityAction(named: "Motion options") { sheet = .motionOptions }
                                     shortcut("RINGS", "circle.circle", id: "pipgo.shortcut.rings") { sheet = .rings }
+                                }
+                                if let s = wellness.surprise(at: tick.date), s.simulated {
+                                    Text("SIMULATED WRIST RAISE").font(.system(size: 7)).foregroundStyle(PipGoDesignSystem.phosphorDim)
+                                        .frame(maxWidth: .infinity).accessibilityIdentifier("pipgo.simulated.raise")
                                 }
                                 Text(operatorName)
                                     .font(.system(size: nameSize, weight: .regular))

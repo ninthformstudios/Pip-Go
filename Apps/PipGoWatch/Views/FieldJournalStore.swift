@@ -24,7 +24,8 @@ final class FieldJournalStore: ObservableObject {
                                                         in: .userDomainMask,
                                                         appropriateFor: nil, create: true)
             let disk = FieldJournalFile(url: directory.appendingPathComponent("field-journal.json"))
-            if let existing = try disk.load() {
+            if var existing = try disk.load() {
+                if existing.assignMissingArt() { try disk.save(existing) }   // older quests get a stable fallback clip
                 journal = existing
             } else {
                 var initial = FieldJournal()
@@ -38,6 +39,14 @@ final class FieldJournalStore: ObservableObject {
             file = disk
             loaded = true
             issue = nil
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-pipgo-seed-quests"), journal.quests.isEmpty {
+                update {
+                    $0.saveQuest(FieldQuest(title: "Morning run", objective: "Run 2 km before breakfast"))
+                    $0.saveQuest(FieldQuest(title: "Read the field manual", objective: "Finish chapter 3"))
+                }
+            }
+            #endif
         } catch { issue = "Journal could not open. Unlock the watch and try again." }
     }
 

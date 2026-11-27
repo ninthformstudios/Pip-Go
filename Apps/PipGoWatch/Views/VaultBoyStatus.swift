@@ -10,6 +10,8 @@ struct VaultBoyStatus: View {
     var detail: String? = nil
     var slotOverride: String? = nil
     var height: CGFloat = 116
+    /// A clip played once from `start` (wrist-raise surprise), instead of looping.
+    var oneShot: (variant: PipGoOwnerArt.Variant, start: Date)? = nil
     @AppStorage("pipgo.idleRotation") private var idleRotation = false
     private var art: PipGoArtwork { .artwork(for: decision.animation, ropeSession: ropeSession) }
     private var playing: Bool { decision.intensity != .staticFrame }
@@ -18,6 +20,7 @@ struct VaultBoyStatus: View {
     private var idle: Bool { decision.priority == 0 && !ropeSession }
     private var label: String {
         if idle { return "Vault Boy walking" }
+        if let oneShot { return "Vault Boy, surprise, " + oneShot.variant.source }
         if ropeSession && decision.animation == .activeMotion { return "Vault Boy, jump rope" }
         if decision.animation == .achievementEarned, let detail { return "Achievement, " + detail }
         if decision.priority == 850, let detail { return "Vault Boy, " + art.label.lowercased() + ", " + detail }
@@ -26,7 +29,7 @@ struct VaultBoyStatus: View {
 
     var body: some View {
         let variant = currentVariant(at: .now)
-        TimelineView(.animation(minimumInterval: max(0.04, min(variant?.interval ?? art.interval, art.effect == .none ? 1 : 1.0 / 15)),
+        TimelineView(.animation(minimumInterval: max(0.04, min(oneShot?.variant.interval ?? variant?.interval ?? art.interval, art.effect == .none ? 1 : 1.0 / 15)),
                                 paused: !playing)) { frame in
             let live = playing && frame.cadence == .live
             ZStack {
@@ -55,7 +58,17 @@ struct VaultBoyStatus: View {
     }
 
     @ViewBuilder private func figure(at date: Date, live: Bool) -> some View {
-        if masked {
+        if let oneShot {
+            let v = oneShot.variant
+            let index = live ? min(v.frames - 1, max(0, Int(date.timeIntervalSince(oneShot.start) / v.interval))) : min(v.still ?? 0, v.frames - 1)
+            if standIn || masked {
+                TestDummyFigure(phase: Double(index) / Double(max(v.frames, 1)), celebrating: true,
+                                label: v.source.replacingOccurrences(of: ".gif", with: ""))
+                    .aspectRatio(PipGoOwnerArt.builtInWalkBox.width / PipGoOwnerArt.builtInWalkBox.height, contentMode: .fit)
+            } else {
+                Image(v.prefix + String(index)).resizable().interpolation(.high).antialiased(true).scaledToFit()
+            }
+        } else if masked {
             // Layout capture without the character artwork.
             Rectangle().stroke(PipGoDesignSystem.phosphorDim, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
                 .overlay(Text("FIGURE\n\(Int(height)) pt").font(.system(size: 9)).multilineTextAlignment(.center))

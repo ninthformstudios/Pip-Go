@@ -1,5 +1,6 @@
 import SwiftUI
 import UserNotifications
+import WatchKit
 
 /// Shows PIP-GO's own countdown alert even while PIP-GO is the frontmost app.
 final class PipGoNotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
@@ -49,6 +50,9 @@ struct PipGoApp: App {
                     navigator.scenePhaseChanged(from: old, to: phase)
                     activity.scenePhaseChanged(phase)
                     wellness.scenePhaseChanged(phase)
+                    wellness.scenePhaseForSurprise(from: old, to: phase,
+                                                   statusShowing: !navigator.clockVisible && navigator.tab == .stat && navigator.section == "STATUS",
+                                                   reduceMotion: WKAccessibilityIsReduceMotionEnabled())
                 }
         }
     }

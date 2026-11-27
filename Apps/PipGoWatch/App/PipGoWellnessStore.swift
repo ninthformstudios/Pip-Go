@@ -19,6 +19,7 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     nonisolated static let sessionsKey = "pipgo.mindful.sessions.v1"
     nonisolated static let timerKey = "pipgo.meditation.timer.v1"
     nonisolated static let achievementsKey = "pipgo.achievements.v1"
+    nonisolated static let surpriseKey = "pipgo.surprise.v1"
 
     @Published private(set) var rings: PipGoRingSnapshot?
     @Published private(set) var ringStatus = ""
@@ -28,6 +29,11 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     /// Whether Health credited the current hour as a stand hour (nil = unknown, e.g. default build).
     @Published private(set) var stoodThisHour: Bool?
     @Published private(set) var achievements = PipGoAchievementTracker()
+    /// The surprise clip playing now: played once from `start`, then STATUS returns to the walk.
+    @Published private(set) var surpriseClip: (variant: PipGoOwnerArt.Variant, start: Date, simulated: Bool)?
+    private var surprise = PipGoSurprise()
+    private var inactiveSince: Date?
+    private var activatedOnce = false
     private var history = PipGoFitnessHistory()
     private var lastHistoryLoad = Date.distantPast
     /// Achievements are only evaluated once the full history is known (Health build), so the silent first
@@ -53,6 +59,7 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         self.defaults = defaults
         tracker = defaults.data(forKey: Self.trackerKey).flatMap { try? JSONDecoder().decode(PipGoRingTracker.self, from: $0) } ?? PipGoRingTracker()
         achievements = defaults.data(forKey: Self.achievementsKey).flatMap { try? JSONDecoder().decode(PipGoAchievementTracker.self, from: $0) } ?? PipGoAchievementTracker()
+        surprise = defaults.data(forKey: Self.surpriseKey).flatMap { try? JSONDecoder().decode(PipGoSurprise.self, from: $0) } ?? PipGoSurprise()
         localSessions = defaults.data(forKey: Self.sessionsKey).flatMap { try? JSONDecoder().decode([PipGoMindfulness.Session].self, from: $0) } ?? []
         meditation = defaults.data(forKey: Self.timerKey).flatMap { try? JSONDecoder().decode(PipGoMeditationTimer.self, from: $0) }
         super.init()
@@ -74,6 +81,47 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
             startMeditation(seconds: seconds)
         }
         #endif
+    }
+
+    // MARK: Wrist-raise surprise
+
+    /// Public lifecycle only: called on every scene-phase change. A return to `.active` after an inactive interval,
+    /// with STATUS already showing, is one opportunity. Cold launch, tab changes and redraws never call this path.
+    func scenePhaseForSurprise(from old: ScenePhase, to new: ScenePhase, statusShowing: Bool, reduceMotion: Bool, now: Date = .now) {
+        if new != .active {
+            if old == .active || inactiveSince == nil { inactiveSince = now }
+            return
+        }
+        defer { inactiveSince = nil; activatedOnce = true }
+        let inactive = inactiveSince.map { now.timeIntervalSince($0) }
+        guard PipGoSurprise.isEligible(statusWasShowing: statusShowing, firstActivationSinceLaunch: !activatedOnce,
+                                       inactiveFor: inactive, reduceMotion: reduceMotion) else { return }
+        considerSurprise(now: now, simulated: false)
+    }
+
+    /// Rolls the production odds (1 in 4, >= 60 s apart). `-pipgo-surprise-always` (test builds) forces a clip.
+    func considerSurprise(now: Date = .now, simulated: Bool) {
+        guard surpriseClip == nil || now >= surpriseEnd else { return }
+        let catalog = OwnerArtCatalog.shared
+        let pool = catalog.variants(PipGoOwnerArt.idleRotation).map(\.source)
+        let force = ProcessInfo.processInfo.arguments.contains("-pipgo-surprise-always")
+        guard let source = surprise.roll(pool: pool, now: now, odds: force ? 1 : PipGoSurprise.odds,
+                                         gap: force ? 0 : PipGoSurprise.minimumGap, random: { Double.random(in: 0..<1) }),
+              let variant = catalog.variants(PipGoOwnerArt.idleRotation).first(where: { $0.source == source }) else { return }
+        surpriseClip = (variant, now, simulated)
+        if let data = try? JSONEncoder().encode(surprise) { defaults.set(data, forKey: Self.surpriseKey) }
+        Self.log.notice("surprise \(source, privacy: .public)\(simulated ? " (simulated raise)" : "", privacy: .public)")
+    }
+
+    private var surpriseEnd: Date {
+        guard let s = surpriseClip else { return .distantPast }
+        return s.start.addingTimeInterval(s.variant.duration)
+    }
+
+    /// The surprise playing at `date` (played once at its authored speed), or nil.
+    func surprise(at date: Date) -> (variant: PipGoOwnerArt.Variant, start: Date, simulated: Bool)? {
+        guard let s = surpriseClip, date < surpriseEnd else { return nil }
+        return s
     }
 
     // MARK: Engine inputs

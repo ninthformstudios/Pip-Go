@@ -12,6 +12,7 @@ private enum ConsoleSheet: Int, Identifiable {
 struct PipGoRootView: View {
     @EnvironmentObject private var lifecycleRecorder: PipGoLifecycleRecorder
     @EnvironmentObject private var navigator: PipGoNavigator
+    @EnvironmentObject private var wellness: PipGoWellnessStore
     @Environment(\.accessibilityReduceMotion) private var reduced
     @AppStorage("pipgo.display.crt") private var texture = true
     @AppStorage("pipgo.haptics") private var feedback = true
@@ -100,6 +101,17 @@ struct PipGoRootView: View {
         .foregroundStyle(PipGoDesignSystem.phosphor)
         .tint(PipGoDesignSystem.phosphor)
         .onChange(of: navigator.state) { _, _ in syncCrown() }
+        .task {
+            // Test builds only: `-pipgo-simulate-raise-every N` stands in for wrist raises (labelled on screen).
+            let args = ProcessInfo.processInfo.arguments
+            guard let i = args.firstIndex(of: "-pipgo-simulate-raise-every"), i + 1 < args.count, let every = Double(args[i + 1]) else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(every))
+                if !navigator.clockVisible && navigator.tab == .stat && navigator.section == "STATUS" {
+                    wellness.considerSurprise(simulated: true)
+                }
+            }
+        }
         .sheet(item: $sheet) { item in
             switch item {
             case .sections:

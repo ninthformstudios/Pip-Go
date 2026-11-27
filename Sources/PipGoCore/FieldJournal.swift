@@ -12,9 +12,11 @@ struct FieldQuest: Identifiable, Codable, Equatable {
     var due: Date?
     var cadence: QuestRepeat
     var completed: Date?
+    /// Animation assignment: "clip:<file>" (explicit), "quest.category.<name>" or "quest.neutral". Set once.
+    var art: String?
 
     init(id: UUID = UUID(), title: String = "", objective: String? = nil, projectID: UUID? = nil,
-         due: Date? = nil, cadence: QuestRepeat = .once, completed: Date? = nil) {
+         due: Date? = nil, cadence: QuestRepeat = .once, completed: Date? = nil, art: String? = nil) {
         self.id = id
         self.title = title
         self.objective = objective
@@ -22,6 +24,7 @@ struct FieldQuest: Identifiable, Codable, Equatable {
         self.due = due
         self.cadence = cadence
         self.completed = completed
+        self.art = art
     }
 }
 
@@ -72,6 +75,8 @@ struct FieldJournal: Codable, Equatable {
         quest.title = clean(quest.title)
         quest.objective = quest.objective.map { clean($0, limit: 500) }
         guard !quest.title.isEmpty else { return }
+        if let existing = quests.first(where: { $0.id == quest.id }), quest.art == nil { quest.art = existing.art }
+        if quest.art == nil { quest.art = PipGoQuestArt.automaticSlot(title: quest.title, objective: quest.objective) }
         if !projects.contains(where: { $0.id == quest.projectID }) { quest.projectID = nil }
         if let index = quests.firstIndex(where: { $0.id == quest.id }) {
             quest.completed = quests[index].completed
@@ -97,7 +102,18 @@ struct FieldJournal: Codable, Equatable {
         let period = quest.cadence == .daily ? 1 : 7
         let next = calendar.date(byAdding: .day, value: (elapsed / period + 1) * period, to: anchor)
         quests.append(FieldQuest(title: quest.title, objective: quest.objective, projectID: quest.projectID,
-                                 due: next, cadence: quest.cadence))
+                                 due: next, cadence: quest.cadence, art: quest.art))
+    }
+
+    /// Gives quests saved before animation assignment a stable automatic clip. Returns true if anything changed.
+    @discardableResult
+    mutating func assignMissingArt() -> Bool {
+        var changed = false
+        for i in quests.indices where quests[i].art == nil {
+            quests[i].art = PipGoQuestArt.automaticSlot(title: quests[i].title, objective: quests[i].objective)
+            changed = true
+        }
+        return changed
     }
 
     mutating func removeQuest(_ id: UUID, now: Date = .now) {

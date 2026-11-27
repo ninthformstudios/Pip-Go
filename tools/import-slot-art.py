@@ -16,8 +16,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = Path(os.environ.get("PIPGO_SLOTART", ROOT / "Design/SlotArt"))
 OUT = ROOT / "Apps/PipGoWatch/OwnerArt.xcassets"
 MANIFEST = ROOT / "Apps/PipGoWatch/Resources/owner-art.json"
-EXTRA_SLOTS = {"jumpRope", "powerOn", "powerOff", "idleRotation"} | {
-    "stat." + s for s in ("strength", "perception", "endurance", "charisma", "intelligence", "agility", "luck")}
+EXTRA_SLOTS = ({"jumpRope", "powerOn", "powerOff", "idleRotation", "quest.neutral"}
+               | {"stat." + s for s in ("strength", "perception", "endurance", "charisma", "intelligence", "agility", "luck")}
+               | {"quest.category." + c for c in ("fitness", "health", "study", "work", "errands", "travel", "home", "social")})
 W, H = 240, 372          # sharp on the 40 mm SE (324x394 px) for STATUS and full-screen power animations
 MAX_FRAMES = int(os.environ.get("PIPGO_MAX_FRAMES", "96"))
 
@@ -47,14 +48,25 @@ def frames(path, limit=None):
         seq = [seq[round(i * (len(seq) - 1) / (limit - 1))] for i in range(limit)]
     return seq, max(0.04, total / 1000 / len(seq))
 
-def clear_background(img):
+def border_color(img):
+    """Most common colour on the frame border: the backdrop of screen-captured GIFs (e.g. #333333)."""
+    from collections import Counter
+    rgba = img.convert("RGBA"); w, h = rgba.size; px = rgba.load()
+    edge = [px[x, y] for x in range(0, w, 3) for y in (0, h - 1)] + [px[x, y] for y in range(0, h, 3) for x in (0, w - 1)]
+    colour, count = Counter(p[:3] for p in edge if p[3] > 0).most_common(1)[0] if any(p[3] for p in edge) else ((0, 0, 0), 0)
+    return colour if count >= len(edge) * 0.6 else None
+
+def clear_background(img, backdrop=None, tolerance=22):
+    """Backdrop colour (from the border) and near-white become transparent; existing transparency is kept."""
     from PIL import ImageOps
     img = ImageOps.exif_transpose(img).convert("RGBA")
     px = img.load()
-    for y in range(img.height):            # near-white background -> transparent (keeps existing alpha)
+    for y in range(img.height):
         for x in range(img.width):
             r, g, b, a = px[x, y]
-            if a and min(r, g, b) > 236:
+            if not a: continue
+            if min(r, g, b) > 236 or (backdrop and abs(r - backdrop[0]) <= tolerance and abs(g - backdrop[1]) <= tolerance
+                                      and abs(b - backdrop[2]) <= tolerance):
                 px[x, y] = (r, g, b, 0)
     return img
 
@@ -142,7 +154,8 @@ def main():
                 for f in group:
                     seq, interval = frames(f)
                     images += seq
-                images = [clear_background(im) for im in images[:MAX_FRAMES]]
+                backdrop = border_color(images[0]) if images else None
+                images = [clear_background(im, backdrop) for im in images[:MAX_FRAMES]]
                 box = union_box(images)
                 still = still_index(images)
                 for index, im in enumerate(images):
@@ -153,7 +166,9 @@ def main():
                                                                       "info": {"author": "xcode", "version": 1}}))
                 imported[key] = {"prefix": prefix, "frames": len(images), "interval": round(interval, 4), "still": still,
                                  "source": ", ".join(f.name for f in group)}
-                print(f"IMPORTED {', '.join(f.name for f in group)}: {len(images)} frame(s) @ {interval:.3f}s{' (tinted)' if tint else ''}")
+                print(f"IMPORTED {', '.join(f.name for f in group)}: {len(images)} frame(s) @ {interval:.3f}s, "
+                      f"loop {len(images) * interval:.2f}s, backdrop {('#%02X%02X%02X' % backdrop) if backdrop else 'none'} removed, "
+                      f"box {box}, still {still}{' (tinted)' if tint else ''}")
             out.append(imported[key])
         manifest["slots"][slot] = out
         print(f"SLOT {slot}: " + " | ".join(v["source"] for v in out))

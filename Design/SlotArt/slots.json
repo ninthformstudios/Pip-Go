@@ -334,5 +334,43 @@
   ],
   "stat.luck": [
     "LuckyVaultboy"
+  ],
+  "quest.category.fitness": [
+    "FeralStrengthGhoulFitnessWorkoutVaultboy",
+    "EnduranceVault"
+  ],
+  "quest.category.health": [
+    "StageFrightVaultBoy",
+    "RadiantGhoulMeditationVaultboy"
+  ],
+  "quest.category.study": [
+    "SmartVaultboy",
+    "GhoulEcologyVaultBoyPRofessor",
+    "MirelurkEcologyProfessorVaultBoy"
+  ],
+  "quest.category.work": [
+    "CalendarListofthingsVaultboy"
+  ],
+  "quest.category.errands": [
+    "LuckyVaultboy",
+    "Vaultboydrunkanddrinkingonpileoftrash"
+  ],
+  "quest.category.travel": [
+    "MapsVaultboy",
+    "Comeflywithmemoonvaultboy"
+  ],
+  "quest.category.home": [
+    "Vaultboyemergingfromvaultsleepy",
+    "SubDermalArmorImperviousVautboy"
+  ],
+  "quest.category.social": [
+    "CowboyVaultboy",
+    "Vaultboybetrayingbackstabbingfriend"
+  ],
+  "quest.neutral": [
+    "EntomologistVaultboy",
+    "Eyeforaneyeanimation",
+    "GHoulBoyVaultBoy",
+    "Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation"
   ]
 }

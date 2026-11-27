@@ -85,6 +85,13 @@ for variant in default health; do
   note "    size $ipa: $(du -h "$OUT/$ipa" | cut -f1) · watch app $(du -sh "$W" | cut -f1)"
 done
 
+# Trace and preview from the same packaged manifest the watch uses.
+IPA="$OUT/PIP-GO-health-unsigned.ipa"
+if [ -s "$IPA" ]; then
+  step "Clip trace" 0 trace.log -- .venv-art/bin/python tools/trace-art.py "$IPA"
+  cp Testing/ART_TRACE.md "$OUT/ART_TRACE.md" 2>/dev/null
+  step "Event preview HTML" 0 preview.log -- .venv-art/bin/python tools/build-event-preview.py "$IPA" "$OUT/event-preview.html"
+fi
 APP=$(find $DD/Build/Products -path '*watchsimulator*' -name 'PIP-GO.app' -type d -print -quit)
 DEVAPP=$(find DD-device/Build/Products -path '*watchos*' -name 'PIP-GO.app' -type d -print -quit)
 if [ -n "$DEVAPP" ]; then
@@ -167,7 +174,7 @@ if grep -q "PipGoUITests" project.yml; then
   sleep 2
   step "Recorded scenario (stand-in figure)" 0 uitest-recording.log -- xcodebuild test -project PipGo.xcodeproj -scheme PIP-GO \
     -destination "platform=watchOS Simulator,id=$UDID" -derivedDataPath $DD CODE_SIGNING_ALLOWED=NO \
-    -only-testing:PipGoUITests/PipGoUITests/test15_RecordingScenario
+    -only-testing:PipGoUITests/PipGoUITests/test16_AnimationPassRecording
   kill -INT $REC 2>/dev/null; wait $REC 2>/dev/null
   [ -s "$OUT/status-recording.mp4" ] && note "    recording: status-recording.mp4 ($(du -h "$OUT/status-recording.mp4" | cut -f1))"
 fi

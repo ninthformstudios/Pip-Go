@@ -5,6 +5,10 @@ struct QuestEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft: FieldQuest
     @State private var confirmRemoval = false
+    @AppStorage("pipgo.quest.tracked") private var trackedQuest = ""
+    private var clipFiles: [String] {
+        Array(Set(OwnerArtCatalog.shared.slots.values.joined().map(\.source))).sorted()
+    }
 
     init(draft: FieldQuest) { _draft = State(initialValue: draft) }
 
@@ -33,6 +37,18 @@ struct QuestEditor: View {
                     }
                     Picker("Repeat", selection: $draft.cadence) {
                         ForEach(QuestRepeat.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
+                    }
+                    if saved {
+                        Toggle("Track this quest", isOn: Binding(get: { trackedQuest == draft.id.uuidString },
+                                                                 set: { trackedQuest = $0 ? draft.id.uuidString : "" }))
+                            .accessibilityIdentifier("pipgo.quest.track")
+                    }
+                    if !clipFiles.isEmpty {
+                        Picker("Animation", selection: Binding(get: { draft.art?.hasPrefix("clip:") == true ? draft.art! : "auto" },
+                                                               set: { draft.art = $0 == "auto" ? PipGoQuestArt.automaticSlot(title: draft.title, objective: draft.objective) : $0 })) {
+                            Text("Automatic").tag("auto")
+                            ForEach(clipFiles, id: \.self) { Text($0.replacingOccurrences(of: ".gif", with: "")).tag(PipGoQuestArt.explicitSlot(file: $0)) }
+                        }
                     }
                     PipGoSelectionRow(title: "Save quest", selected: true) { save(complete: false) }.disabled(blank)
                     if saved {

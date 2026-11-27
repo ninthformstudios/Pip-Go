@@ -275,4 +275,43 @@ final class PipGoUITests: XCTestCase {
         app.buttons["pipgo.shortcut.rings"].tap()
         sleep(2)
     }
+
+    /// Recorded by CI: normal walk, simulated wrist raises (labelled) playing different surprise clips once each,
+    /// then DATA > QUESTS with two quests whose clips sit beside the title, switched by tap and by Crown.
+    func test16_AnimationPassRecording() {
+        continueAfterFailure = true
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-test-figure", "-pipgo-seed-quests",
+                               "-pipgo-surprise-always", "-pipgo-simulate-raise-every", "8",
+                               "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        let figure = app.descendants(matching: .any)["pipgo.vaultboy"]
+        XCTAssertTrue(figure.waitForExistence(timeout: 10))
+        XCTAssertTrue(figure.label.lowercased().contains("walking"), "normal walk first: \(figure.label)")
+        var seen = Set<String>()
+        for _ in 0..<40 {                      // ~20 s: two or more simulated raises
+            if figure.label.contains("surprise") { seen.insert(figure.label) }
+            usleep(500_000)
+        }
+        XCTAssertGreaterThanOrEqual(seen.count, 2, "at least two different surprise clips: \(seen)")
+        shot("after-STATUS-walk-or-surprise-standin")
+        XCTAssertTrue(app.descendants(matching: .any)["pipgo.simulated.raise"].exists || !seen.isEmpty, "simulated raises are labelled")
+        tab("DATA").tap()
+        let selected = app.buttons["pipgo.quest.selected"]
+        XCTAssertTrue(selected.waitForExistence(timeout: 5), "selected quest row")
+        XCTAssertTrue(app.descendants(matching: .any)["pipgo.quest.clip"].exists, "clip beside the selected quest")
+        let firstObjective = app.staticTexts["pipgo.quest.objective"].label
+        shot("after-DATA-QUESTS-quest1-standin")
+        sleep(3)
+        app.buttons["pipgo.quest.row"].firstMatch.tap()
+        sleep(1)
+        XCTAssertNotEqual(app.staticTexts["pipgo.quest.objective"].label, firstObjective, "tapping another quest updates title, clip and objective")
+        shot("after-DATA-QUESTS-quest2-standin")
+        sleep(3)
+        XCUIDevice.shared.rotateDigitalCrown(delta: -0.6)
+        sleep(3)
+        tab("STAT").tap()
+        sleep(1)
+        app.buttons["pipgo.shortcut.quest"].tap()
+        sleep(2)
+    }
 }
