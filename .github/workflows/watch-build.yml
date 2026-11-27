@@ -1,9 +1,18 @@
 name: watchOS build and simulator evidence
 
+# macOS minutes count 10x against the free private-repo allowance, so pushes run a quick build
+# (unit tests, art import, both iPhone packages). The full simulator suite runs only when started by
+# hand (Actions > this workflow > Run workflow > full) or when the commit message contains [full ci].
 on:
   push:
     branches: ["claude/**", "main"]
+    paths-ignore: ["**/*.md", "Handoff/**", "Testing/**", "Documentation/**", "Research/**"]
   workflow_dispatch:
+    inputs:
+      full:
+        description: "Run the full simulator suite (about 12 macOS minutes)"
+        type: boolean
+        default: true
 
 concurrency:
   group: watch-${{ github.ref }}
@@ -16,7 +25,7 @@ jobs:
   watch:
     # GitHub-hosted macOS runner. Uses included Actions minutes only; no paid services.
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
@@ -25,6 +34,7 @@ jobs:
         run: bash tools/ci-watch.sh
         env:
           OUT: ci-out
+          PIPGO_FULL: ${{ (github.event_name == 'workflow_dispatch' && inputs.full) || contains(github.event.head_commit.message, '[full ci]') }}
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4

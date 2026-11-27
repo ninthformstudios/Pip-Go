@@ -168,7 +168,10 @@ final class PipGoUITests: XCTestCase {
         app.launch()
         let row = app.buttons["pipgo.module.stopwatch"]
         for _ in 0..<12 where !(row.exists && row.isHittable) { app.swipeUp() }
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "Stopwatch row in INV")
+        if !row.waitForExistence(timeout: 5) {
+            XCTFail("Stopwatch row in INV missing. Hierarchy: " + app.debugDescription.replacingOccurrences(of: "\n", with: " | ").prefix(4000))
+            return
+        }
         row.tap()
         let open = app.buttons["pipgo.module.action"]
         XCTAssertTrue(open.waitForExistence(timeout: 5), "module detail shows its action")

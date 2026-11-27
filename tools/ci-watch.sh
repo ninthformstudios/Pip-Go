@@ -9,6 +9,7 @@ mkdir -p "$OUT/screens"
 SUMMARY="$OUT/summary.md"
 : > "$SUMMARY"
 FAILED=0
+FULL=${PIPGO_FULL:-true}
 note() { echo "$*" | tee -a "$SUMMARY"; }
 step() { # step <name> <required:1|0> <log> -- command...
   local name=$1 required=$2 log=$3; shift 4
@@ -41,11 +42,11 @@ SIM_OK=0
 step "Build PIP-GO (watchOS Simulator, unsigned)" 1 build-sim.log -- \
   xcodebuild -project PipGo.xcodeproj -scheme PIP-GO -configuration Debug \
   -destination 'generic/platform=watchOS Simulator' -derivedDataPath $DD CODE_SIGNING_ALLOWED=NO build && SIM_OK=1
-step "Build PIP-GO (watchOS device arm64, Release, unsigned)" 1 build-device.log -- \
+[ "$FULL" = true ] && step "Build PIP-GO (watchOS device arm64, Release, unsigned)" 1 build-device.log -- \
   xcodebuild -project PipGo.xcodeproj -scheme PIP-GO -configuration Release \
   -destination 'generic/platform=watchOS' -derivedDataPath DD-device CODE_SIGNING_ALLOWED=NO build
 
-for variant in health weather; do
+for variant in $([ "$FULL" = true ] && echo health weather); do
   step "XcodeGen $variant variant" 0 xcodegen-$variant.log -- xcodegen generate --spec $variant-project.yml
   proj=$( [ $variant = health ] && echo PipGoHealth || echo PipGoWeather )
   step "Build $variant variant (Simulator, unsigned)" 0 build-$variant.log -- \
@@ -95,6 +96,10 @@ test -s "$APP/module-registry.json" && note "- PASS · module-registry.json bund
 ls "$APP/PlugIns" 2>/dev/null | sed 's/^/    embedded: /' | tee -a "$SUMMARY"
 BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
 
+if [ "$FULL" != true ]; then
+  note "- QUICK build: simulator run and UI tests skipped (start the workflow by hand with 'full', or use [full ci])"
+  note ""; note "Overall: $([ $FAILED = 0 ] && echo PASS || echo FAIL)"; exit $FAILED
+fi
 # ---- Simulator: Apple Watch SE (40mm) (2nd generation) ----
 RUNTIME=$(xcrun simctl list runtimes -j | /usr/bin/python3 -c 'import json,sys
 r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="watchOS" and x["isAvailable"]]
