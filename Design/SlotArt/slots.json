@@ -1,25 +1,289 @@
 {
-  "_about": "Maps your uploaded files (by name, without extension) to PIP-GO animation slots. Several files on one slot rotate. Edit on GitHub; the next build re-imports. Slots: see README.md, plus powerOn, powerOff, idleRotation.",
-  "powerOn": ["Enclavestartinglogoanimation", "EnclavePowersuitboy"],
-  "powerOff": ["Comeflywithmemoonvaultboy"],
-  "allRingsClosed": ["CHampionTrophyVaultboy", "LuckyVaultboy"],
-  "moveRingClosed": ["LuckyVaultboy", "FeralStrengthGhoulFitnessWorkoutVaultboy"],
-  "exerciseRingClosed": ["EnduranceVault"],
-  "standRingClosed": ["MorningRiserVaultboy"],
-  "standReminder": ["MorningRiserVaultboy"],
-  "strengthTraining": ["FeralStrengthGhoulFitnessWorkoutVaultboy"],
-  "running": ["EnduranceVault"],
-  "cycling": ["EnduranceVault"],
-  "activeMotion": ["EnduranceVault", "FeralStrengthGhoulFitnessWorkoutVaultboy"],
-  "meditating": ["RadiantGhoulMeditationVaultboy"],
-  "meditationComplete": ["RadiantGhoulMeditationVaultboy"],
-  "clipboard": ["CalendarListofthingsVaultboy", "SmartVaultboy"],
-  "medical": ["StageFrightVaultBoy"],
-  "celebration": ["LuckyVaultboy", "CHampionTrophyVaultboy"],
-  "mapReading": ["MapsVaultboy"],
-  "radioTuning": ["NewsAlertVaultboy"],
-  "lowBatteryWarning": ["GhoulBoyTransformVaultBoy", "GHoulBoyVaultBoy"],
-  "resting": ["SubDermalArmorImperviousVautboy"],
-  "sleeping": ["Comeflywithmemoonvaultboy"],
-  "idleRotation": ["CowboyVaultboy", "GhoulEcologyVaultBoyPRofessor", "MirelurkEcologyProfessorVaultBoy", "GHoulBoyVaultBoy"]
+  "_about": "Maps your uploaded files (by name, without extension) to PIP-GO animation slots. Several files on one slot rotate. Edit on GitHub; the next build re-imports. Slot kinds: moments (see README.md), powerOn, powerOff, idleRotation, achievementEarned and achievement.<id> (fitness achievements), app.<id> (each of the 52 watch apps).",
+  "powerOn": [
+    "Enclavestartinglogoanimation",
+    "EnclavePowersuitboy"
+  ],
+  "powerOff": [
+    "Comeflywithmemoonvaultboy"
+  ],
+  "allRingsClosed": [
+    "CHampionTrophyVaultboy",
+    "LuckyVaultboy"
+  ],
+  "moveRingClosed": [
+    "LuckyVaultboy",
+    "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "exerciseRingClosed": [
+    "EnduranceVault"
+  ],
+  "standRingClosed": [
+    "MorningRiserVaultboy"
+  ],
+  "standReminder": [
+    "MorningRiserVaultboy"
+  ],
+  "strengthTraining": [
+    "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "running": [
+    "EnduranceVault"
+  ],
+  "cycling": [
+    "EnduranceVault"
+  ],
+  "activeMotion": [
+    "EnduranceVault",
+    "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "meditating": [
+    "RadiantGhoulMeditationVaultboy"
+  ],
+  "meditationComplete": [
+    "RadiantGhoulMeditationVaultboy"
+  ],
+  "clipboard": [
+    "CalendarListofthingsVaultboy",
+    "SmartVaultboy"
+  ],
+  "medical": [
+    "StageFrightVaultBoy"
+  ],
+  "celebration": [
+    "LuckyVaultboy",
+    "CHampionTrophyVaultboy"
+  ],
+  "mapReading": [
+    "MapsVaultboy"
+  ],
+  "radioTuning": [
+    "NewsAlertVaultboy"
+  ],
+  "lowBatteryWarning": [
+    "GhoulBoyTransformVaultBoy",
+    "GHoulBoyVaultBoy"
+  ],
+  "resting": [
+    "SubDermalArmorImperviousVautboy"
+  ],
+  "sleeping": [
+    "Comeflywithmemoonvaultboy"
+  ],
+  "idleRotation": [
+    "CowboyVaultboy",
+    "GhoulEcologyVaultBoyPRofessor",
+    "MirelurkEcologyProfessorVaultBoy",
+    "GHoulBoyVaultBoy"
+  ],
+  "achievementEarned": [
+    "CHampionTrophyVaultboy",
+    "LuckyVaultboy"
+  ],
+  "achievement.overcharged": [
+    "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "achievement.personalBest": [
+    "CHampionTrophyVaultboy"
+  ],
+  "achievement.perfectWeek": [
+    "CHampionTrophyVaultboy",
+    "LuckyVaultboy"
+  ],
+  "achievement.steadyMover7": [
+    "EnduranceVault"
+  ],
+  "achievement.steadyMover30": [
+    "EnduranceVault"
+  ],
+  "achievement.steadyMover100": [
+    "EnduranceVault",
+    "CHampionTrophyVaultboy"
+  ],
+  "achievement.drillRoutine7": [
+    "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "achievement.upright7": [
+    "MorningRiserVaultboy"
+  ],
+  "achievement.fieldVeteran10": [
+    "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "achievement.fieldVeteran50": [
+    "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "achievement.fieldVeteran100": [
+    "CHampionTrophyVaultboy"
+  ],
+  "achievement.marathonSession": [
+    "EnduranceVault"
+  ],
+  "achievement.calmMind7": [
+    "RadiantGhoulMeditationVaultboy"
+  ],
+  "achievement.calmMind30": [
+    "RadiantGhoulMeditationVaultboy"
+  ],
+  "app.activity": [
+    "EnduranceVault",
+    "CHampionTrophyVaultboy",
+    "LuckyVaultboy"
+  ],
+  "app.alarms": [
+    "MorningRiserVaultboy"
+  ],
+  "app.app-store": [
+    "CHampionTrophyVaultboy",
+    "LuckyVaultboy"
+  ],
+  "app.audiobooks": [
+    "Comeflywithmemoonvaultboy"
+  ],
+  "app.blood-oxygen": [
+    "StageFrightVaultBoy"
+  ],
+  "app.calculator": [
+    "SmartVaultboy"
+  ],
+  "app.calendar": [
+    "CalendarListofthingsVaultboy"
+  ],
+  "app.camera-remote": [
+    "CowboyVaultboy"
+  ],
+  "app.compass": [
+    "MapsVaultboy"
+  ],
+  "app.contacts": [
+    "CowboyVaultboy"
+  ],
+  "app.cycle-tracking": [
+    "StageFrightVaultBoy"
+  ],
+  "app.depth": [
+    "MirelurkEcologyProfessorVaultBoy"
+  ],
+  "app.ecg": [
+    "StageFrightVaultBoy"
+  ],
+  "app.find-devices": [
+    "MapsVaultboy"
+  ],
+  "app.find-items": [
+    "MapsVaultboy"
+  ],
+  "app.find-people": [
+    "MapsVaultboy"
+  ],
+  "app.heart-rate": [
+    "StageFrightVaultBoy"
+  ],
+  "app.home": [
+    "EnclavePowersuitboy"
+  ],
+  "app.mail": [
+    "CalendarListofthingsVaultboy"
+  ],
+  "app.maps": [
+    "MapsVaultboy"
+  ],
+  "app.medications": [
+    "StageFrightVaultBoy"
+  ],
+  "app.memoji": [
+    "GHoulBoyVaultBoy",
+    "GhoulBoyTransformVaultBoy"
+  ],
+  "app.messages": [
+    "NewsAlertVaultboy"
+  ],
+  "app.mindfulness": [
+    "RadiantGhoulMeditationVaultboy"
+  ],
+  "app.music": [
+    "Comeflywithmemoonvaultboy"
+  ],
+  "app.music-recognition": [
+    "SubDermalArmorImperviousVautboy"
+  ],
+  "app.news": [
+    "NewsAlertVaultboy"
+  ],
+  "app.noise": [
+    "GhoulEcologyVaultBoyPRofessor"
+  ],
+  "app.notes": [
+    "CalendarListofthingsVaultboy"
+  ],
+  "app.now-playing": [
+    "Comeflywithmemoonvaultboy"
+  ],
+  "app.phone": [
+    "NewsAlertVaultboy"
+  ],
+  "app.photos": [
+    "GHoulBoyVaultBoy",
+    "GhoulBoyTransformVaultBoy"
+  ],
+  "app.podcasts": [
+    "NewsAlertVaultboy"
+  ],
+  "app.reminders": [
+    "CalendarListofthingsVaultboy"
+  ],
+  "app.remote": [
+    "CowboyVaultboy"
+  ],
+  "app.settings": [
+    "SmartVaultboy"
+  ],
+  "app.shortcuts": [
+    "SmartVaultboy"
+  ],
+  "app.siren": [
+    "EnclavePowersuitboy"
+  ],
+  "app.sleep": [
+    "MorningRiserVaultboy"
+  ],
+  "app.stocks": [
+    "NewsAlertVaultboy"
+  ],
+  "app.stopwatch": [
+    "MorningRiserVaultboy"
+  ],
+  "app.tides": [
+    "MirelurkEcologyProfessorVaultBoy"
+  ],
+  "app.timers": [
+    "MorningRiserVaultboy"
+  ],
+  "app.tips": [
+    "SmartVaultboy"
+  ],
+  "app.translate": [
+    "SmartVaultboy"
+  ],
+  "app.vitals": [
+    "StageFrightVaultBoy"
+  ],
+  "app.voice-memos": [
+    "SubDermalArmorImperviousVautboy"
+  ],
+  "app.walkie-talkie": [
+    "NewsAlertVaultboy"
+  ],
+  "app.wallet": [
+    "CHampionTrophyVaultboy",
+    "LuckyVaultboy"
+  ],
+  "app.weather": [
+    "GhoulEcologyVaultBoyPRofessor"
+  ],
+  "app.workout": [
+    "EnduranceVault"
+  ],
+  "app.world-clock": [
+    "MorningRiserVaultboy"
+  ]
 }

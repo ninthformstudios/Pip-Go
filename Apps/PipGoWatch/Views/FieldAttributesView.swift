@@ -3,6 +3,7 @@ import SwiftUI
 struct FieldAttributesView: View {
     let section: String
     @EnvironmentObject private var store: FieldJournalStore
+    @EnvironmentObject private var wellness: PipGoWellnessStore
     @State private var metric: JournalMetric?
     @State private var perk: JournalPerk?
     @State private var highlighted = "Strength"
@@ -18,6 +19,9 @@ struct FieldAttributesView: View {
                     Text(issue)
                     PipGoSelectionRow(title: "Reload journal", action: store.reload)
                 } else if section == "PERKS" {
+                    FitnessAchievementsList(tracker: wellness.achievements)
+                    PipGoDivider()
+                    Text("FIELD JOURNAL").bold()
                     let awards = store.journal.perks
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
                         ForEach(awards) { item in
@@ -131,5 +135,40 @@ private struct PerkStamp: View {
             Image(systemName: symbol).foregroundStyle(earned ? Color.black : PipGoDesignSystem.phosphor)
                 .offset(y: -2)
         }.frame(width: 38, height: 34).accessibilityHidden(true)
+    }
+}
+
+/// STAT › PERKS: PIP-GO's fitness achievements, earned first, then locked.
+private struct FitnessAchievementsList: View {
+    let tracker: PipGoAchievementTracker
+    var body: some View {
+        let earned = PipGoAchievement.allCases.filter { tracker.record($0) != nil }
+        let locked = PipGoAchievement.allCases.filter { tracker.record($0) == nil }
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text("FITNESS").bold()
+                Spacer()
+                Text("\(earned.count)/\(PipGoAchievement.allCases.count)").monospacedDigit()
+            }.accessibilityIdentifier("pipgo.achievements.count")
+            ForEach(earned) { a in row(a, record: tracker.record(a)) }
+            ForEach(locked) { a in row(a, record: nil) }
+            #if !PIPGO_HEALTH
+            Text("Ring and workout achievements need the Health build.").font(.caption2)
+            #endif
+        }
+    }
+
+    private func row(_ a: PipGoAchievement, record: PipGoAchievementTracker.Record?) -> some View {
+        HStack(alignment: .top, spacing: 4) {
+            Image(systemName: a.symbol).frame(width: 16)
+                .foregroundStyle(record == nil ? PipGoDesignSystem.phosphorDim : PipGoDesignSystem.phosphorBright)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(a.title + (record.map { $0.count > 1 ? " ×\($0.count)" : "" } ?? "")).bold()
+                Text(record.map { "Earned " + $0.last.formatted(date: .abbreviated, time: .omitted) } ?? a.detail)
+                    .foregroundStyle(PipGoDesignSystem.phosphorDim)
+            }
+        }
+        .opacity(record == nil ? 0.7 : 1)
+        .accessibilityElement(children: .combine)
     }
 }

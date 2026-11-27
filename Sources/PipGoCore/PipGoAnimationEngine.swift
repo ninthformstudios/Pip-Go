@@ -23,6 +23,8 @@ public enum PipGoAnimationID: String, CaseIterable, Codable, Equatable, Sendable
     case meditating
     case meditationComplete
     case standReminder
+    case achievementEarned
+    case appInUse
 }
 
 public enum PipGoWorkoutKind: String, Codable, Equatable, Sendable {
@@ -87,6 +89,8 @@ public struct PipGoAnimationContext: Equatable, Sendable {
     public var isMeditating: Bool
     public var meditatedRecently: Bool
     public var standReminderDue: Bool
+    /// A watch-app module was opened in PIP-GO within the last minute.
+    public var appInUse: Bool
     public var reduceMotion: Bool
     public var visibility: PipGoAppVisibility
     public var cadence: PipGoRenderCadence
@@ -105,6 +109,7 @@ public struct PipGoAnimationContext: Equatable, Sendable {
         isMeditating: Bool = false,
         meditatedRecently: Bool = false,
         standReminderDue: Bool = false,
+        appInUse: Bool = false,
         reduceMotion: Bool = false,
         visibility: PipGoAppVisibility = .active,
         cadence: PipGoRenderCadence = .live
@@ -122,6 +127,7 @@ public struct PipGoAnimationContext: Equatable, Sendable {
         self.isMeditating = isMeditating
         self.meditatedRecently = meditatedRecently
         self.standReminderDue = standReminderDue
+        self.appInUse = appInUse
         self.reduceMotion = reduceMotion
         self.visibility = visibility
         self.cadence = cadence
@@ -213,6 +219,10 @@ public struct PipGoAnimationEngine: Sendable {
             values.append(Candidate(animation: .standReminder, priority: 620, order: 5, reason: "Stand for a minute this hour"))
         }
 
+        if context.appInUse {
+            values.append(Candidate(animation: .appInUse, priority: 560, order: 6, reason: "Watch app in use"))
+        }
+
         if context.meditatedRecently {
             values.append(Candidate(animation: .meditationComplete, priority: 550, order: 6, reason: "Meditated in the last 10 minutes"))
         }
@@ -301,6 +311,7 @@ public struct PipGoAnimationEngine: Sendable {
         case .standRingClosed: "Stand ring closed"
         case .allRingsClosed: "All three rings closed"
         case .meditationComplete: "Meditation complete"
+        case .achievementEarned: "Achievement earned"
         default: "Celebration"
         }
     }

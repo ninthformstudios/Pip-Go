@@ -18,6 +18,7 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     nonisolated static let trackerKey = "pipgo.rings.tracker.v1"
     nonisolated static let sessionsKey = "pipgo.mindful.sessions.v1"
     nonisolated static let timerKey = "pipgo.meditation.timer.v1"
+    nonisolated static let achievementsKey = "pipgo.achievements.v1"
 
     @Published private(set) var rings: PipGoRingSnapshot?
     @Published private(set) var ringStatus = ""
@@ -26,6 +27,16 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     @Published private(set) var queue = PipGoCelebrationQueue(duration: 8)
     /// Whether Health credited the current hour as a stand hour (nil = unknown, e.g. default build).
     @Published private(set) var stoodThisHour: Bool?
+    @Published private(set) var achievements = PipGoAchievementTracker()
+    private var history = PipGoFitnessHistory()
+    private var lastHistoryLoad = Date.distantPast
+    /// Achievements are only evaluated once the full history is known (Health build), so the silent first
+    /// evaluation sees everything already earned.
+    #if PIPGO_HEALTH
+    private var historyReady = false
+    #else
+    private let historyReady = true
+    #endif
 
     private let defaults: UserDefaults
     private var tracker: PipGoRingTracker
@@ -41,6 +52,7 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         tracker = defaults.data(forKey: Self.trackerKey).flatMap { try? JSONDecoder().decode(PipGoRingTracker.self, from: $0) } ?? PipGoRingTracker()
+        achievements = defaults.data(forKey: Self.achievementsKey).flatMap { try? JSONDecoder().decode(PipGoAchievementTracker.self, from: $0) } ?? PipGoAchievementTracker()
         localSessions = defaults.data(forKey: Self.sessionsKey).flatMap { try? JSONDecoder().decode([PipGoMindfulness.Session].self, from: $0) } ?? []
         meditation = defaults.data(forKey: Self.timerKey).flatMap { try? JSONDecoder().decode(PipGoMeditationTimer.self, from: $0) }
         super.init()
@@ -49,9 +61,10 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         if let meditation { scheduleEnd(meditation) }
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
-        if let i = args.firstIndex(of: "-pipgo-celebrate"), i + 1 < args.count, let id = PipGoAnimationID(rawValue: args[i + 1]) {
-            queue = PipGoCelebrationQueue(duration: 600)  // long enough to screenshot in tests
-            queue.enqueue([id], at: .now)
+        if let i = args.firstIndex(of: "-pipgo-celebrate"), i + 1 < args.count {
+            queue = PipGoCelebrationQueue(duration: 600)  // long enough to inspect in tests
+            if let id = PipGoAnimationID(rawValue: args[i + 1]) { queue.enqueue([id], at: .now) }
+            else if let a = PipGoAchievement(rawValue: args[i + 1]) { queue.enqueue(achievements: [a], at: .now) }
         }
         if let i = args.firstIndex(of: "-pipgo-meditate"), i + 1 < args.count, let seconds = Double(args[i + 1]) {
             startMeditation(seconds: seconds)
@@ -62,6 +75,8 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     // MARK: Engine inputs
 
     func celebration(at date: Date) -> PipGoAnimationID? { queue.current(at: date) }
+    /// Owner art slot and title of the celebration playing now (achievements carry their own).
+    func celebrationItem(at date: Date) -> PipGoCelebrationQueue.Item? { queue.currentItem(at: date) }
     var isMeditating: Bool { meditation != nil }
     func meditatedRecently(at date: Date) -> Bool { mindfulness.recentlyCompleted(at: date) }
     func standReminderDue(at date: Date) -> Bool {
@@ -86,9 +101,11 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         #endif
         let events = tracker.update(with: snapshot, at: date)
         if let data = try? JSONEncoder().encode(tracker) { defaults.set(data, forKey: Self.trackerKey) }
-        guard !events.isEmpty else { return }
-        Self.log.notice("ring celebrations \(events.map(\.rawValue).joined(separator: ","), privacy: .public)")
-        celebrate(events)
+        if !events.isEmpty {
+            Self.log.notice("ring celebrations \(events.map(\.rawValue).joined(separator: ","), privacy: .public)")
+            celebrate(events)
+        }
+        evaluateAchievements(at: date)
     }
 
     private func celebrate(_ events: [PipGoAnimationID]) {
@@ -125,6 +142,7 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         if let data = try? JSONEncoder().encode(localSessions) { defaults.set(data, forKey: Self.sessionsKey) }
         rebuildMindfulness()
         celebrate([.meditationComplete])
+        evaluateAchievements()
         WKInterfaceDevice.current().play(.notification)
         #if PIPGO_HEALTH
         Task { await saveMindful(session) }
@@ -152,6 +170,24 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         else { defaults.removeObject(forKey: Self.timerKey) }
     }
 
+    /// Runs the achievement rules on the latest history (rings, workouts, meditation) and queues new ones.
+    func evaluateAchievements(at date: Date = .now) {
+        guard historyReady else { return }
+        var h = history
+        h.mindfulness = mindfulness
+        if let rings {
+            h.days.removeAll { Calendar.current.isDate($0.date, inSameDayAs: date) }
+            h.days.append(.init(date: date, rings: rings))
+        }
+        let fresh = achievements.evaluate(h, at: date)
+        if let data = try? JSONEncoder().encode(achievements) { defaults.set(data, forKey: Self.achievementsKey) }
+        guard !fresh.isEmpty else { return }
+        Self.log.notice("achievements \(fresh.map(\.rawValue).joined(separator: ","), privacy: .public)")
+        queue.prune(at: .now)
+        queue.enqueue(achievements: fresh, at: .now)
+        WKInterfaceDevice.current().play(.success)
+    }
+
     private func rebuildMindfulness() {
         // Health holds PIP-GO's own saved sessions too; drop local copies that overlap a Health session.
         let merged = healthSessions + localSessions.filter { local in
@@ -169,11 +205,13 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         if requesting {
             do {
                 try await health.requestAuthorization(toShare: [mindful],
-                                                      read: [HKObjectType.activitySummaryType(), mindful, HKCategoryType(.appleStandHour)])
+                                                      read: [HKObjectType.activitySummaryType(), mindful, HKCategoryType(.appleStandHour),
+                                                             HKObjectType.workoutType()])
             } catch { ringStatus = "Health access not granted"; return }
         }
         startRingQuery()
         await loadMindful()
+        await loadHistory()
     }
 
     private func startRingQuery() {
@@ -203,6 +241,32 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
             exerciseGoal: s.exerciseTimeGoal?.doubleValue(for: .minute()) ?? s.appleExerciseTimeGoal.doubleValue(for: .minute()),
             stand: s.appleStandHours.doubleValue(for: .count()),
             standGoal: s.standHoursGoal?.doubleValue(for: .count()) ?? s.appleStandHoursGoal.doubleValue(for: .count()))
+    }
+
+    /// Ring history (last 120 days) and all workouts, for achievements. At most every 30 minutes.
+    private func loadHistory() async {
+        guard Date.now.timeIntervalSince(lastHistoryLoad) > 1800 else { evaluateAchievements(); return }
+        lastHistoryLoad = .now
+        let cal = Calendar.current
+        let end = cal.startOfDay(for: .now)
+        let start = cal.date(byAdding: .day, value: -120, to: end) ?? end
+        var from = cal.dateComponents([.era, .year, .month, .day], from: start); from.calendar = cal
+        var to = cal.dateComponents([.era, .year, .month, .day], from: .now); to.calendar = cal
+        let summaries: [HKActivitySummary] = await withCheckedContinuation { done in
+            let q = HKActivitySummaryQuery(predicate: HKQuery.predicate(forActivitySummariesBetweenStart: from, end: to)) { _, s, _ in
+                done.resume(returning: s ?? [])
+            }
+            health.execute(q)
+        }
+        let days = summaries.compactMap { s -> PipGoFitnessHistory.Day? in
+            guard let date = s.dateComponents(for: cal).date else { return nil }
+            return .init(date: date, rings: Self.snapshot(s))
+        }
+        let workoutQuery = HKSampleQueryDescriptor(predicates: [.workout()], sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)], limit: 2000)
+        let workouts = (try? await workoutQuery.result(for: health))?.map { PipGoFitnessHistory.Workout(end: $0.endDate, duration: $0.duration) } ?? []
+        history = PipGoFitnessHistory(days: days, workouts: workouts, mindfulness: mindfulness)
+        historyReady = true
+        evaluateAchievements()
     }
 
     /// Apple's per-hour stand record for the current hour.

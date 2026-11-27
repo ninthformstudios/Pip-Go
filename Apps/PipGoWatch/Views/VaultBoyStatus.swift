@@ -8,6 +8,8 @@ struct VaultBoyStatus: View {
     let decision: PipGoAnimationDecision
     let ropeSession: Bool
     var detail: String? = nil
+    /// Owner art slot to prefer over the animation's own (an achievement's or a watch app's slot).
+    var slotOverride: String? = nil
     private var art: PipGoArtwork { .artwork(for: decision.animation, ropeSession: ropeSession) }
     private var playing: Bool { decision.intensity != .staticFrame }
     private var tick: Double {
@@ -18,6 +20,7 @@ struct VaultBoyStatus: View {
     private var label: String {
         if ropeSession && decision.animation == .activeMotion { return "Vault Boy · jump rope" }
         if decision.priority == 0 { return "Vault Boy · walking" }
+        if decision.animation == .achievementEarned, let detail { return "Achievement · " + detail }
         return "Vault Boy · " + art.label.lowercased()
     }
 
@@ -49,6 +52,7 @@ struct VaultBoyStatus: View {
     private func ownerVariant(at date: Date) -> PipGoOwnerArt.Variant? {
         let catalog = OwnerArtCatalog.shared
         if decision.priority == 0 && !ropeSession { return catalog.idleVariant(at: date) }
+        if let slotOverride, let v = catalog.variant(slotOverride, at: date) { return v }
         if let slot = art.customPrefix, let v = catalog.variant(slot, at: date) { return v }
         if let slot = art.customPrefix, let n = OwnerFrames.count(for: slot) {
             return .init(prefix: slot, frames: n, interval: art.interval)

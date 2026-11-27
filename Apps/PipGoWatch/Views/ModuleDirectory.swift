@@ -64,9 +64,19 @@ struct ModuleDetail: View {
     let module: TerminalModule
     var integration: any ModuleResolving = ApplicationCatalog.integration
     @State private var opened = false
+    @AppStorage("pipgo.recentApp.id") private var recentApp = ""
+    @AppStorage("pipgo.recentApp.until") private var recentAppUntil = 0.0
+    @Environment(\.accessibilityReduceMotion) private var reduced
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 5) {
+                if let art = OwnerArtCatalog.shared.variant("app." + module.id, at: .now) {
+                    TimelineView(.animation(minimumInterval: art.interval, paused: reduced)) { frame in
+                        Image(art.frameName(at: frame.date, playing: !reduced))
+                            .resizable().interpolation(.high).scaledToFit().frame(height: 70)
+                            .frame(maxWidth: .infinity)
+                    }.accessibilityHidden(true)
+                }
                 PipGoStatusIndicator(name: module.category, value: module.type.rawValue)
                 PipGoTerminalText(text: module.name, role: .header)
                 PipGoDivider()
@@ -83,6 +93,11 @@ struct ModuleDetail: View {
                 }
             }
         }.foregroundStyle(PipGoDesignSystem.phosphor)
+        .onAppear {
+            // STATUS shows this app's animation for the next minute.
+            recentApp = module.id
+            recentAppUntil = Date.now.addingTimeInterval(60).timeIntervalSince1970
+        }
     }
 }
 

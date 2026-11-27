@@ -179,6 +179,12 @@ public struct PipGoArtwork: Equatable, Sendable {
         case .meditationComplete:
             return .init(framePrefix: "Walk", frameCount: 1, interval: 0.6, prop: "checkmark.seal.fill", label: "Meditated", bob: true,
                          effect: .pulse)
+        case .achievementEarned:
+            return .init(framePrefix: "Rope", frameCount: 4, interval: 0.14, prop: "medal.fill", label: "Achievement", bob: true,
+                         effect: .confetti)
+        case .appInUse:
+            return .init(framePrefix: "Walk", frameCount: 8, interval: 0.15, prop: "square.grid.2x2.fill", label: "On the job", bob: false,
+                         effect: .pulse)
         case .standReminder:
             return .init(framePrefix: "Walk", frameCount: 8, interval: 0.15, prop: "figure.stand", label: "Time to stand", bob: true,
                          effect: .pulse)

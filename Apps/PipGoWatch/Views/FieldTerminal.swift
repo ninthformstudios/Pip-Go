@@ -11,6 +11,8 @@ struct FieldTerminal: View {
     @State private var lastPowerRead = Date.distantPast
     @AppStorage("pipgo.map.navigatingUntil") private var navigatingUntil = 0.0
     @AppStorage("pipgo.radio.listeningUntil") private var listeningUntil = 0.0
+    @AppStorage("pipgo.recentApp.id") private var recentApp = ""
+    @AppStorage("pipgo.recentApp.until") private var recentAppUntil = 0.0
     @Environment(\.scenePhase) private var phase
     @AppStorage("pipgo.timer.started") private var start = 0.0
     private enum Destination: String, Identifiable {
@@ -51,11 +53,15 @@ struct FieldTerminal: View {
                         isMeditating: wellness.isMeditating,
                         meditatedRecently: wellness.meditatedRecently(at: tick.date),
                         standReminderDue: wellness.standReminderDue(at: tick.date),
+                        appInUse: !recentApp.isEmpty && tick.date.timeIntervalSince1970 < recentAppUntil,
                         reduceMotion: reduced,
                         visibility: phase == .active ? .active : .inactive))
                     VStack(spacing: 1) {
                         Button { sheet = .motionOptions } label: {
-                            VaultBoyStatus(decision: decision, ropeSession: ropeSession, detail: decision.priority > 0 ? decision.reason : nil)
+                            let item = decision.animation == .achievementEarned ? wellness.celebrationItem(at: tick.date) : nil
+                            VaultBoyStatus(decision: decision, ropeSession: ropeSession,
+                                           detail: item?.title ?? (decision.animation == .appInUse ? recentAppName : (decision.priority > 0 ? decision.reason : nil)),
+                                           slotOverride: item?.slot ?? (decision.animation == .appInUse ? "app." + recentApp : nil))
                         }.frame(height: 86).buttonStyle(.plain).accessibilityHint("Configure motion tracking")
                         HStack {
                             if charging { Image(systemName: "bolt.fill").accessibilityLabel("Charging") }
@@ -112,6 +118,10 @@ struct FieldTerminal: View {
                 }
             }
         }
+    }
+
+    private var recentAppName: String {
+        ApplicationCatalog.registry?.modules.first { $0.id == recentApp }?.name ?? "Watch app"
     }
 
     private func row(_ title: String, _ action: @escaping () -> Void) -> some View {

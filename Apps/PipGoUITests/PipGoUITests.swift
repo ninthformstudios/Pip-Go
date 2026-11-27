@@ -182,4 +182,17 @@ final class PipGoUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Reset"].exists)
         shot("stopwatch")
     }
+
+    func test12_AchievementCelebrationAndPerksList() {
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS", "-pipgo-celebrate", "perfectWeek"]
+        app.launch()
+        let boy = app.descendants(matching: .any)["pipgo.vaultboy"]
+        XCTAssertTrue(boy.waitForExistence(timeout: 10))
+        XCTAssertTrue(boy.label.contains("Perfect Week"), "label: \(boy.label)")
+        app.terminate()
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-open", "pipgo://open?tab=stat&section=PERKS"]
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)["pipgo.achievements.count"].waitForExistence(timeout: 10), "FITNESS list on PERKS")
+        shot("perks-fitness")
+    }
 }

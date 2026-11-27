@@ -23,7 +23,12 @@ MAX_FRAMES = int(os.environ.get("PIPGO_MAX_FRAMES", "96"))
 def slots():
     engine = (ROOT / "Sources/PipGoCore/PipGoAnimationEngine.swift").read_text()
     block = engine.split("public enum PipGoAnimationID", 1)[1].split("}", 1)[0]
-    return set(re.findall(r"case (\w+)", block)) | EXTRA_SLOTS
+    moments = set(re.findall(r"case (\w+)", block))
+    achievements = (ROOT / "Sources/PipGoCore/PipGoAchievements.swift").read_text()
+    ach_block = achievements.split("public enum PipGoAchievement", 1)[1].split("public var id", 1)[0]
+    ach = {"achievement." + n for line in re.findall(r"case ([\w, ]+)", ach_block) for n in re.split(r",\s*", line.strip()) if n}
+    apps = {"app." + m["id"] for m in json.loads((ROOT / "Apps/PipGoWatch/Resources/module-registry.json").read_text())}
+    return moments | EXTRA_SLOTS | ach | apps
 
 def frames(path, limit=None):
     """(frames, seconds per frame). Animated GIF/WEBP frames are evenly sampled down to `limit`; the interval is
@@ -89,12 +94,12 @@ def main():
                 if not f: print(f"MISSING {slot}: no uploaded file named {name}"); continue
                 plan.setdefault(slot, []).append([f]); mapped.add(f.stem)
     for stem, f in files.items():         # files named after a slot (slot.gif, slot_1.png, ...) still work
-        m = re.fullmatch(r"([A-Za-z]+)(?:_(\d+))?", stem)
+        m = re.fullmatch(r"([A-Za-z][A-Za-z.\-]*?)(?:_(\d+))?", stem)
         if m and m.group(1) in valid:
             if m.group(1) in plan and stem not in mapped and not m.group(2):
                 plan[m.group(1)].append([f])
             elif m.group(1) not in plan:
-                plan[m.group(1)] = [[g for s2, g in sorted(files.items()) if re.fullmatch(m.group(1) + r"(?:_\d+)?", s2)]]
+                plan[m.group(1)] = [[g for s2, g in sorted(files.items()) if re.fullmatch(re.escape(m.group(1)) + r"(?:_\d+)?", s2)]]
             mapped.add(stem)
     for stem in files:
         if stem not in mapped: print(f"UNUSED {stem}: not in slots.json and not named after a slot")

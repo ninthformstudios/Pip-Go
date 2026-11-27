@@ -86,6 +86,9 @@ public struct PipGoCelebrationQueue: Codable, Equatable, Sendable {
     public struct Item: Codable, Equatable, Sendable {
         public var animation: PipGoAnimationID
         public var start: Date
+        /// Owner art slot to prefer (e.g. "achievement.perfectWeek"), and a title to show under the character.
+        public var slot: String? = nil
+        public var title: String? = nil
     }
     public private(set) var items: [Item] = []
     public var duration: TimeInterval
@@ -100,8 +103,19 @@ public struct PipGoCelebrationQueue: Codable, Equatable, Sendable {
         }
     }
 
-    public func current(at date: Date) -> PipGoAnimationID? {
-        items.first { $0.start <= date && date < $0.start.addingTimeInterval(duration) }?.animation
+    public func current(at date: Date) -> PipGoAnimationID? { currentItem(at: date)?.animation }
+
+    public func currentItem(at date: Date) -> Item? {
+        items.first { $0.start <= date && date < $0.start.addingTimeInterval(duration) }
+    }
+
+    /// Queues achievements: each plays the generic achievement animation, preferring its own art slot.
+    public mutating func enqueue(achievements: [PipGoAchievement], at date: Date) {
+        var start = max(date, (items.last?.start).map { $0.addingTimeInterval(duration) } ?? date)
+        for a in achievements {
+            items.append(Item(animation: .achievementEarned, start: start, slot: a.slot, title: a.title))
+            start = start.addingTimeInterval(duration)
+        }
     }
 
     public mutating func prune(at date: Date) {
