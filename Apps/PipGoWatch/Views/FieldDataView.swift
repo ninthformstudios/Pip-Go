@@ -66,37 +66,10 @@ struct FieldDataView: View {
         let current = items.first { $0.id == selectedID } ?? items.first
         ForEach(items) { item in
             if item.id == current?.id {
-                // Selected quest: title left, its clip right, objective below. One animated clip at a time.
-                Button { page = .quest(item) } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(alignment: .top, spacing: 4) {
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(item.title).font(.system(size: 14, weight: .bold)).lineLimit(3)
-                                    .foregroundStyle(PipGoDesignSystem.screen)
-                                if item.id.uuidString == trackedQuest {
-                                    Text("◆ TRACKED").font(.system(size: 9)).foregroundStyle(PipGoDesignSystem.screen.opacity(0.8))
-                                }
-                            }
-                            Spacer(minLength: 2)
-                            QuestClipView(quest: item)
-                        }
-                        Text(item.objective.flatMap { $0.isEmpty ? nil : $0 } ?? (item.due.map { "Due " + $0.formatted(.dateTime.month(.abbreviated).day()) } ?? "No objective set"))
-                            .font(.system(size: 11)).lineLimit(3)
-                            .foregroundStyle(PipGoDesignSystem.screen.opacity(0.85))
-                            .accessibilityIdentifier("pipgo.quest.objective")
-                    }
-                    .padding(4)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(PipGoDesignSystem.selection)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("pipgo.quest.selected")
-                .accessibilityHint("Opens the quest")
-                .id(item.id)
+                SelectedQuestRow(quest: item, tracked: item.id.uuidString == trackedQuest) { page = .quest(item) }
+                    .id(item.id)
             } else {
-                PipGoSelectionRow(title: item.title,
-                                  value: item.completed != nil ? "✓" : (item.id.uuidString == trackedQuest ? "◆" : item.due?.formatted(.dateTime.month(.abbreviated).day()) ?? "")) {
+                PipGoSelectionRow(title: item.title, value: rowValue(item)) {
                     withAnimation(.easeOut(duration: 0.12)) { selectedID = item.id }   // browsing never changes the tracked quest
                 }
                 .accessibilityIdentifier("pipgo.quest.row")
@@ -104,16 +77,26 @@ struct FieldDataView: View {
             }
         }
         .focusable(!items.isEmpty)
-        .digitalCrownRotation(Binding(get: { Double(items.firstIndex { $0.id == current?.id } ?? 0) },
-                                      set: { value in
-                                          let i = min(max(Int(value.rounded()), 0), max(items.count - 1, 0))
-                                          if items.indices.contains(i), items[i].id != current?.id { selectedID = items[i].id }
-                                      }),
-                              from: 0, through: Double(max(items.count - 1, 0)), by: 1,
+        .digitalCrownRotation(crownSelection(items, current: current), from: 0, through: Double(max(items.count - 1, 0)), by: 1,
                               sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
         PipGoDivider()
         PipGoSelectionRow(title: "Calendar", value: "7d") { page = .agenda }
         PipGoSelectionRow(title: "Apple Reminders", value: "›") { page = .reminders }
+    }
+
+    private func rowValue(_ item: FieldQuest) -> String {
+        if item.completed != nil { return "✓" }
+        if item.id.uuidString == trackedQuest { return "◆" }
+        return item.due?.formatted(.dateTime.month(.abbreviated).day()) ?? ""
+    }
+
+    /// The Crown steps the selection through the visible quests.
+    private func crownSelection(_ items: [FieldQuest], current: FieldQuest?) -> Binding<Double> {
+        Binding(get: { Double(items.firstIndex { $0.id == current?.id } ?? 0) },
+                set: { value in
+                    let i = min(max(Int(value.rounded()), 0), max(items.count - 1, 0))
+                    if items.indices.contains(i), items[i].id != current?.id { selectedID = items[i].id }
+                })
     }
 
     @ViewBuilder private var workshops: some View {
@@ -160,5 +143,43 @@ struct FieldDataView: View {
                 PipGoDivider()
             }.padding(.vertical, 3)
         }
+    }
+}
+
+/// The selected quest: title left, its clip right, objective below. Tapping opens the quest.
+private struct SelectedQuestRow: View {
+    let quest: FieldQuest
+    let tracked: Bool
+    let open: () -> Void
+
+    private var objective: String {
+        if let text = quest.objective, !text.isEmpty { return text }
+        if let due = quest.due { return "Due " + due.formatted(.dateTime.month(.abbreviated).day()) }
+        return "No objective set"
+    }
+
+    var body: some View {
+        Button(action: open) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .top, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(quest.title).font(.system(size: 14, weight: .bold)).lineLimit(3)
+                        if tracked { Text("◆ TRACKED").font(.system(size: 9)) }
+                    }
+                    Spacer(minLength: 2)
+                    QuestClipView(quest: quest)
+                }
+                Text(objective).font(.system(size: 11)).lineLimit(3)
+                    .accessibilityIdentifier("pipgo.quest.objective")
+            }
+            .foregroundStyle(PipGoDesignSystem.screen)
+            .padding(4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(PipGoDesignSystem.selection)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("pipgo.quest.selected")
+        .accessibilityHint("Opens the quest")
     }
 }
