@@ -22,8 +22,8 @@ struct FieldTerminal: View {
     @EnvironmentObject private var journal: FieldJournalStore
     @AppStorage("pipgo.operator.name") private var operatorName = "Go Decker"
     @AppStorage("pipgo.quest.tracked") private var trackedQuest = ""
-    /// About 104 pt for the figure (with the time strip below) and 8 pt for the name; both follow Dynamic Type.
-    @ScaledMetric(relativeTo: .body) private var figureHeight: CGFloat = 104
+    /// About 100 pt for the figure (name and time strip below) and 8 pt for the name; both follow Dynamic Type.
+    @ScaledMetric(relativeTo: .body) private var figureHeight: CGFloat = 100
     @ScaledMetric(relativeTo: .caption2) private var nameSize: CGFloat = 8
     @State private var sheet: Destination?
     @StateObject private var motion = MotionMonitor()
@@ -180,6 +180,7 @@ struct FieldTerminal: View {
 /// Night hours (23:00–05:59 local) show the sleeping animation. watchOS gives third-party apps no live sleep state.
 enum PipGoNight {
     static func contains(_ date: Date, calendar: Calendar = .current) -> Bool {
+        if ProcessInfo.processInfo.arguments.contains("-pipgo-day") { return false }   // tests and recordings
         let hour = calendar.component(.hour, from: date)
         return hour >= 23 || hour < 6
     }

@@ -101,7 +101,7 @@ final class PipGoUITests: XCTestCase {
     }
 
     func test7_RingCelebrationShowsOnStatus() {
-        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS", "-pipgo-celebrate", "allRingsClosed"]
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS", "-pipgo-celebrate", "allRingsClosed"]
         app.launch()
         let boy = app.descendants(matching: .any)["pipgo.vaultboy"]
         XCTAssertTrue(boy.waitForExistence(timeout: 10))
@@ -190,7 +190,7 @@ final class PipGoUITests: XCTestCase {
     }
 
     func test12_AchievementCelebrationAndPerksList() {
-        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS", "-pipgo-celebrate", "perfectWeek"]
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS", "-pipgo-celebrate", "perfectWeek"]
         app.launch()
         let boy = app.descendants(matching: .any)["pipgo.vaultboy"]
         XCTAssertTrue(boy.waitForExistence(timeout: 10))
@@ -204,11 +204,11 @@ final class PipGoUITests: XCTestCase {
 
     /// STATUS layout at 40 mm with the figure drawn as an outline box (no character artwork in the capture).
     func test13_StatusLayoutFigureSizeAndName() {
-        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-mask-figure", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-mask-figure", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
         app.launch()
         let figure = app.descendants(matching: .any)["pipgo.vaultboy"]
         XCTAssertTrue(figure.waitForExistence(timeout: 10))
-        XCTAssertEqual(figure.frame.height, 104, accuracy: 6, "figure about 104 pt tall at the default text size")
+        XCTAssertEqual(figure.frame.height, 100, accuracy: 6, "figure about 100 pt tall at the default text size")
         let name = app.staticTexts["pipgo.operator.name"]
         XCTAssertTrue(name.exists)
         XCTAssertEqual(name.label, "Go Decker")
@@ -232,7 +232,7 @@ final class PipGoUITests: XCTestCase {
 
     /// QUEST and RINGS each open in one tap while a ring celebration is playing.
     func test14_ShortcutsWorkDuringCelebration() {
-        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS", "-pipgo-celebrate", "moveRingClosed"]
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS", "-pipgo-celebrate", "moveRingClosed"]
         app.launch()
         let figure = app.descendants(matching: .any)["pipgo.vaultboy"]
         XCTAssertTrue(figure.waitForExistence(timeout: 10))
@@ -251,8 +251,8 @@ final class PipGoUITests: XCTestCase {
     /// Recorded by CI (simctl recordVideo) with the original stand-in figure: two walk cycles, a ring celebration
     /// that returns to the walk, then QUEST and RINGS tapped.
     func test15_RecordingScenario() throws {
-        guard ProcessInfo.processInfo.environment["PIPGO_RECORDING"] != nil || true else { return }
-        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-test-figure", "-pipgo-celebrate-in", "4", "moveRingClosed",
+        continueAfterFailure = true   // always capture the whole scenario on video
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-test-figure", "-pipgo-celebrate-in", "4", "moveRingClosed",
                                "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
         app.launch()
         let figure = app.descendants(matching: .any)["pipgo.vaultboy"]
@@ -267,7 +267,7 @@ final class PipGoUITests: XCTestCase {
         sleep(2)
         if app.buttons["Close"].exists { app.buttons["Close"].tap() } else { app.swipeDown() }
         sleep(1)
-        if !app.buttons["pipgo.shortcut.rings"].isHittable { app.terminate(); app.launchArguments = ["-pipgo-no-splash", "-pipgo-test-figure"]; app.launch(); sleep(2) }
+        if !app.buttons["pipgo.shortcut.rings"].isHittable { app.terminate(); app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-test-figure"]; app.launch(); sleep(2) }
         app.buttons["pipgo.shortcut.rings"].tap()
         sleep(2)
     }

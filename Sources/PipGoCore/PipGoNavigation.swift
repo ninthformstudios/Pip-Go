@@ -25,8 +25,10 @@ public struct PipGoDeepLink: Equatable, Sendable {
             self.init(showsClock: true)
         case "open", "":
             let tab = value("tab").flatMap(PipGoTab.init(title:))
-            let section = value("section")
-            self.init(tab: tab, section: tab.flatMap { tab in section.map { tab.restoredSection($0.uppercased()) } })
+            // Keep the requested section as given (catalog sections such as APPS are valid too); the navigator
+            // validates it against the tab's full section list and falls back to the first.
+            let section = value("section")?.uppercased()
+            self.init(tab: tab, section: tab == nil ? nil : section)
         default:
             return nil
         }

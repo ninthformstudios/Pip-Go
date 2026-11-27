@@ -11,7 +11,13 @@ final class PipGoNavigationTests: XCTestCase {
 
     func testDeepLinkFallsBackToFirstSectionAndRejectsOtherSchemes() throws {
         let link = try XCTUnwrap(PipGoDeepLink(url: URL(string: "pipgo://open?tab=MAP&section=nowhere")!))
-        XCTAssertEqual(link.section, "WORLD")
+        var state = PipGoNavigationState()
+        state.apply(link)
+        XCTAssertEqual(state.section(for: .map), "WORLD", "unknown section falls back to the first")
+        let catalog = try XCTUnwrap(PipGoDeepLink(url: URL(string: "pipgo://open?tab=stat&section=apps")!))
+        var withCatalog = PipGoNavigationState()
+        withCatalog.apply(catalog, options: ["STATUS", "APPS", "SPECIAL", "PERKS"])
+        XCTAssertEqual(withCatalog.section(for: .stat, options: ["STATUS", "APPS", "SPECIAL", "PERKS"]), "APPS", "catalog sections are reachable")
         XCTAssertNil(PipGoDeepLink(url: URL(string: "https://open?tab=map")!))
         XCTAssertNil(PipGoDeepLink(url: URL(string: "pipgo://delete")!))
         XCTAssertEqual(PipGoDeepLink(url: URL(string: "pipgo://clock")!)?.showsClock, true)
