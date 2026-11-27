@@ -161,6 +161,15 @@ if grep -q "PipGoUITests" project.yml; then
     -destination "platform=watchOS Simulator,id=$UDID" -derivedDataPath $DD CODE_SIGNING_ALLOWED=NO \
     -resultBundlePath "$OUT/uitests.xcresult"
   grep -E "Test Case .*(passed|failed)" "$OUT/uitest.log" | sed 's/^/    /' | tee -a "$SUMMARY"
+  # Screen recording of the scenario with the original stand-in figure (no character artwork).
+  xcrun simctl io "$UDID" recordVideo --codec h264 --force "$OUT/status-recording.mp4" > "$OUT/record.log" 2>&1 &
+  REC=$!
+  sleep 2
+  step "Recorded scenario (stand-in figure)" 0 uitest-recording.log -- xcodebuild test -project PipGo.xcodeproj -scheme PIP-GO \
+    -destination "platform=watchOS Simulator,id=$UDID" -derivedDataPath $DD CODE_SIGNING_ALLOWED=NO \
+    -only-testing:PipGoUITests/PipGoUITests/test15_RecordingScenario
+  kill -INT $REC 2>/dev/null; wait $REC 2>/dev/null
+  [ -s "$OUT/status-recording.mp4" ] && note "    recording: status-recording.mp4 ($(du -h "$OUT/status-recording.mp4" | cut -f1))"
 fi
 note ""
 note "Overall: $([ $FAILED = 0 ] && echo PASS || echo FAIL)"

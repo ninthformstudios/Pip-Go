@@ -22,8 +22,8 @@ struct FieldTerminal: View {
     @EnvironmentObject private var journal: FieldJournalStore
     @AppStorage("pipgo.operator.name") private var operatorName = "Go Decker"
     @AppStorage("pipgo.quest.tracked") private var trackedQuest = ""
-    /// About 116 pt for the figure and 8 pt for the name at the default text size; both follow Dynamic Type.
-    @ScaledMetric(relativeTo: .body) private var figureHeight: CGFloat = 116
+    /// About 104 pt for the figure (with the time strip below) and 8 pt for the name; both follow Dynamic Type.
+    @ScaledMetric(relativeTo: .body) private var figureHeight: CGFloat = 104
     @ScaledMetric(relativeTo: .caption2) private var nameSize: CGFloat = 8
     @State private var sheet: Destination?
     @StateObject private var motion = MotionMonitor()

@@ -66,6 +66,10 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
             if let id = PipGoAnimationID(rawValue: args[i + 1]) { queue.enqueue([id], at: .now) }
             else if let a = PipGoAchievement(rawValue: args[i + 1]) { queue.enqueue(achievements: [a], at: .now) }
         }
+        if let i = args.firstIndex(of: "-pipgo-celebrate-in"), i + 2 < args.count,
+           let seconds = Double(args[i + 1]), let id = PipGoAnimationID(rawValue: args[i + 2]) {
+            queue.enqueue([id], at: Date.now.addingTimeInterval(seconds))   // plays for 8 s, then back to the walk
+        }
         if let i = args.firstIndex(of: "-pipgo-meditate"), i + 1 < args.count, let seconds = Double(args[i + 1]) {
             startMeditation(seconds: seconds)
         }

@@ -14,6 +14,7 @@ struct VaultBoyStatus: View {
     private var art: PipGoArtwork { .artwork(for: decision.animation, ropeSession: ropeSession) }
     private var playing: Bool { decision.intensity != .staticFrame }
     private var masked: Bool { ProcessInfo.processInfo.arguments.contains("-pipgo-mask-figure") }
+    private var standIn: Bool { ProcessInfo.processInfo.arguments.contains("-pipgo-test-figure") }
     private var idle: Bool { decision.priority == 0 && !ropeSession }
     private var label: String {
         if idle { return "Vault Boy walking" }
@@ -57,6 +58,13 @@ struct VaultBoyStatus: View {
             // Layout capture without the character artwork.
             Rectangle().stroke(PipGoDesignSystem.phosphorDim, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
                 .overlay(Text("FIGURE\n\(Int(height)) pt").font(.system(size: 9)).multilineTextAlignment(.center))
+                .aspectRatio(PipGoOwnerArt.builtInWalkBox.width / PipGoOwnerArt.builtInWalkBox.height, contentMode: .fit)
+        } else if standIn {
+            // Original test dummy drawn in code, driven by the same variant timing, frame index and crop box.
+            let v = currentVariant(at: date) ?? builtIn
+            let frames = max(v.frames, 1)
+            let index = live && frames > 1 ? Int(date.timeIntervalSinceReferenceDate / v.interval) % frames : min(v.still ?? 0, frames - 1)
+            TestDummyFigure(phase: Double(index) / Double(frames), celebrating: !idle && decision.animation != .walking, label: idle ? "WALK \(index)" : art.label.uppercased())
                 .aspectRatio(PipGoOwnerArt.builtInWalkBox.width / PipGoOwnerArt.builtInWalkBox.height, contentMode: .fit)
         } else if let owner = currentVariant(at: date) {
             // Imported frames are already cropped to one shared box per animation and bottom-anchored.
@@ -153,5 +161,37 @@ struct PipGoEffectLayer: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// An original stick-figure stand-in used only for test recordings (`-pipgo-test-figure`).
+struct TestDummyFigure: View {
+    let phase: Double        // 0..<1 through the cycle
+    let celebrating: Bool
+    let label: String
+    var body: some View {
+        Canvas { ctx, size in
+            let w = size.width, h = size.height
+            let swing = sin(phase * 2 * .pi)
+            let ink = GraphicsContext.Shading.color(PipGoDesignSystem.phosphor)
+            let hip = CGPoint(x: w / 2, y: h * 0.58), neck = CGPoint(x: w / 2, y: h * 0.26)
+            ctx.stroke(Path(ellipseIn: CGRect(x: w / 2 - h * 0.08, y: h * 0.06, width: h * 0.16, height: h * 0.16)), with: ink, lineWidth: 2)
+            var body = Path(); body.move(to: neck); body.addLine(to: hip)
+            let leg = h * 0.40, arm = h * 0.26
+            func limb(_ from: CGPoint, _ angle: Double, _ length: Double) {
+                var p = Path(); p.move(to: from)
+                p.addLine(to: CGPoint(x: from.x + sin(angle) * length, y: from.y + cos(angle) * length)); body.addPath(p)
+            }
+            if celebrating {
+                let lift = abs(swing) * h * 0.05
+                limb(CGPoint(x: neck.x, y: neck.y + h * 0.04), .pi - 0.6, arm); limb(CGPoint(x: neck.x, y: neck.y + h * 0.04), .pi + 0.6, arm)
+                limb(CGPoint(x: hip.x, y: hip.y - lift), 0.25, leg); limb(CGPoint(x: hip.x, y: hip.y - lift), -0.25, leg)
+            } else {
+                limb(CGPoint(x: neck.x, y: neck.y + h * 0.04), 0.55 * swing, arm); limb(CGPoint(x: neck.x, y: neck.y + h * 0.04), -0.55 * swing, arm)
+                limb(hip, -0.45 * swing, leg); limb(hip, 0.45 * swing, leg)
+            }
+            ctx.stroke(body, with: ink, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            ctx.draw(Text(label).font(.system(size: 7)).foregroundColor(PipGoDesignSystem.phosphorDim), at: CGPoint(x: w / 2, y: h - 4))
+        }
     }
 }

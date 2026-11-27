@@ -48,7 +48,7 @@ jobs:
           set -x
           stage="$RUNNER_TEMP/evidence"
           rm -rf "$stage" && mkdir -p "$stage/screens" "$stage/apps"
-          cp ci-out/summary.md ci-out/toolchain.txt "$stage/" 2>/dev/null || true
+          cp ci-out/summary.md ci-out/toolchain.txt ci-out/status-recording.mp4 "$stage/" 2>/dev/null || true
           cp ci-out/prefs-*.txt ci-out/app-log.txt ci-out/device-app-contents.txt ci-out/openurl-*.log "$stage/" 2>/dev/null || true
           cp ci-out/screens/*.png "$stage/screens/" 2>/dev/null || true
           grep -E "Test Case .*(passed|failed)|error:" ci-out/uitest.log > "$stage/uitest-results.txt" 2>/dev/null || true

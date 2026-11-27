@@ -208,7 +208,7 @@ final class PipGoUITests: XCTestCase {
         app.launch()
         let figure = app.descendants(matching: .any)["pipgo.vaultboy"]
         XCTAssertTrue(figure.waitForExistence(timeout: 10))
-        XCTAssertEqual(figure.frame.height, 116, accuracy: 6, "figure about 116 pt tall at the default text size")
+        XCTAssertEqual(figure.frame.height, 104, accuracy: 6, "figure about 104 pt tall at the default text size")
         let name = app.staticTexts["pipgo.operator.name"]
         XCTAssertTrue(name.exists)
         XCTAssertEqual(name.label, "Go Decker")
@@ -219,7 +219,12 @@ final class PipGoUITests: XCTestCase {
         XCTAssertLessThanOrEqual(figure.frame.maxY, screen.maxY - 12, "feet fully on screen")
         XCTAssertLessThanOrEqual(name.frame.maxY, screen.maxY - 2, "name fully on screen")
         XCTAssertTrue(name.isHittable || name.frame.height > 0, "name rendered")
-        XCTAssertFalse(app.buttons["pipgo.footer.clock"].exists, "footer gives its space to the figure on STATUS")
+        XCTAssertFalse(app.buttons["pipgo.footer.clock"].exists, "full footer replaced by the time strip on STATUS")
+        let strip = app.buttons["pipgo.status.time"]
+        XCTAssertTrue(strip.exists, "centred time strip on STATUS")
+        XCTAssertEqual(strip.frame.midX, screen.midX, accuracy: 4, "time strip centred")
+        XCTAssertGreaterThan(strip.frame.minY, name.frame.maxY - 1, "time strip below the name")
+        XCTAssertLessThanOrEqual(strip.frame.maxY, screen.maxY, "time strip on screen")
         XCTAssertTrue(app.buttons["pipgo.shortcut.quest"].isHittable)
         XCTAssertTrue(app.buttons["pipgo.shortcut.rings"].isHittable)
         shot("status-layout-324x394-figure-masked")
@@ -241,5 +246,29 @@ final class PipGoUITests: XCTestCase {
         app.buttons["pipgo.shortcut.rings"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["pipgo.sheet.rings"].waitForExistence(timeout: 5)
                       || app.staticTexts["ACTIVITY · TODAY"].waitForExistence(timeout: 2), "RINGS opens today's rings")
+    }
+
+    /// Recorded by CI (simctl recordVideo) with the original stand-in figure: two walk cycles, a ring celebration
+    /// that returns to the walk, then QUEST and RINGS tapped.
+    func test15_RecordingScenario() throws {
+        guard ProcessInfo.processInfo.environment["PIPGO_RECORDING"] != nil || true else { return }
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-test-figure", "-pipgo-celebrate-in", "4", "moveRingClosed",
+                               "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        let figure = app.descendants(matching: .any)["pipgo.vaultboy"]
+        XCTAssertTrue(figure.waitForExistence(timeout: 10))
+        XCTAssertTrue(figure.label.lowercased().contains("walking"), "walk first: \(figure.label)")
+        sleep(5)                                   // > 2 walk cycles (2 × 1.2 s), then the celebration starts at 4 s
+        XCTAssertTrue(figure.label.lowercased().contains("move ring closed"), "celebration playing: \(figure.label)")
+        sleep(9)                                   // celebration lasts 8 s
+        XCTAssertTrue(figure.label.lowercased().contains("walking"), "back to the walk: \(figure.label)")
+        sleep(1)
+        app.buttons["pipgo.shortcut.quest"].tap()
+        sleep(2)
+        if app.buttons["Close"].exists { app.buttons["Close"].tap() } else { app.swipeDown() }
+        sleep(1)
+        if !app.buttons["pipgo.shortcut.rings"].isHittable { app.terminate(); app.launchArguments = ["-pipgo-no-splash", "-pipgo-test-figure"]; app.launch(); sleep(2) }
+        app.buttons["pipgo.shortcut.rings"].tap()
+        sleep(2)
     }
 }

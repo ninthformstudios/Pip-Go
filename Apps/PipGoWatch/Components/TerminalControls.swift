@@ -135,3 +135,26 @@ struct PipGoFooter: View {
             .background(PipGoDesignSystem.panelRaised, ignoresSafeAreaEdges: [])
     }
 }
+
+/// STATUS time bar: the time, centred, in the bottom band. Tap for the clock (power-off animation first).
+struct PipGoTimeStrip: View {
+    let clock: () -> Void
+    var body: some View {
+        Button(action: clock) {
+            TimelineView(.everyMinute) { now in
+                Text(now.date, format: .dateTime.hour().minute()).monospacedDigit()
+                    .font(.system(size: 14, weight: .heavy).width(.condensed))
+                    .foregroundStyle(PipGoDesignSystem.phosphor)
+                    .lineLimit(1)
+            }
+            .frame(width: 92, height: 18)
+            .background(PipGoDesignSystem.panelRaised)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+        .padding(.bottom, 2)
+        .accessibilityLabel("Open PIP-GO clock")
+        .accessibilityIdentifier("pipgo.status.time")
+    }
+}

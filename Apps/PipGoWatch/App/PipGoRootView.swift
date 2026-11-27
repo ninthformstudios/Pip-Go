@@ -63,17 +63,18 @@ struct PipGoRootView: View {
                     }
                     FieldTerminal(tab: tab, section: section)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        // STATUS uses the bottom strip the system reserves for the rounded corners: the 116 pt
-                        // figure plus the name need ~126 pt, and only ~114 pt sits above that strip on 40 mm.
-                        .ignoresSafeArea(.container, edges: tab == .stat && section == "STATUS" ? .bottom : [])
-                    // STATUS gives the footer's height to the figure; the watch's own clock stays top-right.
-                    if !(tab == .stat && section == "STATUS") {
+                    if tab == .stat && section == "STATUS" {
+                        // A slim centred time strip in the bottom band (the rounded corners only clip its ends),
+                        // leaving ~104 pt for the figure and room for the name on 40 mm.
+                        PipGoTimeStrip(clock: { powerOff() })
+                    } else {
                         PipGoFooter(clock: { powerOff() },
                                     crownTabs: crownTabs, toggleCrown: { setCrownTabs(!crownTabs) },
                                     chooser: { crownTab = tab; sheet = .sections })
                     }
                 }
                 .onAppear { syncCrown(); if crownTabs { railFocused = true } }
+                .ignoresSafeArea(.container, edges: tab == .stat && section == "STATUS" ? .bottom : [])
             }
             if let splash {
                 PipGoPowerSplash(variant: splash.variant, label: splash.label) {
