@@ -2,7 +2,7 @@
 
 Source manifest: `Testing/ci-evidence/apps/PIP-GO-health-unsigned.ipa`
 
-Files: 27 · mapped: 27 · slots in slots.json: 111 · packaged slots: 102
+Files: 27 · mapped: 27 · slots in slots.json: 111 · packaged slots: 111
 
 | File | Frames / loop | Slots | Packaged frames | Status | Plays for (first 6) |
 |---|---|---|---|---|---|

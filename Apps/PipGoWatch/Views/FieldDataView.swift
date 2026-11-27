@@ -52,11 +52,6 @@ struct FieldDataView: View {
     }
 
     @ViewBuilder private var quests: some View {
-        PipGoSelectionRow(title: "+ New quest") { page = .quest(FieldQuest()) }
-        PipGoSelectionRow(title: showFinished ? "Show active" : "Show completed",
-                    value: String(store.journal.quests.filter { ($0.completed != nil) != showFinished }.count)) {
-            showFinished.toggle()
-        }
         let items = store.journal.quests.filter { ($0.completed != nil) == showFinished }.sorted {
             if showFinished { return ($0.completed ?? .distantPast) > ($1.completed ?? .distantPast) }
             if $0.due == $1.due { return $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
@@ -79,6 +74,12 @@ struct FieldDataView: View {
         .focusable(!items.isEmpty)
         .digitalCrownRotation(crownSelection(items, current: current), from: 0, through: Double(max(items.count - 1, 0)), by: 1,
                               sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
+        // Quests first so the selected quest (title, clip, objective) is what shows on a 40 mm screen.
+        PipGoSelectionRow(title: "+ New quest") { page = .quest(FieldQuest()) }
+        PipGoSelectionRow(title: showFinished ? "Show active" : "Show completed",
+                    value: String(store.journal.quests.filter { ($0.completed != nil) != showFinished }.count)) {
+            showFinished.toggle()
+        }
         PipGoDivider()
         PipGoSelectionRow(title: "Calendar", value: "7d") { page = .agenda }
         PipGoSelectionRow(title: "Apple Reminders", value: "›") { page = .reminders }
