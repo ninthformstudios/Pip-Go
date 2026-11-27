@@ -32,6 +32,18 @@
    - **Settings › General › Return to Clock › PIP-GO › Return to App.**
 8. **Every 7 days**, repeat step 4 with the same `.ipa`. The free signing expires and PIP-GO stops opening until you re-sign. Your navigation and journal stay on the watch when you re-sign over the existing install.
 
+## Known errors and fixes (from real attempts)
+
+| Error | Meaning | Fix |
+|---|---|---|
+| `InvalidCompanionAppBundleIdentifier … expected "com.ninthformstudios.pipgo.<TEAMID>"` | The original iloader (nab138) was used; it has no Watch support | Use the **AndreySemjonov/iloader** fork |
+| `401 Unauthorized … finishMachineProvisioning` | The anisette server is an old (pre-Oct 2026) server Apple now rejects | Settings › Anisette Server › custom: `mac-ani.jkcoxson.com` (then `ani.iloader.app`, `new.ani.sidestore.io`, `ani3.stikstore.app`), Reset Anisette State |
+| `WebSocket protocol error: Connection reset` | Anisette server dropped the connection | Next server in the list; check the PC clock, VPN/antivirus |
+| `503 Service Temporarily Unavailable … GsService2` | Apple throttles after repeated sign-in attempts | Wait several hours (or until the next day), then sign in once |
+| iTunes "library created by a newer version" | Harmless; only the iTunes driver is needed | Click OK, close iTunes |
+
+Do not use Docker/local anisette servers: they are the old type and also get 401.
+
 ## If a step fails
 
 Record the exact error text and step number in `Tests/Manual/DEVICE_ACCEPTANCE.md`. Fallback paths, both experimental:

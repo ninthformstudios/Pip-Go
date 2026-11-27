@@ -1,13 +1,18 @@
-# PIP-GO
+# PIP-GO 0.7
 
-**0.5.0 editions**
-- **SwiftUI (installable):** `Apps/PipGoWatch` with the complication in `Apps/PipGoComplication`. To install without a Mac, use [INSTALL-WINDOWS.md](Editions/SwiftUI/INSTALL-WINDOWS.md) with `Testing/ci-evidence/apps/PIP-GO-unsigned.ipa`. With a Mac, use [INSTALL.md](Editions/SwiftUI/INSTALL.md).
-- **Jailbroken-watch theme (blocked: no host for S8 / watchOS 26.6.1):** [Editions/Jailbreak/README.md](Editions/Jailbreak/README.md).
-- **Native build and simulator evidence:** [Testing/TEST_RESULTS.md](Testing/TEST_RESULTS.md) and `Testing/ci-evidence/`.
+A Pip-Boy-style terminal for the 40 mm Apple Watch SE (2nd gen), watchOS 26.6.1. Personal, non-profit build.
 
-A Pip-Boy-inspired personal terminal for the 40 mm Apple Watch SE 2. PIP-GO 0.4.1 includes an in-app clock, five tabs, a catalog mapping 52 selected Apple Watch apps, and Vault Boy as the animated STATUS character. The catalog records what each integration can do.
+**Install (Windows, no Mac, $0):** [Editions/SwiftUI/INSTALL-WINDOWS.md](Editions/SwiftUI/INSTALL-WINDOWS.md) with
+`Testing/ci-evidence/apps/PIP-GO-health-unsigned.ipa` (fallback `PIP-GO-unsigned.ipa`). With a Mac: [INSTALL.md](Editions/SwiftUI/INSTALL.md).
 
-Open **PIP-GO Preview.html** on this computer for the offline demo. Select **Enter terminal → STAT → STATUS** to see Vault Boy walking. Under **Activity tools**, enable **Jump-rope timer** and start it to change his animation. [View the walking loop](<Vault Boy Preview.gif>). Other tabs have a **Modules** list. The native app uses **APPS** in its section rail. Your own app-name directory is available from INV.
+**What's in it**
+- Clock first; time visible on every screen. Five tabs (STAT, INV, DATA, MAP, RADIO) in #00E700 on #101710, touch and Crown, saved navigation, one-tap complication.
+- STAT › STATUS: walking Vault Boy (owner frames) with "Go Decker" beneath; QUEST (owner clipboard sprite) opens the tracked quest, RINGS (owner rings sprite) opens today's Activity; time strip.
+- Owner GIFs in `Design/SlotArt` (mapped by `slots.json`) play for rings, workouts, meditation, quests, SPECIAL stats, perks, achievements, calendar, map, radio, battery, night, power on/off, all 52 apps, and occasional wrist-raise surprises.
+- DATA › QUESTS: selected quest with its clip beside the title and the objective below.
+
+**Status and evidence:** [Testing/TEST_RESULTS.md](Testing/TEST_RESULTS.md), [Testing/ART_TRACE.md](Testing/ART_TRACE.md), `Testing/ci-evidence/`.
+Jailbroken-watch theme: blocked (no host for S8 / watchOS 26.6.1) — [Editions/Jailbreak/README.md](Editions/Jailbreak/README.md).
 
 [Project status](Documentation/PROJECT_STATUS.md) · [All 52 mappings](Documentation/APP_INTEGRATION_MATRIX.md) · [Test results](Testing/TEST_RESULTS.md) · [Build and Claude handoff](Handoff/CLAUDE_HANDOFF.md)
 

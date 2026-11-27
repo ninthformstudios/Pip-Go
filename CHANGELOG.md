@@ -2,6 +2,14 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.7.0 · animation pass and cleanup
+
+- STATUS: 116→~92 pt walk fitted to 40 mm with name, centred time strip, QUEST (owner clipboard) and RINGS (owner rings sprite, static) shortcuts.
+- Owner GIF pipeline: backdrop keying (24 of 27 files had opaque #333333/#AAAAAA backgrounds), shared crop box per clip, Reduce-Motion stills, 96-frame cap with loop length preserved, `slots.json` mapping for moments, achievements, quests, SPECIAL stats, perks and all 52 apps; trace report.
+- Wrist-raise surprises (1 in 4, ≥60 s, shuffle bag), quest clips beside the selected quest, journal/stat/perk celebrations, fitness achievements.
+- Fixes: deep links to catalog sections, footer/name clipping on 40 mm, quest list order and highlight, Motion prompt, Crown TAB stops.
+- Cleanup: removed unused clock/preview code and the drawn/split ring experiments (split layers parked in `Design/Sprites/layers`).
+
 ## 0.5.0 · daily-use build and native verification
 
 - First native build. Xcode 26.6 on a GitHub-hosted macOS runner builds the watchOS simulator app, the unsigned arm64 device app and the Health and Weather variants. 44 Swift core tests run on the same runner. `tools/ci-watch.sh` reproduces this on any Mac.
