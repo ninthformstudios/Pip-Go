@@ -158,7 +158,8 @@ final class PipGoUITests: XCTestCase {
             XCTAssertFalse(app.staticTexts["App catalog could not load. Reinstall this build to restore its resource."].exists,
                            "\(tabName)/\(section): catalog failed")
             if section != "STATUS" {   // STATUS gives the footer's space to the figure
-                XCTAssertTrue(app.buttons["pipgo.footer.clock"].exists, "\(tabName)/\(section): footer time missing")
+                // The deep link is applied just after launch; allow the screen to leave the previous STATUS.
+                XCTAssertTrue(app.buttons["pipgo.footer.clock"].waitForExistence(timeout: 3), "\(tabName)/\(section): footer time missing")
             }
             if section != "STATUS" { shot("section-\(tabName)-\(section)") }  // STATUS may show owner art
             app.terminate()
