@@ -1,15 +1,18 @@
-/Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:161: error: -[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders] : XCTAssertTrue failed - stat/APPS: footer time missing
-Test Case '-[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders]' failed (22.511 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test11_StopwatchRunsFromInventory]' passed (23.977 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test12_AchievementCelebrationAndPerksList]' passed (9.742 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName]' passed (5.266 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration]' passed (13.406 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test1_ClockShowsCurrentTimeOnLaunch]' passed (4.759 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (8.149 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.078 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (12.168 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (10.565 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (9.706 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test7_RingCelebrationShowsOnStatus]' passed (5.043 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test8_MeditationTimerByTouch]' passed (13.095 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test9_PowerOnSplashPlaysAndCanBeSkipped]' passed (6.373 seconds).
+/Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:162: error: -[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders] : XCTAssertTrue failed - stat/APPS: footer time missing
+Test Case '-[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders]' failed (30.943 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test11_StopwatchRunsFromInventory]' passed (23.639 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test12_AchievementCelebrationAndPerksList]' passed (9.334 seconds).
+/Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:226: error: -[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName] : XCTAssertGreaterThan failed: ("177.0") is not greater than ("180.0") - time strip below the name
+Test Case '-[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName]' failed (5.031 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration]' passed (13.283 seconds).
+/Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:260: error: -[PipGoUITests.PipGoUITests test15_RecordingScenario] : XCTAssertTrue failed - walk first: Vault Boy, sleeping, Sleep context is active
+Test Case '-[PipGoUITests.PipGoUITests test15_RecordingScenario]' failed (4.946 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test1_ClockShowsCurrentTimeOnLaunch]' passed (4.520 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (7.684 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.079 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (11.953 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (10.134 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (9.212 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test7_RingCelebrationShowsOnStatus]' passed (4.730 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test8_MeditationTimerByTouch]' passed (13.576 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test9_PowerOnSplashPlaysAndCanBeSkipped]' passed (5.972 seconds).
