@@ -1,2 +1,5 @@
+DD-companion-default/Build/Products/Release-iphoneos/PIP-GO.app/Watch/PIP-GO.app/PlugIns/*.appex: No such file or directory
+DD-companion-default/Build/Products/Release-iphoneos/PIP-GO.app/Watch/PIP-GO.app: No such file or directory
+DD-companion-default/Build/Products/Release-iphoneos/PIP-GO.app: bundle format unrecognized, invalid, or unsuitable
 --- watch app entitlements (default)
-Executable=/Users/runner/work/Pip-Go/Pip-Go/DD-companion-default/Build/Products/Release-iphoneos/PIP-GO.app/Watch/PIP-GO.app/PIP-GO
+DD-companion-default/Build/Products/Release-iphoneos/PIP-GO.app/Watch/PIP-GO.app: No such file or directory

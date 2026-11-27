@@ -1,75 +1,75 @@
-# PIP-GO watch evidence · 2026-11-27T14:43:54Z · commit fa6f4868f2a61e0eb96bf71bcc35cfa9a5a8e763
+# PIP-GO watch evidence · 2026-11-27T15:11:21Z · commit 1013096613258937d904fd4382fa56fdf3f86bd9
 - Toolchain: Xcode 26.6 Build version 17F113 
-- PASS · Swift package tests (PipGoCore, macOS host) (21s) · swift-test.log
-    	 Executed 71 tests, with 0 failures (0 unexpected) in 0.022 (0.031) seconds
+- PASS · Swift package tests (PipGoCore, macOS host) (23s) · swift-test.log
+    	 Executed 78 tests, with 0 failures (0 unexpected) in 0.024 (0.032) seconds
     ✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
-- PASS · Import owner slot art (88s) · slot-art.log
-    IMPORTED RadiantGhoulMeditationVaultboy.gif: 96 frame(s) @ 0.040s (tinted)
+- PASS · Import owner slot art (170s) · slot-art.log
+    IMPORTED RadiantGhoulMeditationVaultboy.gif: 96 frame(s) @ 0.040s, loop 3.84s, backdrop #333333 removed, box (110, 54, 412, 364), still 0 (tinted)
     SLOT achievement.calmMind30: RadiantGhoulMeditationVaultboy.gif
     SLOT achievement.calmMind7: RadiantGhoulMeditationVaultboy.gif
-    IMPORTED FeralStrengthGhoulFitnessWorkoutVaultboy.gif: 96 frame(s) @ 0.056s (tinted)
+    IMPORTED FeralStrengthGhoulFitnessWorkoutVaultboy.gif: 96 frame(s) @ 0.056s, loop 5.40s, backdrop #333333 removed, box (189, 52, 360, 334), still 50 (tinted)
     SLOT achievement.drillRoutine7: FeralStrengthGhoulFitnessWorkoutVaultboy.gif
     SLOT achievement.fieldVeteran10: FeralStrengthGhoulFitnessWorkoutVaultboy.gif
-    IMPORTED CHampionTrophyVaultboy.gif: 90 frame(s) @ 0.040s (tinted)
+    IMPORTED CHampionTrophyVaultboy.gif: 90 frame(s) @ 0.040s, loop 3.60s, backdrop #333333 removed, box (0, 53, 550, 386), still 13 (tinted)
     SLOT achievement.fieldVeteran100: CHampionTrophyVaultboy.gif
     SLOT achievement.fieldVeteran50: FeralStrengthGhoulFitnessWorkoutVaultboy.gif
-    IMPORTED EnduranceVault.gif: 96 frame(s) @ 0.040s (tinted)
+    IMPORTED EnduranceVault.gif: 96 frame(s) @ 0.040s, loop 3.84s, backdrop #333333 removed, box (210, 43, 363, 310), still 28 (tinted)
     SLOT achievement.marathonSession: EnduranceVault.gif
     SLOT achievement.overcharged: FeralStrengthGhoulFitnessWorkoutVaultboy.gif
-    IMPORTED LuckyVaultboy.gif: 83 frame(s) @ 0.040s (tinted)
+    IMPORTED LuckyVaultboy.gif: 83 frame(s) @ 0.040s, loop 3.32s, backdrop #333333 removed, box (169, 103, 333, 369), still 0 (tinted)
     SLOT achievement.perfectWeek: CHampionTrophyVaultboy.gif | LuckyVaultboy.gif
     SLOT achievement.personalBest: CHampionTrophyVaultboy.gif
     SLOT achievement.steadyMover100: EnduranceVault.gif | CHampionTrophyVaultboy.gif
     SLOT achievement.steadyMover30: EnduranceVault.gif
     SLOT achievement.steadyMover7: EnduranceVault.gif
-    IMPORTED MorningRiserVaultboy.gif: 47 frame(s) @ 0.040s (tinted)
+    IMPORTED MorningRiserVaultboy.gif: 47 frame(s) @ 0.040s, loop 1.88s, backdrop #333333 removed, box (0, 0, 540, 432), still 0 (tinted)
     SLOT achievement.upright7: MorningRiserVaultboy.gif
     SLOT achievementEarned: CHampionTrophyVaultboy.gif | LuckyVaultboy.gif
     SLOT activeMotion: EnduranceVault.gif | FeralStrengthGhoulFitnessWorkoutVaultboy.gif
     SLOT allRingsClosed: CHampionTrophyVaultboy.gif | LuckyVaultboy.gif
     SLOT app.activity: EnduranceVault.gif | CHampionTrophyVaultboy.gif | LuckyVaultboy.gif
-    IMPORTED Vaultboyemergingfromvaultsleepy.gif: 90 frame(s) @ 0.040s (tinted)
+    IMPORTED Vaultboyemergingfromvaultsleepy.gif: 90 frame(s) @ 0.040s, loop 3.60s, backdrop #333333 removed, box (0, 65, 550, 400), still 0 (tinted)
     SLOT app.alarms: Vaultboyemergingfromvaultsleepy.gif
     SLOT app.app-store: CHampionTrophyVaultboy.gif | LuckyVaultboy.gif
-    IMPORTED Comeflywithmemoonvaultboy.gif: 96 frame(s) @ 0.062s (tinted)
+    IMPORTED Comeflywithmemoonvaultboy.gif: 96 frame(s) @ 0.062s, loop 5.91s, backdrop #333333 removed, box (0, 0, 550, 400), still 37 (tinted)
     SLOT app.audiobooks: Comeflywithmemoonvaultboy.gif
-    IMPORTED StageFrightVaultBoy.gif: 96 frame(s) @ 0.086s (tinted)
+    IMPORTED StageFrightVaultBoy.gif: 96 frame(s) @ 0.086s, loop 8.25s, backdrop #333333 removed, box (152, 94, 380, 401), still 0 (tinted)
     SLOT app.blood-oxygen: StageFrightVaultBoy.gif
-    IMPORTED SmartVaultboy.gif: 96 frame(s) @ 0.040s (tinted)
+    IMPORTED SmartVaultboy.gif: 96 frame(s) @ 0.040s, loop 3.84s, backdrop #333333 removed, box (153, 51, 434, 348), still 0 (tinted)
     SLOT app.calculator: SmartVaultboy.gif
-    IMPORTED CalendarListofthingsVaultboy.gif: 90 frame(s) @ 0.040s (tinted)
+    IMPORTED CalendarListofthingsVaultboy.gif: 90 frame(s) @ 0.040s, loop 3.60s, backdrop #333333 removed, box (67, 59, 503, 355), still 6 (tinted)
     SLOT app.calendar: CalendarListofthingsVaultboy.gif
-    IMPORTED Eyeforaneyeanimation.gif: 96 frame(s) @ 0.056s (tinted)
+    IMPORTED Eyeforaneyeanimation.gif: 96 frame(s) @ 0.056s, loop 5.40s, backdrop #333333 removed, box (109, 49, 441, 373), still 0 (tinted)
     SLOT app.camera-remote: Eyeforaneyeanimation.gif
-    IMPORTED MapsVaultboy.gif: 96 frame(s) @ 0.040s (tinted)
+    IMPORTED MapsVaultboy.gif: 96 frame(s) @ 0.040s, loop 3.84s, backdrop #333333 removed, box (57, 42, 515, 378), still 0 (tinted)
     SLOT app.compass: MapsVaultboy.gif
-    IMPORTED CowboyVaultboy.gif: 96 frame(s) @ 0.042s (tinted)
+    IMPORTED CowboyVaultboy.gif: 96 frame(s) @ 0.042s, loop 4.05s, backdrop #333333 removed, box (94, 22, 431, 360), still 0 (tinted)
     SLOT app.contacts: CowboyVaultboy.gif
     SLOT app.cycle-tracking: StageFrightVaultBoy.gif
-    IMPORTED MirelurkEcologyProfessorVaultBoy.gif: 96 frame(s) @ 0.062s (tinted)
+    IMPORTED MirelurkEcologyProfessorVaultBoy.gif: 96 frame(s) @ 0.062s, loop 6.00s, backdrop #333333 removed, box (90, 58, 459, 319), still 0 (tinted)
     SLOT app.depth: MirelurkEcologyProfessorVaultBoy.gif
     SLOT app.ecg: StageFrightVaultBoy.gif
     SLOT app.find-devices: MapsVaultboy.gif
-    IMPORTED EntomologistVaultboy.gif: 90 frame(s) @ 0.040s (tinted)
+    IMPORTED EntomologistVaultboy.gif: 90 frame(s) @ 0.040s, loop 3.60s, backdrop #333333 removed, box (0, 68, 550, 318), still 2 (tinted)
     SLOT app.find-items: EntomologistVaultboy.gif
-    IMPORTED Vaultboybetrayingbackstabbingfriend.gif: 22 frame(s) @ 0.082s (tinted)
+    IMPORTED Vaultboybetrayingbackstabbingfriend.gif: 22 frame(s) @ 0.082s, loop 1.80s, backdrop #333333 removed, box (172, 100, 381, 316), still 0 (tinted)
     SLOT app.find-people: Vaultboybetrayingbackstabbingfriend.gif
     SLOT app.heart-rate: StageFrightVaultBoy.gif
-    IMPORTED Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation.gif: 78 frame(s) @ 0.040s (tinted)
+    IMPORTED Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation.gif: 78 frame(s) @ 0.040s, loop 3.12s, backdrop #333333 removed, box (86, 68, 465, 361), still 0 (tinted)
     SLOT app.home: Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation.gif
     SLOT app.mail: CalendarListofthingsVaultboy.gif
     SLOT app.maps: MapsVaultboy.gif
     SLOT app.medications: StageFrightVaultBoy.gif
-    IMPORTED GHoulBoyVaultBoy.gif: 96 frame(s) @ 0.040s (tinted)
-    IMPORTED GhoulBoyTransformVaultBoy.gif: 96 frame(s) @ 0.056s (tinted)
+    IMPORTED GHoulBoyVaultBoy.gif: 96 frame(s) @ 0.040s, loop 3.84s, backdrop #333333 removed, box (172, 91, 330, 313), still 0 (tinted)
+    IMPORTED GhoulBoyTransformVaultBoy.gif: 96 frame(s) @ 0.056s, loop 5.40s, backdrop #333333 removed, box (59, 16, 490, 384), still 63 (tinted)
     SLOT app.memoji: GHoulBoyVaultBoy.gif | GhoulBoyTransformVaultBoy.gif
-    IMPORTED NewsAlertVaultboy.gif: 96 frame(s) @ 0.040s (tinted)
+    IMPORTED NewsAlertVaultboy.gif: 96 frame(s) @ 0.040s, loop 3.84s, backdrop #333333 removed, box (12, 38, 529, 495), still 0 (tinted)
     SLOT app.messages: NewsAlertVaultboy.gif
     SLOT app.mindfulness: RadiantGhoulMeditationVaultboy.gif
     SLOT app.music: Comeflywithmemoonvaultboy.gif
     SLOT app.music-recognition: EntomologistVaultboy.gif
     SLOT app.news: NewsAlertVaultboy.gif
-    IMPORTED GhoulEcologyVaultBoyPRofessor.gif: 96 frame(s) @ 0.062s (tinted)
+    IMPORTED GhoulEcologyVaultBoyPRofessor.gif: 96 frame(s) @ 0.062s, loop 6.00s, backdrop #333333 removed, box (119, 26, 445, 321), still 0 (tinted)
     SLOT app.noise: GhoulEcologyVaultBoyPRofessor.gif
     SLOT app.notes: CalendarListofthingsVaultboy.gif
     SLOT app.now-playing: Comeflywithmemoonvaultboy.gif
@@ -82,7 +82,7 @@
     SLOT app.shortcuts: SmartVaultboy.gif
     SLOT app.siren: Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation.gif
     SLOT app.sleep: Vaultboyemergingfromvaultsleepy.gif
-    IMPORTED Vaultboydrunkanddrinkingonpileoftrash.gif: 44 frame(s) @ 0.040s (tinted)
+    IMPORTED Vaultboydrunkanddrinkingonpileoftrash.gif: 44 frame(s) @ 0.040s, loop 1.76s, backdrop #333333 removed, box (138, 17, 409, 308), still 34 (tinted)
     SLOT app.stocks: Vaultboydrunkanddrinkingonpileoftrash.gif
     SLOT app.stopwatch: MorningRiserVaultboy.gif
     SLOT app.tides: MirelurkEcologyProfessorVaultBoy.gif
@@ -90,7 +90,7 @@
     SLOT app.tips: SmartVaultboy.gif
     SLOT app.translate: SmartVaultboy.gif
     SLOT app.vitals: StageFrightVaultBoy.gif
-    IMPORTED SubDermalArmorImperviousVautboy.gif: 60 frame(s) @ 0.040s (tinted)
+    IMPORTED SubDermalArmorImperviousVautboy.gif: 60 frame(s) @ 0.040s, loop 2.40s, backdrop #333333 removed, box (12, 8, 541, 333), still 0 (tinted)
     SLOT app.voice-memos: SubDermalArmorImperviousVautboy.gif
     SLOT app.walkie-talkie: Vaultboybetrayingbackstabbingfriend.gif
     SLOT app.wallet: CHampionTrophyVaultboy.gif | LuckyVaultboy.gif
@@ -102,7 +102,7 @@
     SLOT cycling: EnduranceVault.gif
     SLOT exerciseRingClosed: EnduranceVault.gif
     SLOT idleRotation: CowboyVaultboy.gif | GhoulEcologyVaultBoyPRofessor.gif | MirelurkEcologyProfessorVaultBoy.gif | GHoulBoyVaultBoy.gif | EntomologistVaultboy.gif | Eyeforaneyeanimation.gif
-    IMPORTED Feralghoulvaultboy.gif: 90 frame(s) @ 0.040s (tinted)
+    IMPORTED Feralghoulvaultboy.gif: 90 frame(s) @ 0.040s, loop 3.60s, backdrop #333333 removed, box (198, 89, 364, 321), still 0 (tinted)
     SLOT lowBatteryWarning: GhoulBoyTransformVaultBoy.gif | GHoulBoyVaultBoy.gif | Feralghoulvaultboy.gif
     SLOT mapReading: MapsVaultboy.gif
     SLOT medical: StageFrightVaultBoy.gif
@@ -112,9 +112,18 @@
     SLOT noteRecorded: SmartVaultboy.gif
     SLOT perkEarned: CHampionTrophyVaultboy.gif | LuckyVaultboy.gif
     SLOT powerOff: Comeflywithmemoonvaultboy.gif
-    IMPORTED Enclavestartinglogoanimation.gif: 90 frame(s) @ 0.040s (tinted)
-    IMPORTED EnclavePowersuitboy.gif: 96 frame(s) @ 0.056s (tinted)
+    IMPORTED Enclavestartinglogoanimation.gif: 90 frame(s) @ 0.040s, loop 3.60s, backdrop #333333 removed, box (87, 11, 467, 388), still 61 (tinted)
+    IMPORTED EnclavePowersuitboy.gif: 96 frame(s) @ 0.056s, loop 5.40s, backdrop #333333 removed, box (42, 19, 516, 363), still 10 (tinted)
     SLOT powerOn: Enclavestartinglogoanimation.gif | EnclavePowersuitboy.gif | Vaultboyemergingfromvaultsleepy.gif
+    SLOT quest.category.errands: LuckyVaultboy.gif | Vaultboydrunkanddrinkingonpileoftrash.gif
+    SLOT quest.category.fitness: FeralStrengthGhoulFitnessWorkoutVaultboy.gif | EnduranceVault.gif
+    SLOT quest.category.health: StageFrightVaultBoy.gif | RadiantGhoulMeditationVaultboy.gif
+    SLOT quest.category.home: Vaultboyemergingfromvaultsleepy.gif | SubDermalArmorImperviousVautboy.gif
+    SLOT quest.category.social: CowboyVaultboy.gif | Vaultboybetrayingbackstabbingfriend.gif
+    SLOT quest.category.study: SmartVaultboy.gif | GhoulEcologyVaultBoyPRofessor.gif | MirelurkEcologyProfessorVaultBoy.gif
+    SLOT quest.category.travel: MapsVaultboy.gif | Comeflywithmemoonvaultboy.gif
+    SLOT quest.category.work: CalendarListofthingsVaultboy.gif
+    SLOT quest.neutral: EntomologistVaultboy.gif | Eyeforaneyeanimation.gif | GHoulBoyVaultBoy.gif | Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation.gif
     SLOT questAdded: CalendarListofthingsVaultboy.gif
     SLOT questCompleted: LuckyVaultboy.gif | CHampionTrophyVaultboy.gif
     SLOT radioTuning: NewsAlertVaultboy.gif
@@ -133,8 +142,8 @@
     SLOT statIncreased: CHampionTrophyVaultboy.gif
     SLOT strengthTraining: FeralStrengthGhoulFitnessWorkoutVaultboy.gif
     SLOT workshopCreated: EnclavePowersuitboy.gif
-    frames: 2314 images, 33.7 MB before asset compilation
-    manifest: 102 slot(s), 131 variant(s)
+    frames: 2314 images, 61.4 MB before asset compilation
+    manifest: 111 slot(s), 151 variant(s)
 - PASS · Walk report (numeric, no images) (0s) · walk-report.log
     walk: 8 frames @ 150 ms = 1.20 s per cycle; 2 cycles = 2.40 s
     union of frame bounds (23, 0, 137, 237) inside crop box (23, 0, 138, 238): OK
@@ -150,21 +159,36 @@
     consecutive alpha change: 28.9 25.1 26.8 27.0 26.7 31.3 24.5 32.2
     loop transition 7->0 change 32.2 vs mean of others 27.2: SMOOTH
 - PASS · XcodeGen default project (0s) · xcodegen.log
-- PASS · Build PIP-GO (watchOS Simulator, unsigned) (44s) · build-sim.log
+- FAIL(65) · Build PIP-GO (watchOS Simulator, unsigned) (54s) · build-sim.log
+    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/FieldDataView.swift:83:25: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    ** BUILD FAILED **
+- FAIL(65) · Build PIP-GO (watchOS device arm64, Release, unsigned) (47s) · build-device.log
+    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/FieldDataView.swift:83:25: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    ** BUILD FAILED **
+- PASS · XcodeGen health variant (0s) · xcodegen-health.log
+- FAIL(65) · Build health variant (Simulator, unsigned) (52s) · build-health.log
+    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/FieldDataView.swift:83:25: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    ** BUILD FAILED **
+- PASS · XcodeGen weather variant (0s) · xcodegen-weather.log
+- FAIL(65) · Build weather variant (Simulator, unsigned) (53s) · build-weather.log
+    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/FieldDataView.swift:83:25: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    ** BUILD FAILED **
 - PASS · Generate companion specs (0s) · companion-spec.log
 - PASS · XcodeGen companion (default) (0s) · xcodegen-companion-default.log
-- PASS · Build companion default (iOS device + embedded watchOS app, Release) (56s) · build-companion-default.log
-- PASS · Check PIP-GO-unsigned.ipa structure (1s) · check-ipa-default.log
-    sha256 10f754b2b5dbb2e39b7e91d56805ce296ac73183cfb34b0e6a855feb40376fe9  ci-out/PIP-GO-unsigned.ipa
-    size PIP-GO-unsigned.ipa:  25M · watch app  35M
+- FAIL(65) · Build companion default (iOS device + embedded watchOS app, Release) (46s) · build-companion-default.log
+    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/FieldDataView.swift:83:25: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    ** BUILD FAILED **
+- FAIL(1) · Check PIP-GO-unsigned.ipa structure (0s) · check-ipa-default.log
+    sha256 0674c5ef513b31e609954360b98560fc5771453f1cd005d30dd3605bec9e81cc  ci-out/PIP-GO-unsigned.ipa
+    size PIP-GO-unsigned.ipa: 4.0K · watch app 
 - PASS · XcodeGen companion (health) (0s) · xcodegen-companion-health.log
-- PASS · Build companion health (iOS device + embedded watchOS app, Release) (53s) · build-companion-health.log
-- PASS · Check PIP-GO-health-unsigned.ipa structure (0s) · check-ipa-health.log
-    PASS HealthKit entitlement embedded in watch app
-    sha256 036874c16dd4a72ff8ca61bc0c84e504d394e99a18d1e890ba1acc4ec024b48c  ci-out/PIP-GO-health-unsigned.ipa
-    size PIP-GO-health-unsigned.ipa:  26M · watch app  35M
-- PASS · module-registry.json bundled
-    embedded: PIP-GOComplication.appex
-- QUICK build: simulator run and UI tests skipped (start the workflow by hand with 'full', or use [full ci])
-
-Overall: PASS
+- FAIL(65) · Build companion health (iOS device + embedded watchOS app, Release) (44s) · build-companion-health.log
+    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/FieldDataView.swift:83:25: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+    ** BUILD FAILED **
+- FAIL(1) · Check PIP-GO-health-unsigned.ipa structure (0s) · check-ipa-health.log
+    FAIL HealthKit entitlement missing
+    sha256 50d214c09572b691bd1a688c608af598298bbca84aa6243100d2b21d27bf2e53  ci-out/PIP-GO-health-unsigned.ipa
+    size PIP-GO-health-unsigned.ipa: 4.0K · watch app 
+- FAIL(1) · Clip trace (0s) · trace.log
+- FAIL(1) · Event preview HTML (0s) · preview.log
+- SKIP · simulator run: no simulator app was built
