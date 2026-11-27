@@ -1,9 +1,9 @@
-# PIP-GO watch evidence · 2026-11-27T04:03:47Z · commit 72d034051654dc3a7a33801c4ff48835338329a4
+# PIP-GO watch evidence · 2026-11-27T04:19:47Z · commit f45d1133429dcac481ef716c07bf81c6f73e9c43
 - Toolchain: Xcode 26.6 Build version 17F113 
-- PASS · Swift package tests (PipGoCore, macOS host) (20s) · swift-test.log
-    	 Executed 68 tests, with 0 failures (0 unexpected) in 0.021 (0.029) seconds
+- PASS · Swift package tests (PipGoCore, macOS host) (23s) · swift-test.log
+    	 Executed 68 tests, with 0 failures (0 unexpected) in 0.024 (0.032) seconds
     ✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
-- PASS · Import owner slot art (83s) · slot-art.log
+- PASS · Import owner slot art (89s) · slot-art.log
     IMPORTED RadiantGhoulMeditationVaultboy.gif: 96 frame(s) @ 0.040s (tinted)
     SLOT achievement.calmMind30: RadiantGhoulMeditationVaultboy.gif
     SLOT achievement.calmMind7: RadiantGhoulMeditationVaultboy.gif
@@ -137,23 +137,23 @@
     consecutive alpha change: 28.9 25.1 26.8 27.0 26.7 31.3 24.5 32.2
     loop transition 7->0 change 32.2 vs mean of others 27.2: SMOOTH
 - PASS · XcodeGen default project (0s) · xcodegen.log
-- PASS · Build PIP-GO (watchOS Simulator, unsigned) (32s) · build-sim.log
-- PASS · Build PIP-GO (watchOS device arm64, Release, unsigned) (29s) · build-device.log
+- PASS · Build PIP-GO (watchOS Simulator, unsigned) (40s) · build-sim.log
+- PASS · Build PIP-GO (watchOS device arm64, Release, unsigned) (41s) · build-device.log
 - PASS · XcodeGen health variant (0s) · xcodegen-health.log
-- PASS · Build health variant (Simulator, unsigned) (26s) · build-health.log
+- PASS · Build health variant (Simulator, unsigned) (32s) · build-health.log
 - PASS · XcodeGen weather variant (0s) · xcodegen-weather.log
-- PASS · Build weather variant (Simulator, unsigned) (24s) · build-weather.log
+- PASS · Build weather variant (Simulator, unsigned) (32s) · build-weather.log
 - PASS · Generate companion specs (0s) · companion-spec.log
 - PASS · XcodeGen companion (default) (0s) · xcodegen-companion-default.log
-- PASS · Build companion default (iOS device + embedded watchOS app, Release) (37s) · build-companion-default.log
+- PASS · Build companion default (iOS device + embedded watchOS app, Release) (43s) · build-companion-default.log
 - PASS · Check PIP-GO-unsigned.ipa structure (0s) · check-ipa-default.log
-    sha256 3f8967fa946790f18b17342c291abf4a304690f1a686ab671074dfe8220fde7a  ci-out/PIP-GO-unsigned.ipa
+    sha256 aa7c8c35f38975c106383087b13bca375c6ae7163c914c4e2d86b559d23ee184  ci-out/PIP-GO-unsigned.ipa
     size PIP-GO-unsigned.ipa:  25M · watch app  34M
 - PASS · XcodeGen companion (health) (0s) · xcodegen-companion-health.log
-- PASS · Build companion health (iOS device + embedded watchOS app, Release) (35s) · build-companion-health.log
+- PASS · Build companion health (iOS device + embedded watchOS app, Release) (42s) · build-companion-health.log
 - PASS · Check PIP-GO-health-unsigned.ipa structure (0s) · check-ipa-health.log
     PASS HealthKit entitlement embedded in watch app
-    sha256 3edccfb9d3ce803283555a3de17b0158ca80cd7f8956d1c383ed8957905f51eb  ci-out/PIP-GO-health-unsigned.ipa
+    sha256 a80a005ec5b4e20babcb631c98329ee01c46f228460a0b70b7f0ed34f7bdf479  ci-out/PIP-GO-health-unsigned.ipa
     size PIP-GO-health-unsigned.ipa:  25M · watch app  35M
 - PASS · module-registry.json bundled
     embedded: PIP-GOComplication.appex
@@ -161,7 +161,7 @@
 - PASS · Install on SE 40mm simulator (5s) · install.log
 - PASS · Cold launch (1s) · launch-1.log
     screenshot: screens/01-cold-launch.png
-- FAIL(115) · simctl openurl pipgo://open?tab=inv&section=APPS (1s) · openurl-inv.log
+- FAIL(115) · simctl openurl pipgo://open?tab=inv&section=APPS (0s) · openurl-inv.log
 - PASS · Launch with -pipgo-open pipgo://open?tab=inv&section=APPS (0s) · link-inv.log
     screenshot: screens/02-link-inv-APPS.png
 - FAIL(115) · simctl openurl pipgo://open?tab=map&section=WORLD (0s) · openurl-map.log
@@ -171,7 +171,7 @@
 - PASS · Launch with -pipgo-open pipgo://open?tab=radio&section=NOW%20PLAYING (0s) · link-radio.log
     screenshot: screens/02-link-radio-NOWPLAYING.png
 - FAIL(115) · simctl openurl pipgo://open?tab=data&section=LOGS (0s) · openurl-data.log
-- PASS · Launch with -pipgo-open pipgo://open?tab=data&section=LOGS (1s) · link-data.log
+- PASS · Launch with -pipgo-open pipgo://open?tab=data&section=LOGS (0s) · link-data.log
     screenshot: screens/02-link-data-LOGS.png
 - Left PIP-GO for: com.apple.NanoSettings
     screenshot: screens/03-other-app.png
@@ -179,23 +179,25 @@
     screenshot: screens/04-warm-resume.png
 - PASS · Relaunch after terminate (0s) · launch-3.log
     screenshot: screens/05-cold-restore.png
-- FAIL(65) · UI tests on SE 40mm simulator (265s) · uitest.log
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:172: error: -[PipGoUITests.PipGoUITests test11_StopwatchRunsFromInventory] : failed - Stopwatch row in INV missing. Hierarchy: Optional(Attributes: Application, 0x104ccebc0, pid: 23535, label: 'PIP-GO' | Element subtree: |  →Application, 0x104ccebc0, pid: 23535, label: 'PIP-GO' |     Window, 0x104ccfd40, {{0.0, 0.0}, {162.0, 197.0}} |       Other, 0x104cce6c0, {{0.0, 0.0}, {162.0, 197.0}} |         Other, 0x104cce1c0, {{0.0, 0.0}, {162.0, 197.0}} |           Other, 0x104ccf980, {{0.0, 0.0}, {162.0, 197.0}} |             Other, 0x104cce800, {{5.0, 40.0}, {152.0, 25.0}}, identifier: 'pipgo.rail' |               Button, 0x104ccc640, {{5.0, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.STAT', label: 'Status' |               Button, 0x104ccf840, {{35.5, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.INV', label: 'Watch app inventory', Selected |               Button, 0x104ccf5c0, {{66.0, 40.0}, {30.0, 25.0}}, identifier: 'pipgo.tab.DATA', label: 'Quests and journal' |               Button, 0x104ccfe80, {{96.0, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.MAP', label: 'Map and navigation' |               Button, 0x104cda1c0, {{126.5, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.RADIO', label: 'Media and radio' |             ScrollView, 0x104cd6bc0, {{5.0, 67.0}, {152.0, 80.0}} |               Other, 0x104cc6f80, {{5.0, 67.0}, {152.0, 362.0}} |                 Other, 0x104cc7480, {{5.0, 67.0}, {152.0, 174.0}} |                   StaticText, 0x104cc7200, {{5.0, 67.0}, {152.0, 17.0}}, label: 'APP CATALOG, 12' |                     StaticText, 0x104cca940, {{5.0, 67.0}, {70.0, 17.0}}, label: 'APP CATALOG' |                     StaticText, 0x104cc9b80, {{143.0, 67.5}, {14.0, 16.0}}, label: '12' |                   Other, 0x104cc9a40, {{5.0, 85.0}, {152.0, 1.0}} |                   Button, 0x104cc9cc0, {{5.0, 87.0}, {152.0, 30.0}}, identifier: 'pipgo.module.alarms', label: 'Alarms' |                     StaticText, 0x104ccaa80, {{5.0, 87.0}, {152.0, 30.0}}, label: 'Alarms' |                     StaticText, 0x104ccad00, {{0.0, 0.0}, {0.0, 0.0}} |                   Button, 0x104cca6c0, {{5.0, 118.0}, {152.0, 30.0}}, identifier: 'pipgo.module.app-store', label: 'App Store' |                     StaticText, 0x104cca800, {{5.0, 118.0}, {152.0, 30.0}}, label: 'App Store' |                     StaticText, 0x104cc9900, {{0.0, 0.0}, {0.0, 0.0}} |                   Button, 0x104ccabc0, {{5.0, 149.0}, {152.0, 30.0}}, identifier: 'pipgo.module.calculator', label: 'Calculator' |                     StaticText, 0x104cb8000, {{5.0, 149.0}, {152.0, 30.0}}, label: 'Calculator' |                     StaticText, 0x104cb8140, {{0.0, 0.0}, {0.0, 0.0}} |                   Button, 0x104cb8280, {{5.0, 180.0}, {152.0, 30.0}}, identifier: 'pipgo.module.camera-remote', label: 'Camera Remote' |                     StaticText, 0x104cb83c0, {{5.0, 180.0}, {152.0, 30.0}}, label: 'Camera Remote' |                     StaticText, 0x104cb8500, {{0.0, 0.0}, {0.0, 0.0}} |                   Button, 0x104cb8640, {{5.0, 211.0}, {152.0, 30.0}}, identifier: 'pipgo.module.home', label: 'Home' |                     StaticText, 0x104cb8780, {{5.0, 211.0}, {152.0, 30.0}}, label: 'Home' |                     StaticText, 0x104cb88c0, {{0.0, 0.0}, {0.0, 0.0}} |             Button, 0x104cb8a00, {{6.8, 156.5}, {57.5, 17.0}}, identifier: 'pipgo.footer.clock', label: 'Open PIP-GO clock' |             Button, 0x104cb8b40, {{81.5, 159.1}, {35.2, 12.0}}, identifier: 'pipgo.footer.crown', label: 'Digital Crown scrolls' |               Image, 0x104cb8c80, {{81.5, 160.0}, {11.5, 10.0}}, identifier: 'digitalcrown.arrow.clockwise', label: 'digitalcrown.arrow.clockwise' |               StaticText, 0x104cb8dc0, {{81.5, 159.1}, {35.2, 12.0}}, label: 'SCR' |             Button, 0x104cb8f00, {{139.0, 161.5}, {10.0, 7.5}}, identifier: 'list.bullet', label: 'Choose section using Digital Crown' |             Other, 0x104cb9040, {{5.0, 40.0}, {152.0, 138.0}} |     Window (Main), 0x104cb9180, {{154.0, 33.5}, {6.0, 32.0}} |     Window, 0x104cb92c0, {{0.0, 0.0}, {162.0, 197.0}} |       StatusBar, 0x104cb9400, {{0.0, 0.0}, {162.0, 28.0}}
-    Test Case '-[PipGoUITests.PipGoUITests test11_StopwatchRunsFromInventory]' failed (13.335 seconds).
+- FAIL(65) · UI tests on SE 40mm simulator (188s) · uitest.log
+    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:159: error: -[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders] : XCTAssertTrue failed - stat/STATUS: footer time missing
+    Test Case '-[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders]' failed (8.910 seconds).
+    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:62: error: -[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode] : Failed to tap "pipgo.footer.crown" Button: No matches found for Elements matching predicate '"pipgo.footer.crown" IN identifiers' from input {(
+    Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' failed (7.099 seconds).
     ** TEST FAILED **
-    Test Case '-[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders]' passed (103.166 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test11_StopwatchRunsFromInventory]' failed (13.335 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test12_AchievementCelebrationAndPerksList]' passed (9.259 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName]' passed (4.900 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration]' passed (13.220 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test1_ClockShowsCurrentTimeOnLaunch]' passed (4.569 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (7.653 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.002 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (11.788 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (10.123 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (9.067 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test7_RingCelebrationShowsOnStatus]' passed (4.739 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test8_MeditationTimerByTouch]' passed (13.918 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test9_PowerOnSplashPlaysAndCanBeSkipped]' passed (5.903 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders]' failed (8.910 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test11_StopwatchRunsFromInventory]' passed (24.195 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test12_AchievementCelebrationAndPerksList]' passed (9.725 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName]' passed (4.960 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration]' passed (13.366 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test1_ClockShowsCurrentTimeOnLaunch]' passed (4.800 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (8.509 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.264 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' failed (7.099 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (10.648 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (9.365 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test7_RingCelebrationShowsOnStatus]' passed (4.666 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test8_MeditationTimerByTouch]' passed (13.225 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test9_PowerOnSplashPlaysAndCanBeSkipped]' passed (5.989 seconds).
 
 Overall: FAIL

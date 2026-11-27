@@ -1,0 +1,13 @@
+Failed to tap "pipgo.footer.crown" Button: No matches found for Elements matching predicate '"pipgo.footer.crown" IN identifiers' from input {(
+    Button, identifier: 'pipgo.tab.STAT', label: 'Status', Selected,
+    Button, identifier: 'pipgo.tab.INV', label: 'Watch app inventory',
+    Button, identifier: 'pipgo.tab.DATA', label: 'Quests and journal',
+    Button, identifier: 'pipgo.tab.MAP', label: 'Map and navigation',
+    Button, identifier: 'pipgo.tab.RADIO', label: 'Media and radio',
+    Button, identifier: 'pipgo.shortcut.quest', label: 'QUEST',
+    Button, identifier: 'pipgo.shortcut.rings', label: 'RINGS',
+    Button, label: 'Read steps today',
+    Button, identifier: 'pipgo.meditate', label: 'Meditate, ›',
+    Button, label: 'Start workout, ›',
+    Button, label: 'Activity timer, ›'
+)}
