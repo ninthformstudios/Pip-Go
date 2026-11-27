@@ -303,7 +303,7 @@ final class PipGoUITests: XCTestCase {
         shot("after-DATA-QUESTS-quest1-standin")
         sleep(3)
         let other = app.buttons["pipgo.quest.row"].firstMatch
-        for _ in 0..<4 where !(other.exists && other.isHittable) { app.scrollViews.firstMatch.swipeUp() }
+        for _ in 0..<4 where !(other.exists && other.isHittable) { selected.swipeUp() }   // scroll the quest list itself
         other.tap()
         sleep(1)
         XCTAssertNotEqual(app.staticTexts["pipgo.quest.objective"].label, firstObjective, "tapping another quest updates title, clip and objective")

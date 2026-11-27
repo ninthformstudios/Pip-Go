@@ -163,20 +163,24 @@ private struct SelectedQuestRow: View {
         Button(action: open) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .top, spacing: 4) {
+                    // Fallout 4 style: only the title carries the bright highlight; the clip plays on the dark screen.
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(quest.title).font(.system(size: 14, weight: .bold)).lineLimit(3)
-                        if tracked { Text("◆ TRACKED").font(.system(size: 9)) }
+                        Text(quest.title).font(.system(size: 13, weight: .bold)).lineLimit(3)
+                            .foregroundStyle(PipGoDesignSystem.screen)
+                            .padding(.horizontal, 3).padding(.vertical, 2)
+                            .background(PipGoDesignSystem.selection)
+                        if tracked { Text("◆ TRACKED").font(.system(size: 9)).foregroundStyle(PipGoDesignSystem.phosphorDim) }
                     }
                     Spacer(minLength: 2)
-                    QuestClipView(quest: quest)
+                    QuestClipView(quest: quest, height: 46)
                 }
-                Text(objective).font(.system(size: 11)).lineLimit(3)
+                Text(objective).font(.system(size: 11)).lineLimit(2)
+                    .foregroundStyle(PipGoDesignSystem.phosphor)
                     .accessibilityIdentifier("pipgo.quest.objective")
             }
-            .foregroundStyle(PipGoDesignSystem.screen)
-            .padding(4)
+            .padding(.vertical, 2)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(PipGoDesignSystem.selection)
+            .overlay(alignment: .leading) { Rectangle().fill(PipGoDesignSystem.phosphor).frame(width: 1) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
