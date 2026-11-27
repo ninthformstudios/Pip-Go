@@ -1,9 +1,9 @@
-# PIP-GO watch evidence · 2026-11-27T05:14:03Z · commit 0c16de834772c8b0e363b115f349356716041b65
+# PIP-GO watch evidence · 2026-11-27T05:31:31Z · commit d6e48b924ff9a9829b7725ca1df9195e58cba4ec
 - Toolchain: Xcode 26.6 Build version 17F113 
-- PASS · Swift package tests (PipGoCore, macOS host) (19s) · swift-test.log
-    	 Executed 68 tests, with 0 failures (0 unexpected) in 0.021 (0.028) seconds
+- PASS · Swift package tests (PipGoCore, macOS host) (21s) · swift-test.log
+    	 Executed 68 tests, with 0 failures (0 unexpected) in 0.024 (0.032) seconds
     ✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
-- PASS · Import owner slot art (86s) · slot-art.log
+- PASS · Import owner slot art (92s) · slot-art.log
     IMPORTED RadiantGhoulMeditationVaultboy.gif: 96 frame(s) @ 0.040s (tinted)
     SLOT achievement.calmMind30: RadiantGhoulMeditationVaultboy.gif
     SLOT achievement.calmMind7: RadiantGhoulMeditationVaultboy.gif
@@ -122,7 +122,7 @@
     SLOT strengthTraining: FeralStrengthGhoulFitnessWorkoutVaultboy.gif
     frames: 2314 images, 33.7 MB before asset compilation
     manifest: 89 slot(s), 114 variant(s)
-- PASS · Walk report (numeric, no images) (1s) · walk-report.log
+- PASS · Walk report (numeric, no images) (0s) · walk-report.log
     walk: 8 frames @ 150 ms = 1.20 s per cycle; 2 cycles = 2.40 s
     union of frame bounds (23, 0, 137, 237) inside crop box (23, 0, 138, 238): OK
     scale 0.487 pt/px -> figure 116 pt tall, 56.1 pt wide; feet bottom margin 0.5 pt
@@ -137,41 +137,41 @@
     consecutive alpha change: 28.9 25.1 26.8 27.0 26.7 31.3 24.5 32.2
     loop transition 7->0 change 32.2 vs mean of others 27.2: SMOOTH
 - PASS · XcodeGen default project (0s) · xcodegen.log
-- PASS · Build PIP-GO (watchOS Simulator, unsigned) (33s) · build-sim.log
-- PASS · Build PIP-GO (watchOS device arm64, Release, unsigned) (32s) · build-device.log
+- PASS · Build PIP-GO (watchOS Simulator, unsigned) (35s) · build-sim.log
+- PASS · Build PIP-GO (watchOS device arm64, Release, unsigned) (31s) · build-device.log
 - PASS · XcodeGen health variant (0s) · xcodegen-health.log
-- PASS · Build health variant (Simulator, unsigned) (25s) · build-health.log
+- PASS · Build health variant (Simulator, unsigned) (26s) · build-health.log
 - PASS · XcodeGen weather variant (0s) · xcodegen-weather.log
 - PASS · Build weather variant (Simulator, unsigned) (25s) · build-weather.log
-- PASS · Generate companion specs (0s) · companion-spec.log
+- PASS · Generate companion specs (1s) · companion-spec.log
 - PASS · XcodeGen companion (default) (0s) · xcodegen-companion-default.log
-- PASS · Build companion default (iOS device + embedded watchOS app, Release) (36s) · build-companion-default.log
+- PASS · Build companion default (iOS device + embedded watchOS app, Release) (37s) · build-companion-default.log
 - PASS · Check PIP-GO-unsigned.ipa structure (0s) · check-ipa-default.log
-    sha256 814d6b7833416c5ed9eed924be0e0bd17bf62f905f82a0da43e8bfdb596a9d44  ci-out/PIP-GO-unsigned.ipa
+    sha256 6b178c4a7eefb9d0289a3e8ad8cbf363a54a34ed14d31d041f79c36fa6de6bab  ci-out/PIP-GO-unsigned.ipa
     size PIP-GO-unsigned.ipa:  25M · watch app  34M
 - PASS · XcodeGen companion (health) (0s) · xcodegen-companion-health.log
-- PASS · Build companion health (iOS device + embedded watchOS app, Release) (38s) · build-companion-health.log
+- PASS · Build companion health (iOS device + embedded watchOS app, Release) (37s) · build-companion-health.log
 - PASS · Check PIP-GO-health-unsigned.ipa structure (0s) · check-ipa-health.log
     PASS HealthKit entitlement embedded in watch app
-    sha256 7ae4238465b8c5799ed4be61ee4bfc80bf09054d514beb884713a0c667daae8d  ci-out/PIP-GO-health-unsigned.ipa
+    sha256 1f2aab934f3735de97bd46ffb7a791f0e3b605c2b4fb39ec24e70885654da9cd  ci-out/PIP-GO-health-unsigned.ipa
     size PIP-GO-health-unsigned.ipa:  25M · watch app  35M
 - PASS · module-registry.json bundled
     embedded: PIP-GOComplication.appex
 - Simulator runtime: com.apple.CoreSimulator.SimRuntime.watchOS-26-5 · device type: com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-40mm-2nd-generation
 - PASS · Install on SE 40mm simulator (5s) · install.log
-- PASS · Cold launch (1s) · launch-1.log
+- PASS · Cold launch (0s) · launch-1.log
     screenshot: screens/01-cold-launch.png
 - FAIL(115) · simctl openurl pipgo://open?tab=inv&section=APPS (0s) · openurl-inv.log
-- PASS · Launch with -pipgo-open pipgo://open?tab=inv&section=APPS (1s) · link-inv.log
+- PASS · Launch with -pipgo-open pipgo://open?tab=inv&section=APPS (0s) · link-inv.log
     screenshot: screens/02-link-inv-APPS.png
-- FAIL(115) · simctl openurl pipgo://open?tab=map&section=WORLD (0s) · openurl-map.log
+- FAIL(115) · simctl openurl pipgo://open?tab=map&section=WORLD (1s) · openurl-map.log
 - PASS · Launch with -pipgo-open pipgo://open?tab=map&section=WORLD (0s) · link-map.log
     screenshot: screens/02-link-map-WORLD.png
 - FAIL(115) · simctl openurl pipgo://open?tab=radio&section=NOW%20PLAYING (0s) · openurl-radio.log
-- PASS · Launch with -pipgo-open pipgo://open?tab=radio&section=NOW%20PLAYING (1s) · link-radio.log
+- PASS · Launch with -pipgo-open pipgo://open?tab=radio&section=NOW%20PLAYING (0s) · link-radio.log
     screenshot: screens/02-link-radio-NOWPLAYING.png
 - FAIL(115) · simctl openurl pipgo://open?tab=data&section=LOGS (0s) · openurl-data.log
-- PASS · Launch with -pipgo-open pipgo://open?tab=data&section=LOGS (1s) · link-data.log
+- PASS · Launch with -pipgo-open pipgo://open?tab=data&section=LOGS (0s) · link-data.log
     screenshot: screens/02-link-data-LOGS.png
 - Left PIP-GO for: com.apple.NanoSettings
     screenshot: screens/03-other-app.png
@@ -179,29 +179,23 @@
     screenshot: screens/04-warm-resume.png
 - PASS · Relaunch after terminate (0s) · launch-3.log
     screenshot: screens/05-cold-restore.png
-- FAIL(65) · UI tests on SE 40mm simulator (329s) · uitest.log
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:268: error: -[PipGoUITests.PipGoUITests test15_RecordingScenario] : Failed to tap "Close" Button: Find single matching element. Multiple matching elements found for <XCUIElementQuery: 0x10affddb0>.
-    Test Case '-[PipGoUITests.PipGoUITests test15_RecordingScenario]' failed (23.166 seconds).
-    ** TEST FAILED **
-    Test Case '-[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders]' passed (129.930 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test11_StopwatchRunsFromInventory]' passed (22.988 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test12_AchievementCelebrationAndPerksList]' passed (9.545 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName]' passed (4.971 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration]' passed (13.352 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test15_RecordingScenario]' failed (23.166 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test1_ClockShowsCurrentTimeOnLaunch]' passed (4.603 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (7.709 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.010 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (11.964 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (10.088 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (9.234 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test7_RingCelebrationShowsOnStatus]' passed (4.638 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test8_MeditationTimerByTouch]' passed (13.488 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test9_PowerOnSplashPlaysAndCanBeSkipped]' passed (6.073 seconds).
-- FAIL(65) · Recorded scenario (stand-in figure) (37s) · uitest-recording.log
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:268: error: -[PipGoUITests.PipGoUITests test15_RecordingScenario] : Failed to tap "Close" Button: Find single matching element. Multiple matching elements found for <XCUIElementQuery: 0x107fe0280>.
-    Test Case '-[PipGoUITests.PipGoUITests test15_RecordingScenario]' failed (23.475 seconds).
-    ** TEST FAILED **
+- PASS · UI tests on SE 40mm simulator (316s) · uitest.log
+    Test Case '-[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders]' passed (126.606 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test11_StopwatchRunsFromInventory]' passed (22.527 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test12_AchievementCelebrationAndPerksList]' passed (9.696 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName]' passed (5.418 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration]' passed (13.756 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test15_RecordingScenario]' passed (28.284 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test1_ClockShowsCurrentTimeOnLaunch]' passed (4.696 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (7.740 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.118 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (11.939 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (10.263 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (9.361 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test7_RingCelebrationShowsOnStatus]' passed (4.735 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test8_MeditationTimerByTouch]' passed (13.673 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test9_PowerOnSplashPlaysAndCanBeSkipped]' passed (6.005 seconds).
+- PASS · Recorded scenario (stand-in figure) (36s) · uitest-recording.log
     recording: status-recording.mp4 (2.0M)
 
-Overall: FAIL
+Overall: PASS
