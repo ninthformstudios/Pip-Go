@@ -46,8 +46,8 @@ def frames(path, limit=None):
         seq = [seq[round(i * (len(seq) - 1) / (limit - 1))] for i in range(limit)]
     return seq, max(0.04, total / 1000 / len(seq))
 
-def process(img, tint):
-    from PIL import Image, ImageOps
+def clear_background(img):
+    from PIL import ImageOps
     img = ImageOps.exif_transpose(img).convert("RGBA")
     px = img.load()
     for y in range(img.height):            # near-white background -> transparent (keeps existing alpha)
@@ -55,19 +55,40 @@ def process(img, tint):
             r, g, b, a = px[x, y]
             if a and min(r, g, b) > 236:
                 px[x, y] = (r, g, b, 0)
-    box = img.getbbox()
+    return img
+
+def union_box(images):
+    """One crop box covering every frame (widest arm swing, longest stride), so all frames share scale and anchor."""
+    boxes = [im.getbbox() for im in images if im.getbbox()]
+    if not boxes: return None
+    return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+
+def still_index(images):
+    """Frame with the widest separation in the bottom band (feet) - the clearest stride for Reduce Motion."""
+    best, best_i = -1, 0
+    for i, im in enumerate(images):
+        a = im.getchannel("A"); bb = a.getbbox()
+        if not bb: continue
+        band = a.crop((0, max(bb[1], bb[3] - max(4, (bb[3] - bb[1]) // 8)), im.width, bb[3]))
+        cols = [x for x in range(band.width) if band.crop((x, 0, x + 1, band.height)).getbbox()]
+        span = (cols[-1] - cols[0]) if cols else 0
+        if span > best: best, best_i = span, i
+    return best_i
+
+def process(img, tint, box):
+    from PIL import Image, ImageOps
     if box: img = img.crop(box)
     scale = min(W / img.width, H / img.height)
     img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
     if tint:
+        # sRGB #00E700 lettering green: dark line art -> full #00E700, light fills -> darker shades of the same green.
         alpha = img.getchannel("A")
         lum = ImageOps.grayscale(img.convert("RGB"))
-        # dark lines -> bright phosphor, light fills -> mid phosphor, matching the tinted walk frames
-        g = lum.point(lambda v: 255 - int(v * 0.55))
-        r = g.point(lambda v: int(v * 0.25)); b = g.point(lambda v: int(v * 0.32))
-        img = Image.merge("RGBA", (r, g, b, alpha))
+        g = lum.point(lambda v: int(0xE7 * (1 - 0.55 * v / 255)))
+        zero = lum.point(lambda v: 0)
+        img = Image.merge("RGBA", (zero, g, zero, alpha))
     canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    canvas.paste(img, ((W - img.width) // 2, H - img.height), img)
+    canvas.paste(img, ((W - img.width) // 2, H - img.height), img)   # one bottom-centre anchor for every frame
     return canvas
 
 def main():
@@ -120,14 +141,17 @@ def main():
                 for f in group:
                     seq, interval = frames(f)
                     images += seq
-                images = images[:MAX_FRAMES]
+                images = [clear_background(im) for im in images[:MAX_FRAMES]]
+                box = union_box(images)
+                still = still_index(images)
                 for index, im in enumerate(images):
                     name = f"{prefix}{index}"
                     folder = OUT / f"{name}.imageset"; folder.mkdir()
-                    process(im, tint).save(folder / f"{name}.png", optimize=True)
+                    process(im, tint, box).save(folder / f"{name}.png", optimize=True)
                     (folder / "Contents.json").write_text(json.dumps({"images": [{"filename": f"{name}.png", "idiom": "universal", "scale": "2x"}],
                                                                       "info": {"author": "xcode", "version": 1}}))
-                imported[key] = {"prefix": prefix, "frames": len(images), "interval": round(interval, 4), "source": ", ".join(f.name for f in group)}
+                imported[key] = {"prefix": prefix, "frames": len(images), "interval": round(interval, 4), "still": still,
+                                 "source": ", ".join(f.name for f in group)}
                 print(f"IMPORTED {', '.join(f.name for f in group)}: {len(images)} frame(s) @ {interval:.3f}s{' (tinted)' if tint else ''}")
             out.append(imported[key])
         manifest["slots"][slot] = out

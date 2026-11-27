@@ -23,14 +23,6 @@ targets:
     deploymentTarget: "10.0"
     sources:
       - path: Apps/PipGoWatch
-        excludes:
-          - Views/PipGoStatView.swift
-          - Views/PipGoInventoryView.swift
-          - Views/PipGoDataView.swift
-          - Views/PipGoMapView.swift
-          - Views/PipGoRadioView.swift
-          - Components/PipGoMeter.swift
-          - Components/PipGoCharacterView.swift
       - path: Sources/PipGoCore
     info:
       path: Apps/PipGoWatch/Info.plist

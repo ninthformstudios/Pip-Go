@@ -1,18 +1,25 @@
 import SwiftUI
 
+/// One green, as on the Fallout 4 terminal: sRGB #00E700 lettering on #101710, with darker shades of the same
+/// green for secondary labels and dark text on the bright selected row.
 enum PipGoDesignSystem {
-    private static func rgb(_ hex: Int) -> Color {
-        Color(red: Double(hex >> 16 & 255) / 255, green: Double(hex >> 8 & 255) / 255, blue: Double(hex & 255) / 255)
+    private static func srgb(_ hex: Int) -> Color {
+        Color(.sRGB, red: Double(hex >> 16 & 255) / 255, green: Double(hex >> 8 & 255) / 255, blue: Double(hex & 255) / 255, opacity: 1)
     }
-    static let phosphor = rgb(0x18EE35)
-    static let selection = rgb(0x70FA7C)
-    static let phosphorBright = rgb(0xA3FFAC)
-    static let phosphorDim = rgb(0x79BA80)
-    static let rule = rgb(0x137C29)
-    static let warning = Color(red: 1.00, green: 0.76, blue: 0.22)
-    static let screen = rgb(0x061008)
-    static let panel = rgb(0x08120A)
-    static let panelRaised = rgb(0x123719)
+    /// Primary lettering and lines.
+    static let phosphor = srgb(0x00E700)
+    /// Highlights use the same primary green (no lighter tint).
+    static let phosphorBright = srgb(0x00E700)
+    /// Selected-row fill; text on it uses `screen`.
+    static let selection = srgb(0x00E700)
+    /// Secondary labels.
+    static let phosphorDim = srgb(0x00A800)
+    /// Tertiary labels, rules and inactive outlines.
+    static let rule = srgb(0x006E00)
+    static let warning = srgb(0xFFC238)
+    static let screen = srgb(0x101710)
+    static let panel = srgb(0x142014)
+    static let panelRaised = srgb(0x1B2E1B)
 
     static let hairline: CGFloat = 0.75
     static let cornerRadius: CGFloat = 0
@@ -32,10 +39,7 @@ struct PipGoPanelModifier: ViewModifier {
             .background(highlighted ? PipGoDesignSystem.panelRaised : PipGoDesignSystem.panel)
             .overlay(
                 RoundedRectangle(cornerRadius: PipGoDesignSystem.cornerRadius)
-                    .stroke(
-                        highlighted ? PipGoDesignSystem.phosphor : PipGoDesignSystem.phosphorDim,
-                        lineWidth: PipGoDesignSystem.hairline
-                    )
+                    .stroke(highlighted ? PipGoDesignSystem.phosphor : PipGoDesignSystem.phosphorDim, lineWidth: PipGoDesignSystem.hairline)
             )
             .clipShape(RoundedRectangle(cornerRadius: PipGoDesignSystem.cornerRadius))
     }

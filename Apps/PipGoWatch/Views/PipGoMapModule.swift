@@ -187,7 +187,7 @@ struct PipGoMapModule: View {
             if let fix = location.fix {
                 Annotation("Last fix", coordinate: fix.coordinate) {
                     Image(systemName: "location.circle.fill")
-                        .foregroundStyle(.black, PipGoDesignSystem.phosphor)
+                        .foregroundStyle(PipGoDesignSystem.screen, PipGoDesignSystem.phosphor)
                 }
             }
             if !pinName.isEmpty { Marker(pinName, coordinate: pin).tint(PipGoDesignSystem.phosphor) }

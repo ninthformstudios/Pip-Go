@@ -198,4 +198,40 @@ final class PipGoUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["pipgo.achievements.count"].waitForExistence(timeout: 10), "FITNESS list on PERKS")
         shot("perks-fitness")
     }
+
+    /// STATUS layout at 40 mm with the figure drawn as an outline box (no character artwork in the capture).
+    func test13_StatusLayoutFigureSizeAndName() {
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-mask-figure", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        let figure = app.descendants(matching: .any)["pipgo.vaultboy"]
+        XCTAssertTrue(figure.waitForExistence(timeout: 10))
+        XCTAssertEqual(figure.frame.height, 116, accuracy: 6, "figure about 116 pt tall at the default text size")
+        let name = app.staticTexts["pipgo.operator.name"]
+        XCTAssertTrue(name.exists)
+        XCTAssertEqual(name.label, "Go Decker")
+        XCTAssertGreaterThan(name.frame.minY, figure.frame.maxY - 1, "name sits beneath the figure")
+        XCTAssertEqual(name.frame.midX, figure.frame.midX, accuracy: 4, "name centred under the figure")
+        XCTAssertFalse(app.buttons["SPECIAL"].exists, "section bar hidden on STATUS")
+        XCTAssertTrue(app.buttons["pipgo.shortcut.quest"].isHittable)
+        XCTAssertTrue(app.buttons["pipgo.shortcut.rings"].isHittable)
+        shot("status-layout-324x394-figure-masked")
+    }
+
+    /// QUEST and RINGS each open in one tap while a ring celebration is playing.
+    func test14_ShortcutsWorkDuringCelebration() {
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS", "-pipgo-celebrate", "moveRingClosed"]
+        app.launch()
+        let figure = app.descendants(matching: .any)["pipgo.vaultboy"]
+        XCTAssertTrue(figure.waitForExistence(timeout: 10))
+        XCTAssertTrue(figure.label.lowercased().contains("move ring closed"), "celebration playing: \(figure.label)")
+        app.buttons["pipgo.shortcut.quest"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["pipgo.sheet.quest"].waitForExistence(timeout: 5)
+                      || app.textFields.firstMatch.waitForExistence(timeout: 2), "QUEST opens the tracked objective")
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(figure.waitForExistence(timeout: 10))
+        app.buttons["pipgo.shortcut.rings"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["pipgo.sheet.rings"].waitForExistence(timeout: 5)
+                      || app.staticTexts["ACTIVITY · TODAY"].waitForExistence(timeout: 2), "RINGS opens today's rings")
+    }
 }

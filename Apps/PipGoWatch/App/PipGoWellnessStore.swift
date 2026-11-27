@@ -108,10 +108,11 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         evaluateAchievements(at: date)
     }
 
-    private func celebrate(_ events: [PipGoAnimationID]) {
+    /// Ring closures: no PIP-GO haptic; Apple's Activity delivers its own according to the watch's settings.
+    private func celebrate(_ events: [PipGoAnimationID], haptic: Bool = false) {
         queue.prune(at: .now)
         queue.enqueue(events, at: .now)
-        WKInterfaceDevice.current().play(.success)
+        if haptic { WKInterfaceDevice.current().play(.success) }
     }
 
     // MARK: Meditation

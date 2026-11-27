@@ -132,7 +132,7 @@ private struct PerkStamp: View {
                 if earned { context.fill(badge, with: .color(PipGoDesignSystem.phosphor)) }
                 context.stroke(badge, with: .color(PipGoDesignSystem.phosphor), lineWidth: earned ? 2 : 1)
             }
-            Image(systemName: symbol).foregroundStyle(earned ? Color.black : PipGoDesignSystem.phosphor)
+            Image(systemName: symbol).foregroundStyle(earned ? PipGoDesignSystem.screen : PipGoDesignSystem.phosphor)
                 .offset(y: -2)
         }.frame(width: 38, height: 34).accessibilityHidden(true)
     }

@@ -16,9 +16,15 @@ struct FieldTerminal: View {
     @Environment(\.scenePhase) private var phase
     @AppStorage("pipgo.timer.started") private var start = 0.0
     private enum Destination: String, Identifiable {
-        case activityTimer, motionOptions
+        case activityTimer, motionOptions, quest, rings
         var id: Self { self }
     }
+    @EnvironmentObject private var journal: FieldJournalStore
+    @AppStorage("pipgo.operator.name") private var operatorName = "Go Decker"
+    @AppStorage("pipgo.quest.tracked") private var trackedQuest = ""
+    /// About 116 pt for the figure and 8 pt for the name at the default text size; both follow Dynamic Type.
+    @ScaledMetric(relativeTo: .body) private var figureHeight: CGFloat = 116
+    @ScaledMetric(relativeTo: .caption2) private var nameSize: CGFloat = 8
     @State private var sheet: Destination?
     @StateObject private var motion = MotionMonitor()
     @AppStorage("pipgo.motion.optIn") private var motionEnabled = false
@@ -56,13 +62,24 @@ struct FieldTerminal: View {
                         appInUse: !recentApp.isEmpty && tick.date.timeIntervalSince1970 < recentAppUntil,
                         reduceMotion: reduced,
                         visibility: phase == .active ? .active : .inactive))
-                    VStack(spacing: 1) {
-                        Button { sheet = .motionOptions } label: {
+                    VStack(spacing: 0) {
+                        HStack(alignment: .center, spacing: 2) {
+                            shortcut("QUEST", "list.bullet.clipboard", id: "pipgo.shortcut.quest") { sheet = .quest }
                             let item = decision.animation == .achievementEarned ? wellness.celebrationItem(at: tick.date) : nil
                             VaultBoyStatus(decision: decision, ropeSession: ropeSession,
                                            detail: item?.title ?? (decision.animation == .appInUse ? recentAppName : (decision.priority > 0 ? decision.reason : nil)),
-                                           slotOverride: item?.slot ?? (decision.animation == .appInUse ? "app." + recentApp : nil))
-                        }.frame(height: 86).buttonStyle(.plain).accessibilityHint("Configure motion tracking")
+                                           slotOverride: item?.slot ?? (decision.animation == .appInUse ? "app." + recentApp : nil),
+                                           height: figureHeight)
+                                .onLongPressGesture(minimumDuration: 0.6) { sheet = .motionOptions }
+                                .accessibilityAction(named: "Motion options") { sheet = .motionOptions }
+                            shortcut("RINGS", "circle.circle", id: "pipgo.shortcut.rings") { sheet = .rings }
+                        }
+                        Text(operatorName)
+                            .font(.system(size: nameSize, weight: .regular))
+                            .foregroundStyle(PipGoDesignSystem.phosphor)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .lineLimit(1)
+                            .accessibilityIdentifier("pipgo.operator.name")
                         HStack {
                             if charging { Image(systemName: "bolt.fill").accessibilityLabel("Charging") }
                             Text(decision.animation == .lowBatteryWarning ? "LOW PWR " + batteryLabel : "PWR " + batteryLabel)
@@ -77,6 +94,8 @@ struct FieldTerminal: View {
                                 }
                             }.buttonStyle(.plain)
                         }
+                        .font(.system(size: 10)).foregroundStyle(PipGoDesignSystem.phosphorDim)
+                        .padding(.top, 4)
                     }.onChange(of: tick.date, initial: true) { _, now in
                         wellness.checkMeditation(at: now)
                         guard now.timeIntervalSince(lastPowerRead) >= 30 else { return }
@@ -110,6 +129,12 @@ struct FieldTerminal: View {
             switch item {
             case .activityTimer:
                 UtilityModuleView(route: "stopwatch")
+            case .quest:
+                QuestEditor(draft: trackedObjective ?? FieldQuest())
+                    .environmentObject(journal)
+                    .accessibilityIdentifier("pipgo.sheet.quest")
+            case .rings:
+                TodayRingsView().accessibilityIdentifier("pipgo.sheet.rings")
             case .motionOptions:
                 VStack {
                     Toggle("Use motion for Vault Boy", isOn: $motionEnabled)
@@ -118,6 +143,29 @@ struct FieldTerminal: View {
                 }
             }
         }
+    }
+
+    /// The tracked objective: the quest last opened in DATA, otherwise the active quest due soonest.
+    private var trackedObjective: FieldQuest? {
+        let active = journal.journal.quests.filter { $0.completed == nil }
+        if let tracked = active.first(where: { $0.id.uuidString == trackedQuest }) { return tracked }
+        return active.sorted { ($0.due ?? .distantFuture, $0.title) < ($1.due ?? .distantFuture, $1.title) }.first
+    }
+
+    /// A tall tap target beside the figure; stays responsive while any animation plays.
+    private func shortcut(_ title: String, _ symbol: String, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 2) {
+                Image(systemName: symbol).font(.system(size: 14, weight: .regular))
+                Text(title).font(.system(size: 9, weight: .regular)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(PipGoDesignSystem.phosphor)
+            .frame(width: 40, height: 56)
+            .overlay(Rectangle().stroke(PipGoDesignSystem.rule, lineWidth: 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
     }
 
     private var recentAppName: String {
@@ -135,4 +183,39 @@ enum PipGoNight {
         let hour = calendar.component(.hour, from: date)
         return hour >= 23 || hour < 6
     }
+}
+
+/// RINGS shortcut: today's Activity rings in one tap.
+struct TodayRingsView: View {
+    @EnvironmentObject private var wellness: PipGoWellnessStore
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("ACTIVITY · TODAY").font(.system(size: 13, weight: .regular)).foregroundStyle(PipGoDesignSystem.phosphor)
+                PipGoDivider()
+                #if PIPGO_HEALTH
+                if let rings = wellness.rings {
+                    ring("MOVE", rings, .move, unit: "CAL")
+                    ring("EXERCISE", rings, .exercise, unit: "MIN")
+                    ring("STAND", rings, .stand, unit: "HR")
+                } else {
+                    PipGoSelectionRow(title: "Show activity rings", value: "›") { Task { await wellness.refreshHealth(requesting: true) } }
+                    if !wellness.ringStatus.isEmpty { Text(wellness.ringStatus).font(.caption2) }
+                }
+                #else
+                Text("Activity rings need the Health build of PIP-GO.").font(.caption2).foregroundStyle(PipGoDesignSystem.phosphorDim)
+                #endif
+            }
+        }
+    }
+
+    #if PIPGO_HEALTH
+    private func ring(_ name: String, _ rings: PipGoRingSnapshot, _ ring: PipGoRingSnapshot.Ring, unit: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            PipGoStatusIndicator(name: name + (rings.isClosed(ring) ? " ✓" : ""),
+                                 value: "\(Int(rings.value(ring).rounded()))/\(Int(rings.goal(ring).rounded())) \(unit)")
+            PipGoProgressBar(value: rings.fraction(ring))
+        }
+    }
+    #endif
 }

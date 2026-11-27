@@ -158,7 +158,7 @@ struct PipGoRadioModule: View {
             }
             .padding(.horizontal, 3)
             .frame(maxWidth: .infinity, minHeight: 28)
-            .foregroundStyle(selected ? .black : PipGoDesignSystem.phosphor)
+            .foregroundStyle(selected ? PipGoDesignSystem.screen : PipGoDesignSystem.phosphor)
             .background(selected ? PipGoDesignSystem.phosphor : .clear)
             .contentShape(Rectangle())
         }

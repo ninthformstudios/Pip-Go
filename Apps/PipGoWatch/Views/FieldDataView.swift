@@ -20,6 +20,7 @@ struct FieldDataView: View {
     @State private var page: FieldRecordPage?
     @State private var showFinished = false
     @State private var selectedID: UUID?
+    @AppStorage("pipgo.quest.tracked") private var trackedQuest = ""
 
     var body: some View {
         ScrollView {
@@ -67,6 +68,7 @@ struct FieldDataView: View {
                         value: item.completed != nil ? "✓" : item.due?.formatted(.dateTime.month(.abbreviated).day()) ?? "",
                         selected: item.id == (selectedID ?? items.first?.id)) {
                 selectedID = item.id
+                if item.completed == nil { trackedQuest = item.id.uuidString }
                 page = .quest(item)
             }
         }

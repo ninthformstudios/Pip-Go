@@ -43,4 +43,16 @@ final class PipGoOwnerArtTests: XCTestCase {
         let decoded = try JSONDecoder().decode(PipGoOwnerArt.self, from: Data(json.utf8))
         XCTAssertEqual(decoded.variants("powerOff").first?.frames, 12)
     }
+
+    func testStillFrameAndBuiltInWalk() {
+        let v = PipGoOwnerArt.Variant(prefix: "walk_", frames: 10, interval: 0.1, still: 6)
+        XCTAssertEqual(v.frameName(at: .now, playing: false), "walk_6")
+        XCTAssertEqual(PipGoOwnerArt.Variant(prefix: "x", frames: 3, interval: 0.1, still: 9).frameName(at: .now, playing: false), "x2", "clamped")
+        let walk = PipGoOwnerArt.builtInWalk
+        XCTAssertEqual(walk.interval, 0.15, "original export timing")
+        XCTAssertEqual(walk.frameName(at: .now, playing: false), "Walk4", "widest stride for Reduce Motion")
+        XCTAssertEqual(walk.duration, 1.2, accuracy: 0.0001)
+        let box = PipGoOwnerArt.builtInWalkBox
+        XCTAssertTrue(CGRect(origin: .zero, size: PipGoOwnerArt.builtInWalkCanvas).contains(box))
+    }
 }

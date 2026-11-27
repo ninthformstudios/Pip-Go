@@ -1,74 +1,104 @@
 import SwiftUI
 import UIKit
 
-/// Vault Boy on STATUS. Frames are the owner-supplied walk/rope sets, or an owner-supplied custom set when one
-/// exists in the asset catalog (see `PipGoArtwork.customPrefix`). Effects are original shapes drawn in code.
-/// Reduce Motion and inactive scenes draw a single still frame with no effect motion.
+/// The STATUS figure. Default idle is the walk (owner `walking` slot if mapped, otherwise the built-in Walk0-7).
+/// Every frame of an animation is drawn with one scale and one bottom-centre anchor so the figure stays steady,
+/// and no scanlines, glow or blur are drawn over it (the CRT overlay cuts a hole around `CharacterBoundsKey`).
 struct VaultBoyStatus: View {
     let decision: PipGoAnimationDecision
     let ropeSession: Bool
     var detail: String? = nil
-    /// Owner art slot to prefer over the animation's own (an achievement's or a watch app's slot).
     var slotOverride: String? = nil
+    var height: CGFloat = 116
+    @AppStorage("pipgo.idleRotation") private var idleRotation = false
     private var art: PipGoArtwork { .artwork(for: decision.animation, ropeSession: ropeSession) }
     private var playing: Bool { decision.intensity != .staticFrame }
-    private var tick: Double {
-        let owner = art.customPrefix.flatMap { OwnerArtCatalog.shared.variants($0).map(\.interval).min() } ?? art.interval
-        let base = min(art.interval, owner, OwnerArtCatalog.shared.variants(PipGoOwnerArt.idleRotation).map(\.interval).min() ?? art.interval)
-        return art.effect == .none ? base : min(base, 1.0 / 15)
-    }
+    private var masked: Bool { ProcessInfo.processInfo.arguments.contains("-pipgo-mask-figure") }
+    private var idle: Bool { decision.priority == 0 && !ropeSession }
     private var label: String {
-        if ropeSession && decision.animation == .activeMotion { return "Vault Boy · jump rope" }
-        if decision.priority == 0 { return "Vault Boy · walking" }
-        if decision.animation == .achievementEarned, let detail { return "Achievement · " + detail }
-        return "Vault Boy · " + art.label.lowercased()
+        if idle { return "Vault Boy walking" }
+        if ropeSession && decision.animation == .activeMotion { return "Vault Boy, jump rope" }
+        if decision.animation == .achievementEarned, let detail { return "Achievement, " + detail }
+        return "Vault Boy, " + art.label.lowercased() + (detail.map { ", " + $0 } ?? "")
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: tick, paused: !playing)) { frame in
+        let variant = currentVariant(at: .now)
+        TimelineView(.animation(minimumInterval: max(0.04, min(variant?.interval ?? art.interval, art.effect == .none ? 1 : 1.0 / 15)),
+                                paused: !playing)) { frame in
             let live = playing && frame.cadence == .live
-            let beat = Int(frame.date.timeIntervalSinceReferenceDate / art.interval)
-            VStack(spacing: 0) {
-                ZStack(alignment: .topTrailing) {
-                    PipGoEffectLayer(effect: art.effect, date: frame.date, live: live)
-                    character(at: frame.date, live: live, beat: beat)
-                    if let prop = art.prop {
-                        Image(systemName: prop).font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(decision.animation == .lowBatteryWarning ? PipGoDesignSystem.warning : PipGoDesignSystem.phosphorBright)
-                            .scaleEffect(art.bob && live && beat % 2 == 0 ? 1.12 : 1)
-                            .accessibilityHidden(true)
-                    }
-                }
-                Text(label).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
-                if let detail { Text(detail).font(.system(size: 9, design: .monospaced)).lineLimit(1).foregroundStyle(PipGoDesignSystem.phosphorDim) }
-            }.frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(label + (detail.map { ", " + $0 } ?? ""))
-            .accessibilityIdentifier("pipgo.vaultboy")
+            ZStack {
+                PipGoEffectLayer(effect: idle ? .none : art.effect, date: frame.date, live: live)
+                figure(at: frame.date, live: live)
+                    .frame(height: height)
+                    .anchorPreference(key: CharacterBoundsKey.self, value: .bounds) { $0 }
+            }
+            .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier("pipgo.vaultboy")
     }
 
-    /// Owner art for this moment: the slot's rotating variant, or for the default walk an idle-rotation entry.
-    private func ownerVariant(at date: Date) -> PipGoOwnerArt.Variant? {
+    /// Owner art for this moment, or nil for the built-in frames.
+    private func currentVariant(at date: Date) -> PipGoOwnerArt.Variant? {
         let catalog = OwnerArtCatalog.shared
-        if decision.priority == 0 && !ropeSession { return catalog.idleVariant(at: date) }
+        if idle {
+            if idleRotation, let v = catalog.idleVariant(at: date) { return v }
+            return catalog.variant(PipGoAnimationID.walking.rawValue, at: date)
+        }
         if let slotOverride, let v = catalog.variant(slotOverride, at: date) { return v }
         if let slot = art.customPrefix, let v = catalog.variant(slot, at: date) { return v }
-        if let slot = art.customPrefix, let n = OwnerFrames.count(for: slot) {
-            return .init(prefix: slot, frames: n, interval: art.interval)
-        }
         return nil
     }
 
-    @ViewBuilder private func character(at date: Date, live: Bool, beat: Int) -> some View {
-        let owner = ownerVariant(at: date)
-        Image(owner?.frameName(at: date, playing: live) ?? art.frameName(at: date, playing: live))
-            .resizable().interpolation(owner == nil ? .none : .high).antialiased(owner != nil).scaledToFit()
-            .colorMultiply(owner == nil ? .green : .white)
-            .offset(y: owner == nil && art.bob && live && beat % 2 == 1 ? -2 : 0)
-            .opacity(decision.animation == .sleeping && owner == nil ? 0.55 : 1)
-            .accessibilityHidden(true)
+    @ViewBuilder private func figure(at date: Date, live: Bool) -> some View {
+        if masked {
+            // Layout capture without the character artwork.
+            Rectangle().stroke(PipGoDesignSystem.phosphorDim, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                .overlay(Text("FIGURE\n\(Int(height)) pt").font(.system(size: 9)).multilineTextAlignment(.center))
+                .aspectRatio(PipGoOwnerArt.builtInWalkBox.width / PipGoOwnerArt.builtInWalkBox.height, contentMode: .fit)
+        } else if let owner = currentVariant(at: date) {
+            // Imported frames are already cropped to one shared box per animation and bottom-anchored.
+            Image(owner.frameName(at: date, playing: live))
+                .resizable().interpolation(.high).antialiased(true).scaledToFit()
+        } else {
+            BuiltInFrames(variant: builtIn, date: date, live: live)
+        }
     }
+
+    private var builtIn: PipGoOwnerArt.Variant {
+        if idle { return PipGoOwnerArt.builtInWalk }
+        return .init(prefix: art.framePrefix, frames: art.frameCount, interval: art.interval, still: art.framePrefix == "Walk" ? 4 : 0)
+    }
+}
+
+/// Draws the owner-supplied Walk/Rope frames through one fixed crop box, so every frame shares scale and anchor.
+private struct BuiltInFrames: View {
+    let variant: PipGoOwnerArt.Variant
+    let date: Date
+    let live: Bool
+
+    var body: some View {
+        let box = PipGoOwnerArt.builtInWalkBox, canvas = PipGoOwnerArt.builtInWalkCanvas
+        GeometryReader { proxy in
+            let scale = min(proxy.size.height / box.height, proxy.size.width / box.width)
+            Image(variant.frameName(at: date, playing: live))
+                .resizable().interpolation(.high).antialiased(true)
+                .colorMultiply(PipGoDesignSystem.phosphor)
+                .frame(width: canvas.width * scale, height: canvas.height * scale)
+                .offset(x: (proxy.size.width - box.width * scale) / 2 - box.minX * scale,
+                        y: proxy.size.height - box.maxY * scale)
+        }
+        .clipped()
+        .aspectRatio(box.width / box.height, contentMode: .fit)
+    }
+}
+
+/// Bounds of the figure, so the CRT texture can leave it untouched.
+struct CharacterBoundsKey: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>? = nil
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) { value = nextValue() ?? value }
 }
 
 /// Loads `owner-art.json`, written by tools/import-slot-art.py at build time.
@@ -81,19 +111,7 @@ enum OwnerArtCatalog {
     }()
 }
 
-/// Owner-supplied frame sets: images named `<prefix>0`, `<prefix>1`, … in Assets.xcassets.
-enum OwnerFrames {
-    private static var cache: [String: Int] = [:]
-    static func count(for prefix: String) -> Int? {
-        if let hit = cache[prefix] { return hit == 0 ? nil : hit }
-        var n = 0
-        while n < 24, UIImage(named: prefix + String(n)) != nil { n += 1 }
-        cache[prefix] = n
-        return n == 0 ? nil : n
-    }
-}
-
-/// Original effects drawn around the character.
+/// Original effects drawn behind the character (never over it).
 struct PipGoEffectLayer: View {
     let effect: PipGoArtEffect
     let date: Date
@@ -112,31 +130,25 @@ struct PipGoEffectLayer: View {
                     let phase = (t * 0.6 + Double(i) / 3).truncatingRemainder(dividingBy: 1)
                     let radius = r * (0.45 + 0.55 * phase)
                     let arc = Path { p in p.addArc(center: c, radius: radius, startAngle: .degrees(-90), endAngle: .degrees(-90 + 360 * min(1, phase * 1.6)), clockwise: false) }
-                    ctx.stroke(arc, with: .color(PipGoDesignSystem.phosphorBright.opacity(1 - phase)), lineWidth: 3)
+                    ctx.stroke(arc, with: .color(PipGoDesignSystem.phosphor.opacity(1 - phase)), lineWidth: 3)
                 }
             case .confetti:
                 for i in 0..<16 {
                     let seed = Double((i * 7919) % 97) / 97
-                    let x = size.width * seed
                     let fall = (t * (0.35 + seed * 0.3) + Double(i) / 16).truncatingRemainder(dividingBy: 1)
-                    let rect = CGRect(x: x + sin(t * 2 + Double(i)) * 4, y: size.height * fall - 3, width: 4, height: 4)
-                    let color = i % 3 == 0 ? PipGoDesignSystem.warning : (i % 3 == 1 ? PipGoDesignSystem.phosphorBright : PipGoDesignSystem.selection)
-                    ctx.fill(Path(rect), with: .color(color))
+                    let rect = CGRect(x: size.width * seed + sin(t * 2 + Double(i)) * 4, y: size.height * fall - 3, width: 4, height: 4)
+                    ctx.fill(Path(rect), with: .color(i % 2 == 0 ? PipGoDesignSystem.phosphor : PipGoDesignSystem.phosphorDim))
                 }
-                ctx.stroke(Path(ellipseIn: CGRect(x: c.x - r * 0.9, y: c.y - r * 0.9, width: r * 1.8, height: r * 1.8)),
-                           with: .color(PipGoDesignSystem.phosphorBright), lineWidth: 2)
             case .breathe:
                 let b = live ? PipGoMeditationTimer.breath(at: date) : 0.5
                 let radius = r * (0.55 + 0.4 * b)
-                ctx.fill(Path(ellipseIn: CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2)),
-                         with: .color(PipGoDesignSystem.phosphor.opacity(0.10 + 0.12 * b)))
                 ctx.stroke(Path(ellipseIn: CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2)),
                            with: .color(PipGoDesignSystem.phosphorDim), lineWidth: 1)
             case .pulse:
                 let phase = live ? (t * 0.8).truncatingRemainder(dividingBy: 1) : 0.5
                 let radius = r * (0.6 + 0.35 * phase)
                 ctx.stroke(Path(ellipseIn: CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2)),
-                           with: .color(PipGoDesignSystem.phosphorBright.opacity(1 - phase)), lineWidth: 2)
+                           with: .color(PipGoDesignSystem.phosphor.opacity(1 - phase)), lineWidth: 2)
             }
         }
         .allowsHitTesting(false)

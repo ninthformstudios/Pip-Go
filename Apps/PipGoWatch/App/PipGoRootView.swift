@@ -17,6 +17,8 @@ struct PipGoRootView: View {
     @AppStorage("pipgo.haptics") private var feedback = true
     @AppStorage("pipgo.crown.tabs") private var crownTabs = false
     @AppStorage("pipgo.power.animations") private var powerAnimations = true
+    @AppStorage("pipgo.operator.name") private var operatorName = "Go Decker"
+    @AppStorage("pipgo.idleRotation") private var idleRotation = false
     @AppStorage("pipgo.power.count") private var powerCount = 0
     @State private var splash: (variant: PipGoOwnerArt.Variant, label: String, after: () -> Void)?
     @State private var shownPowerOn = 0
@@ -56,7 +58,7 @@ struct PipGoRootView: View {
                             if stop.tab != tab || stop.section != section { navigate(stop.tab, stop.section) }
                         }
                         .accessibilityIdentifier("pipgo.rail")
-                    if tab.sections.count > 1 {
+                    if tab.sections.count > 1 && !(tab == .stat && section == "STATUS") {
                         PipGoSubTabBar(tab: tab, section: section) { navigate(tab, $0) }
                     }
                     FieldTerminal(tab: tab, section: section)
@@ -67,7 +69,6 @@ struct PipGoRootView: View {
                 }
                 .onAppear { syncCrown(); if crownTabs { railFocused = true } }
             }
-            if texture { PipGoCRTOverlay() }
             if let splash {
                 PipGoPowerSplash(variant: splash.variant, label: splash.label) {
                     let after = splash.after
@@ -80,6 +81,13 @@ struct PipGoRootView: View {
             guard count != shownPowerOn else { return }
             shownPowerOn = count
             play(PipGoOwnerArt.powerOn, label: "Power on") {}
+        }
+        .overlayPreferenceValue(CharacterBoundsKey.self) { anchor in
+            if texture {
+                GeometryReader { proxy in
+                    PipGoCRTOverlay(hole: navigator.clockVisible || splash != nil ? nil : anchor.map { proxy[$0] })
+                }
+            }
         }
         .padding(.horizontal, 3)
         .foregroundStyle(PipGoDesignSystem.phosphor)
@@ -104,6 +112,8 @@ struct PipGoRootView: View {
                             ForEach(PipGoReturnPolicy.allCases) { Text($0.title).tag($0) }
                         }
                         Toggle("Power on/off animations", isOn: $powerAnimations)
+                        Toggle("Rotate idle animations", isOn: $idleRotation)
+                        TextField("Name under Vault Boy", text: $operatorName)
                         Toggle("Crown changes tabs", isOn: Binding(get: { crownTabs }, set: setCrownTabs))
                         Button("Frontmost test") {
                             lifecycleRecorder.recordDiagnosticsOpened()
@@ -149,6 +159,12 @@ struct PipGoRootView: View {
 
     private func navigate(_ destination: PipGoTab, _ requested: String?) {
         let before = (tab, section)
+        var requested = requested
+        // Tapping the tab you are on steps to its next main section (STATUS → SPECIAL → PERKS → STATUS).
+        if requested == nil, destination == tab, !navigator.clockVisible {
+            let list = tab.sections
+            if let i = list.firstIndex(of: section) { requested = list[(i + 1) % list.count] } else { requested = list.first }
+        }
         withAnimation(reduced ? nil : .easeOut(duration: 0.10)) {
             navigator.open(destination, section: requested)
         }
