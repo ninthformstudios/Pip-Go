@@ -1,5 +1,18 @@
 # Verification record · PIP-GO
 
+## 0.7.0 · animation pass and cleanup
+
+Last complete CI evidence: commit 43771e8 (run 46028216599) — 78/78 unit tests, 15/16 UI tests, IPA 40 MB (watch app 49 MB), all 27 owner clips packaged, art trace clean.
+
+Changed since then, built but **not yet run on CI** (Actions minutes exhausted; run 31 failed at start):
+- DATA › QUESTS: only the selected title is highlighted, so its clip stays visible.
+- UI test 16 swipes the quest list rather than the sub-tab strip.
+- UI test 17: QUEST/RINGS shortcuts and ring accessibility values.
+- RINGS shortcut and Activity view use the owner's `FitnessRings` sprite, static (animated split parked).
+- Removed dead code (unused clock, previews, ring experiments).
+
+Next run: `workflow_dispatch` → full once minutes reset.
+
 ## 0.5.0 · first native build and simulator run
 
 Environment: GitHub-hosted `macos-26` runner (Apple silicon), Xcode 26.6 (17F113), watchOS 26.5 simulator runtime, device type **Apple Watch SE (40mm) (2nd generation)**. Script: `tools/ci-watch.sh`. Workflow: `.github/workflows/watch-build.yml`. Every push commits the evidence to `Testing/ci-evidence/`: summary, screenshots, UI-test attachments and the built app zips.
