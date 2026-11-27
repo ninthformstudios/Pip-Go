@@ -63,23 +63,34 @@ struct FieldTerminal: View {
                         reduceMotion: reduced,
                         visibility: phase == .active ? .active : .inactive))
                     VStack(spacing: 0) {
-                        HStack(alignment: .center, spacing: 2) {
-                            shortcut("QUEST", "list.bullet.clipboard", id: "pipgo.shortcut.quest") { sheet = .quest }
-                            let item = decision.animation == .achievementEarned ? wellness.celebrationItem(at: tick.date) : nil
-                            VaultBoyStatus(decision: decision, ropeSession: ropeSession,
-                                           detail: item?.title ?? (decision.animation == .appInUse ? recentAppName : (decision.priority > 0 ? decision.reason : nil)),
-                                           slotOverride: item?.slot ?? (decision.animation == .appInUse ? "app." + recentApp : nil),
-                                           height: figureHeight)
-                                .onLongPressGesture(minimumDuration: 0.6) { sheet = .motionOptions }
-                                .accessibilityAction(named: "Motion options") { sheet = .motionOptions }
-                            shortcut("RINGS", "circle.circle", id: "pipgo.shortcut.rings") { sheet = .rings }
+                        // The hero (figure + name) fills exactly the visible area above the time strip, so the
+                        // feet and the name are never clipped; the figure takes what is left after the name.
+                        GeometryReader { space in
+                            let nameLine = ceil(nameSize * 1.35)
+                            let fig = max(60, min(figureHeight, space.size.height - nameLine - 2))
+                            VStack(spacing: 0) {
+                                HStack(alignment: .center, spacing: 2) {
+                                    shortcut("QUEST", "list.bullet.clipboard", id: "pipgo.shortcut.quest") { sheet = .quest }
+                                    let item = decision.animation == .achievementEarned ? wellness.celebrationItem(at: tick.date) : nil
+                                    VaultBoyStatus(decision: decision, ropeSession: ropeSession,
+                                                   detail: item?.title ?? (decision.animation == .appInUse ? recentAppName : (decision.priority > 0 ? decision.reason : nil)),
+                                                   slotOverride: item?.slot ?? (decision.animation == .appInUse ? "app." + recentApp : nil),
+                                                   height: fig)
+                                        .onLongPressGesture(minimumDuration: 0.6) { sheet = .motionOptions }
+                                        .accessibilityAction(named: "Motion options") { sheet = .motionOptions }
+                                    shortcut("RINGS", "circle.circle", id: "pipgo.shortcut.rings") { sheet = .rings }
+                                }
+                                Text(operatorName)
+                                    .font(.system(size: nameSize, weight: .regular))
+                                    .foregroundStyle(PipGoDesignSystem.phosphor)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                                    .frame(height: nameLine)
+                                    .lineLimit(1)
+                                    .accessibilityIdentifier("pipgo.operator.name")
+                            }
+                            .frame(width: space.size.width, height: space.size.height, alignment: .top)
                         }
-                        Text(operatorName)
-                            .font(.system(size: nameSize, weight: .regular))
-                            .foregroundStyle(PipGoDesignSystem.phosphor)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .lineLimit(1)
-                            .accessibilityIdentifier("pipgo.operator.name")
+                        .containerRelativeFrame(.vertical)
                         HStack {
                             if charging { Image(systemName: "bolt.fill").accessibilityLabel("Charging") }
                             Text(decision.animation == .lowBatteryWarning ? "LOW PWR " + batteryLabel : "PWR " + batteryLabel)

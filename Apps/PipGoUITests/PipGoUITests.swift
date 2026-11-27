@@ -208,7 +208,8 @@ final class PipGoUITests: XCTestCase {
         app.launch()
         let figure = app.descendants(matching: .any)["pipgo.vaultboy"]
         XCTAssertTrue(figure.waitForExistence(timeout: 10))
-        XCTAssertEqual(figure.frame.height, 100, accuracy: 6, "figure about 100 pt tall at the default text size")
+        XCTAssertGreaterThanOrEqual(figure.frame.height, 90, "figure at least 90 pt tall at the default text size")
+        XCTAssertLessThanOrEqual(figure.frame.height, 116)
         let name = app.staticTexts["pipgo.operator.name"]
         XCTAssertTrue(name.exists)
         XCTAssertEqual(name.label, "Go Decker")
@@ -225,6 +226,9 @@ final class PipGoUITests: XCTestCase {
         XCTAssertEqual(strip.frame.midX, screen.midX, accuracy: 4, "time strip centred")
         XCTAssertGreaterThan(strip.frame.minY, name.frame.maxY - 1, "time strip below the name")
         XCTAssertLessThanOrEqual(strip.frame.maxY, screen.maxY, "time strip on screen")
+        let viewport = app.scrollViews.firstMatch.frame
+        XCTAssertLessThanOrEqual(name.frame.maxY, viewport.maxY + 0.5, "name inside the visible area (not clipped)")
+        XCTAssertLessThanOrEqual(figure.frame.maxY, viewport.maxY + 0.5, "feet inside the visible area")
         XCTAssertTrue(app.buttons["pipgo.shortcut.quest"].isHittable)
         XCTAssertTrue(app.buttons["pipgo.shortcut.rings"].isHittable)
         shot("status-layout-324x394-figure-masked")
@@ -265,7 +269,7 @@ final class PipGoUITests: XCTestCase {
         sleep(1)
         app.buttons["pipgo.shortcut.quest"].tap()
         sleep(2)
-        if app.buttons["Close"].exists { app.buttons["Close"].tap() } else { app.swipeDown() }
+        if app.buttons["Close"].firstMatch.exists { app.buttons["Close"].firstMatch.tap() } else { app.swipeDown() }
         sleep(1)
         if !app.buttons["pipgo.shortcut.rings"].isHittable { app.terminate(); app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-test-figure"]; app.launch(); sleep(2) }
         app.buttons["pipgo.shortcut.rings"].tap()
