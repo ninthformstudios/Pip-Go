@@ -1,0 +1,44 @@
+Application, 0x1064d92c0, pid: 21925, label: 'PIP-GO' <App element pid: 21925>
+  Window, 0x1064d9680, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 21925, elementOrHash.elementID: 4426083328.6>
+    Other, 0x1064d9a40, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 21925, elementOrHash.elementID: 4368638272.8>
+      Other, 0x1064da1c0, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 21925, elementOrHash.elementID: 4366920192.10>
+        Other, 0x1064d9040, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 21925, elementOrHash.elementID: 4528394752.13>
+          Other, 0x1064d8b40, {{5.0, 40.0}, {152.0, 25.0}}, identifier: 'pipgo.rail' <AX element pid: 21925, elementOrHash.elementID: 4426063360.14>
+            Button, 0x1064da800, {{5.0, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.STAT', label: 'Status' <AX element pid: 21925, elementOrHash.elementID: 4368340992.19>
+            Button, 0x1064da940, {{35.5, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.INV', label: 'Watch app inventory', Selected <AX element pid: 21925, elementOrHash.elementID: 4428772864.20>
+            Button, 0x1064d9e00, {{66.0, 40.0}, {30.0, 25.0}}, identifier: 'pipgo.tab.DATA', label: 'Quests and journal' <AX element pid: 21925, elementOrHash.elementID: 4526835200.21>
+            Button, 0x1064d9900, {{96.0, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.MAP', label: 'Map and navigation' <AX element pid: 21925, elementOrHash.elementID: 4526834176.22>
+            Button, 0x1064d8780, {{126.5, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.RADIO', label: 'Media and radio' <AX element pid: 21925, elementOrHash.elementID: 4426068480.23>
+          ScrollView, 0x1064d88c0, {{5.0, 67.0}, {152.0, 80.0}} <AX element pid: 21925, elementOrHash.elementID: 4427683840.3>
+            Other, 0x1064da440, {{5.0, 67.0}, {152.0, 362.0}} <AX element pid: 21925, elementOrHash.elementID: 4369604032.24>
+              Other, 0x1064da580, {{5.0, 67.0}, {152.0, 174.0}} <AX element pid: 21925, elementOrHash.elementID: 4526305792.27>
+                StaticText, 0x1064d8dc0, {{5.0, 67.0}, {152.0, 17.0}}, label: 'APP CATALOG, 12' <AX element pid: 21925, elementOrHash.elementID: 4426373120.28>
+                  StaticText, 0x1064dabc0, {{5.0, 67.0}, {70.0, 17.0}}, label: 'APP CATALOG' <AX element pid: 21925, elementOrHash.elementID: 4426372608.35>
+                  StaticText, 0x1064dad00, {{143.0, 67.5}, {14.0, 16.0}}, label: '12' <AX element pid: 21925, elementOrHash.elementID: 4426366976.36>
+                Other, 0x1064dae40, {{5.0, 85.0}, {152.0, 1.0}} <AX element pid: 21925, elementOrHash.elementID: 4426368512.29>
+                Button, 0x1064daf80, {{5.0, 87.0}, {152.0, 30.0}}, label: 'Alarms' <AX element pid: 21925, elementOrHash.elementID: 4426371584.30>
+                  StaticText, 0x1064db0c0, {{5.0, 87.0}, {152.0, 30.0}}, label: 'Alarms' <AX element pid: 21925, elementOrHash.elementID: 4426375680.37>
+                  StaticText, 0x1064db200, {{0.0, 0.0}, {0.0, 0.0}} <AX element pid: 21925, elementOrHash.elementID: 4426368000.38>
+                Button, 0x1064db340, {{5.0, 118.0}, {152.0, 30.0}}, label: 'App Store' <AX element pid: 21925, elementOrHash.elementID: 4426378752.31>
+                  StaticText, 0x1064db480, {{5.0, 118.0}, {152.0, 30.0}}, label: 'App Store' <AX element pid: 21925, elementOrHash.elementID: 4426375168.39>
+                  StaticText, 0x1064db5c0, {{0.0, 0.0}, {0.0, 0.0}} <AX element pid: 21925, elementOrHash.elementID: 4426382848.40>
+                Button, 0x1064db700, {{5.0, 149.0}, {152.0, 30.0}}, label: 'Calculator' <AX element pid: 21925, elementOrHash.elementID: 4426377216.32>
+                  StaticText, 0x1064db840, {{5.0, 149.0}, {152.0, 30.0}}, label: 'Calculator' <AX element pid: 21925, elementOrHash.elementID: 4426380800.41>
+                  StaticText, 0x1064db980, {{0.0, 0.0}, {0.0, 0.0}} <AX element pid: 21925, elementOrHash.elementID: 4426380288.42>
+                Button, 0x1064dbac0, {{5.0, 180.0}, {152.0, 30.0}}, label: 'Camera Remote' <AX element pid: 21925, elementOrHash.elementID: 4526297088.33>
+                  StaticText, 0x1064dbc00, {{5.0, 180.0}, {152.0, 30.0}}, label: 'Camera Remote' <AX element pid: 21925, elementOrHash.elementID: 4426376704.43>
+                  StaticText, 0x1064dbd40, {{0.0, 0.0}, {0.0, 0.0}} <AX element pid: 21925, elementOrHash.elementID: 4426370560.44>
+                Button, 0x1064dbe80, {{5.0, 211.0}, {152.0, 30.0}}, label: 'Home' <AX element pid: 21925, elementOrHash.elementID: 4526294016.34>
+                  StaticText, 0x1064c6940, {{5.0, 211.0}, {152.0, 30.0}}, label: 'Home' <AX element pid: 21925, elementOrHash.elementID: 4526300672.45>
+                  StaticText, 0x1064c8f00, {{0.0, 0.0}, {0.0, 0.0}} <AX element pid: 21925, elementOrHash.elementID: 4526299648.46>
+          Button, 0x1064cbac0, {{6.8, 156.5}, {57.5, 17.0}}, identifier: 'pipgo.footer.clock', label: 'Open PIP-GO clock' <AX element pid: 21925, elementOrHash.elementID: 4528390144.15>
+          Button, 0x1064c9e00, {{81.5, 159.1}, {35.2, 12.0}}, identifier: 'pipgo.footer.crown', label: 'Digital Crown scrolls' <AX element pid: 21925, elementOrHash.elementID: 4528392192.16>
+            Image, 0x1064c9cc0, {{81.5, 160.0}, {11.5, 10.0}}, identifier: 'digitalcrown.arrow.clockwise', label: 'digitalcrown.arrow.clockwise' <AX element pid: 21925, elementOrHash.elementID: 4528391168.25>
+            StaticText, 0x1064cbc00, {{81.5, 159.1}, {35.2, 12.0}}, label: 'SCR' <AX element pid: 21925, elementOrHash.elementID: 4528391680.26>
+          Button, 0x1064cb980, {{139.0, 161.5}, {10.0, 7.5}}, identifier: 'list.bullet', label: 'Choose section using Digital Crown' <AX element pid: 21925, elementOrHash.elementID: 4528393216.17>
+          Other, 0x1064c8c80, {{5.0, 40.0}, {152.0, 138.0}} <AX element pid: 21925, elementOrHash.elementID: 4528394240.18>
+  Window (Main), 0x1064c9f40, {{154.0, 33.5}, {6.0, 32.0}} <AX element pid: 21925, elementOrHash.elementID: 4525669376.5>
+  Window, 0x1064ca6c0, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 21925, elementOrHash.elementID: 4368763904.7>
+    StatusBar, 0x1064cc780, {{0.0, 0.0}, {162.0, 28.0}} <AX element pid: 21925, elementOrHash.elementID: 4367360000.9>
+      Other, 0x1064cc500, {{0.0, 0.0}, {162.0, 28.0}} <AX element pid: 21925, elementOrHash.elementID: 4368639168.11>
+      Other, 0x1064cdf40, {{0.0, 0.0}, {162.0, 28.0}} <AX element pid: 21925, elementOrHash.elementID: 4369822208.12>
