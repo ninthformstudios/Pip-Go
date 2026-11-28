@@ -24,7 +24,7 @@ struct PipGoRootView: View {
     @AppStorage("pipgo.operator.name") private var operatorName = "Go Decker"
     @AppStorage("pipgo.idleRotation") private var idleRotation = false
     @AppStorage("pipgo.power.count") private var powerCount = 0
-    @State private var splash: (variant: PipGoOwnerArt.Variant, label: String, after: () -> Void)?
+    @State private var splash: (variant: PipGoOwnerArt.Variant, label: String, reveal: TimeInterval, after: () -> Void)?
     @State private var shownPowerOn = 0
     @State private var sheet: ConsoleSheet?
     @State private var crownTab = PipGoTab.stat
@@ -38,7 +38,7 @@ struct PipGoRootView: View {
         ZStack {
             PipGoDesignSystem.screen.ignoresSafeArea()
             if navigator.clockVisible {
-                PipGoClock(enter: { navigator.showClock(false); click() }, settings: { sheet = .settings },
+                PipGoClock(enter: { navigator.powerOn() }, settings: { sheet = .settings },
                            open: { navigator.open($0); click() }, lastTab: tab)
             } else {
                 VStack(spacing: 2) {
@@ -69,9 +69,8 @@ struct PipGoRootView: View {
                     FieldTerminal(tab: tab, section: section)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     if tab == .stat && section == "STATUS" {
-                        // A slim centred time strip in the bottom band (the rounded corners only clip its ends),
-                        // leaving ~104 pt for the figure and room for the name on 40 mm.
-                        PipGoTimeStrip(clock: { powerOff() })
+                        // STATUS draws its own bottom strip (Current Quest left, Activity Rings right).
+                        EmptyView()
                     } else {
                         PipGoFooter(clock: { powerOff() },
                                     crownTabs: crownTabs, toggleCrown: { setCrownTabs(!crownTabs) },
@@ -81,18 +80,29 @@ struct PipGoRootView: View {
                 .onAppear { syncCrown(); if crownTabs { railFocused = true } }
                 .ignoresSafeArea(.container, edges: tab == .stat && section == "STATUS" ? .bottom : [])
             }
+            if splash == nil && navigator.bootRequests != shownPowerOn && splashAllowed {
+                PipGoPowerSplash.glass.ignoresSafeArea().zIndex(9)   // the boot's first frame is glass, never STATUS
+            }
             if let splash {
-                PipGoPowerSplash(variant: splash.variant, label: splash.label) {
+                PipGoPowerSplash(variant: splash.variant, label: splash.label, reveal: splash.reveal) {
                     let after = splash.after
-                    self.splash = nil
+                    if splash.reveal > 0 { PipGoWalkPhase.startMidStride() }   // STATUS appears mid-stride
+                    withAnimation(.easeOut(duration: 0.18)) { self.splash = nil }  // cross-fade, no black frame
                     after()
-                }.transition(.opacity)
+                }
+                .transition(.opacity)
+                .zIndex(10)
             }
         }
-        .onChange(of: navigator.powerOnRequests, initial: true) { _, count in
+        .onChange(of: navigator.bootRequests, initial: true) { _, count in
+            // Fresh launch or explicit Power on only. STATUS is already underneath, walking, when the logo ends.
             guard count != shownPowerOn else { return }
             shownPowerOn = count
-            play(PipGoOwnerArt.powerOn, label: "Power on") {}
+            boot()
+        }
+        .onChange(of: navigator.linkRequests) { _, _ in
+            // A complication or Siri link opens its destination directly, even mid-boot.
+            if splash != nil { splash = nil; PipGoWalkPhase.startMidStride() }
         }
         .overlayPreferenceValue(CharacterBoundsKey.self) { anchor in
             if texture {
@@ -167,7 +177,17 @@ struct PipGoRootView: View {
     private func play(_ slot: String, label: String, after: @escaping () -> Void) {
         guard splashAllowed, let variant = OwnerArtCatalog.shared.variant(slot, occurrence: powerCount) else { after(); return }
         powerCount += 1
-        withAnimation(.easeOut(duration: 0.15)) { splash = (variant, label, after) }
+        withAnimation(.easeOut(duration: 0.15)) { splash = (variant, label, 0, after) }
+    }
+
+    /// Phosphor reveal (0.5 s, logo held on its first frame), then the Enclave logo once at its authored speed.
+    /// Skipped (straight to STATUS) with Reduce Motion, the power-animation setting off, or no boot art imported.
+    private func boot() {
+        let art = OwnerArtCatalog.shared
+        guard splashAllowed, let logo = art.variants(PipGoOwnerArt.boot).first ?? art.variant(PipGoOwnerArt.powerOn, occurrence: 0) else {
+            PipGoWalkPhase.startMidStride(); return
+        }
+        splash = (logo, "Power on", 0.5, {})      // appears at once: the glass is the first thing on screen
     }
 
     private func powerOff() {

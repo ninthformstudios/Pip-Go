@@ -2,6 +2,19 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.7.0 · boot sequence
+
+- Boot (fresh launch, or Power on from the clock): near-black glass; a Pip-Boy green line opens vertically over 0.5 s on
+  the Enclave logo's first frame; the logo plays once at its authored speed; cross-fade straight into STAT › STATUS with
+  the walk entering mid-stride. Tap skips; Reduce Motion and the power-animation setting go straight to STATUS. The
+  system clock stays in its corner. A wrist raise, a quick relaunch after watchOS reclaims the app (< 5 min) and
+  complication links never boot; a link arriving mid-boot opens its destination at once.
+- STATUS bottom strip: the Enclave clipboard sprite (original proportions, 22 pt) fills the left half as "Current Quest";
+  the rocket rings fill the right half as "Activity Rings"; the time sits between them. The figure is centred alone.
+- Importer keeps authored speed: GIFs faster than 40 ms a frame now drop frames instead of slowing down. 16 of 27 clips
+  had played 2–33 % slow (the Enclave logo 3.6 s instead of its 2.7 s).
+- New `boot` slot (Enclavestartinglogoanimation) so the boot never rotates to another clip.
+
 ## 0.7.0 · pre-install polish
 
 - Digital Crown as a Pip-Boy dial: in DATA › QUESTS, INV › APPS, STAT › SPECIAL and the QUEST picker one detent moves the

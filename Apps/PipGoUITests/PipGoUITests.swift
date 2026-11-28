@@ -33,7 +33,7 @@ final class PipGoUITests: XCTestCase {
     /// Fresh install: STAT › STATUS first, with the figure, the operator name and a readable time.
     func test1_FreshLaunchShowsStatusWithTime() {
         launch(reset: true)
-        let time = app.buttons["pipgo.status.time"]
+        let time = app.staticTexts["pipgo.status.time"]
         XCTAssertTrue(time.waitForExistence(timeout: 10), "time strip on STATUS")
         let expected = [Date.now, Date.now.addingTimeInterval(-60)].map { $0.formatted(.dateTime.hour().minute()) }
         XCTAssertTrue(expected.contains { time.label.contains($0) }, "time shows \(time.label), expected one of \(expected)")
@@ -107,7 +107,9 @@ final class PipGoUITests: XCTestCase {
         app.launchArguments = ["-pipgo-no-splash", "-pipgo-open", "pipgo://clock"]
         app.launch()
         XCTAssertTrue(app.staticTexts["pipgo.clock.time"].waitForExistence(timeout: 10), "pipgo://clock shows the clock")
-        XCTAssertTrue(app.buttons["pipgo.clock.enter"].label.contains("DATA"), "clock remembers the saved tab")
+        XCTAssertTrue(app.buttons["pipgo.clock.enter"].label.contains("Power on"), "the clock's control is an explicit power on")
+        app.buttons["pipgo.clock.enter"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["pipgo.vaultboy"].waitForExistence(timeout: 8), "power on lands on STATUS")
     }
 
     func test7_RingCelebrationShowsOnStatus() {
@@ -145,7 +147,7 @@ final class PipGoUITests: XCTestCase {
             throw XCTSkip("No powerOn art imported in this build (Design/SlotArt/slots.json)")
         }
         splash.tap()
-        XCTAssertTrue(app.buttons["pipgo.status.time"].waitForExistence(timeout: 5), "STATUS after power-on")
+        XCTAssertTrue(app.staticTexts["pipgo.status.time"].waitForExistence(timeout: 5), "STATUS after power-on")
         XCTAssertFalse(splash.exists)
     }
 
@@ -230,12 +232,16 @@ final class PipGoUITests: XCTestCase {
         XCTAssertLessThanOrEqual(figure.frame.maxY, screen.maxY - 12, "feet fully on screen")
         XCTAssertLessThanOrEqual(name.frame.maxY, screen.maxY - 2, "name fully on screen")
         XCTAssertTrue(name.isHittable || name.frame.height > 0, "name rendered")
-        XCTAssertFalse(app.buttons["pipgo.footer.clock"].exists, "full footer replaced by the time strip on STATUS")
-        let strip = app.buttons["pipgo.status.time"]
-        XCTAssertTrue(strip.exists, "centred time strip on STATUS")
-        XCTAssertEqual(strip.frame.midX, screen.midX, accuracy: 4, "time strip centred")
-        XCTAssertGreaterThan(strip.frame.minY, name.frame.maxY - 1, "time strip below the name")
-        XCTAssertLessThanOrEqual(strip.frame.maxY, screen.maxY, "time strip on screen")
+        XCTAssertFalse(app.buttons["pipgo.footer.clock"].exists, "full footer replaced by the STATUS strip")
+        let quest = app.buttons["pipgo.shortcut.quest"], rings = app.buttons["pipgo.shortcut.rings"]
+        let time = app.staticTexts["pipgo.status.time"]
+        XCTAssertTrue(time.exists, "time in the strip")
+        XCTAssertEqual(time.frame.midX, screen.midX, accuracy: 6, "time centred")
+        XCTAssertLessThan(quest.frame.midX, screen.midX, "Current Quest on the left half")
+        XCTAssertGreaterThan(rings.frame.midX, screen.midX, "Activity Rings on the right half")
+        XCTAssertGreaterThan(quest.frame.minY, name.frame.maxY - 1, "strip below the name")
+        XCTAssertLessThanOrEqual(quest.frame.maxY, screen.maxY, "strip on screen")
+        XCTAssertEqual(figure.frame.midX, screen.midX, accuracy: 4, "figure centred")
         let viewport = app.scrollViews.firstMatch.frame
         XCTAssertLessThanOrEqual(name.frame.maxY, viewport.maxY + 0.5, "name inside the visible area (not clipped)")
         XCTAssertLessThanOrEqual(figure.frame.maxY, viewport.maxY + 0.5, "feet inside the visible area")
@@ -342,9 +348,10 @@ final class PipGoUITests: XCTestCase {
         app.launch()
         let quest = app.buttons["pipgo.shortcut.quest"], rings = app.buttons["pipgo.shortcut.rings"]
         XCTAssertTrue(quest.waitForExistence(timeout: 10))
-        XCTAssertEqual(quest.label, "Quest journal")
-        XCTAssertEqual(rings.label, "Fitness rings")
-        XCTAssertGreaterThanOrEqual(quest.frame.width, 44); XCTAssertGreaterThanOrEqual(rings.frame.height, 44)
+        XCTAssertEqual(quest.label, "Current Quest")
+        XCTAssertEqual(rings.label, "Activity Rings")
+        XCTAssertGreaterThanOrEqual(quest.frame.width, 70, "the whole left half is the Current Quest target")
+        XCTAssertGreaterThanOrEqual(rings.frame.width, 70, "the whole right half is the Activity Rings target")
         XCTAssertTrue((rings.value as? String ?? "").contains("Stand 150 percent"), "\(String(describing: rings.value))")
         rings.tap()
         let move = app.descendants(matching: .any)["pipgo.ring.move"]

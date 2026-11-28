@@ -12,8 +12,15 @@ final class PipGoNavigator: ObservableObject {
     nonisolated static let log = Logger(subsystem: "pipgo", category: "navigation")
 
     @Published private(set) var state: PipGoNavigationState
-    /// Increments on cold launch and whenever the return policy brings the clock back; the root view plays power-on.
-    @Published private(set) var powerOnRequests = 1
+    /// Each increment plays the boot (phosphor reveal + Enclave logo) and lands on STAT › STATUS. Only a fresh app
+    /// launch or an explicit Power on from the clock boots; a wrist raise resumes the current screen.
+    @Published private(set) var bootRequests = 0
+    /// Increments when a deep link (complication, Siri) arrives, so a boot in progress gives way to it at once.
+    @Published private(set) var linkRequests = 0
+    /// After a launch boot, the first activation must not also apply the return-to-clock policy.
+    private var skipReturnPolicyOnce = false
+    /// A relaunch this soon after the app was last put away is watchOS reclaiming it, not a fresh start.
+    nonisolated static let resumeWindow: TimeInterval = 5 * 60
     @Published var policy: PipGoReturnPolicy {
         didSet { defaults.set(policy.rawValue, forKey: Self.policyKey) }
     }
@@ -22,9 +29,29 @@ final class PipGoNavigator: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         self.policy = defaults.string(forKey: Self.policyKey).flatMap(PipGoReturnPolicy.init(rawValue:)) ?? .lastScreen
-        self.state = PipGoNavigationState.decode(defaults.data(forKey: Self.stateKey)) ?? Self.migrated(defaults)
+        let saved = PipGoNavigationState.decode(defaults.data(forKey: Self.stateKey))
+        self.state = saved ?? Self.migrated(defaults)
         Self.current = self
+        if Self.launchBoots(saved: saved, now: .now) {
+            bootRequests = 1
+            skipReturnPolicyOnce = true
+            mutate { $0.open(.stat, section: "STATUS", options: Self.options(for: .stat)); $0.clockVisible = false; $0.backgroundedAt = nil }
+        }
         Self.log.notice("restored tab=\(self.state.tab.title, privacy: .public) section=\(self.section, privacy: .public) clock=\(self.state.clockVisible, privacy: .public)")
+    }
+
+    /// Fresh launch: first ever, or the app was put away at least `resumeWindow` ago. A quick relaunch after a
+    /// reclaim, or after being stopped while on screen (no background time recorded), resumes instead.
+    nonisolated static func launchBoots(saved: PipGoNavigationState?, now: Date) -> Bool {
+        guard let saved else { return true }
+        guard let away = saved.backgroundedAt else { return false }
+        return now.timeIntervalSince(away) >= resumeWindow
+    }
+
+    /// Explicit Power on (the clock's power control): boot, then STAT › STATUS underneath, ready as the logo ends.
+    func powerOn() {
+        mutate { $0.open(.stat, section: "STATUS", options: Self.options(for: .stat)); $0.clockVisible = false }
+        bootRequests += 1
     }
 
     /// Reads the 0.4.1 keys once so an upgrade keeps the wearer's place.
@@ -69,14 +96,20 @@ final class PipGoNavigator: ObservableObject {
         }
         Self.log.notice("deep link \(url.absoluteString, privacy: .public)")
         mutate { $0.apply(link, options: link.tab.map(Self.options(for:))) }
+        linkRequests += 1
     }
 
     func scenePhaseChanged(from old: ScenePhase, to new: ScenePhase, at date: Date = .now) {
         switch new {
         case .active:
             var showedClock = false
-            mutate { showedClock = $0.becomeActive(at: date, policy: policy) }
-            if showedClock { powerOnRequests += 1 }
+            if skipReturnPolicyOnce {
+                skipReturnPolicyOnce = false
+                mutate { $0.backgroundedAt = nil }
+            } else {
+                // A wrist raise resumes at once: the return policy may show the clock, but never replays the boot.
+                mutate { showedClock = $0.becomeActive(at: date, policy: policy) }
+            }
             Self.log.notice("active policy=\(self.policy.rawValue, privacy: .public) clockForced=\(showedClock, privacy: .public) tab=\(self.tab.title, privacy: .public)")
         default:
             if old == .active || state.backgroundedAt == nil {

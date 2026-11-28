@@ -85,7 +85,8 @@ struct VaultBoyStatus: View {
             Image(owner.frameName(at: date, playing: live))
                 .resizable().interpolation(.high).antialiased(true).scaledToFit()
         } else {
-            BuiltInFrames(variant: builtIn, date: date, live: live)
+            // The idle walk is phased at boot so STATUS appears mid-stride (PipGoWalkPhase).
+            BuiltInFrames(variant: builtIn, date: idle ? date.addingTimeInterval(PipGoWalkPhase.offset) : date, live: live)
         }
     }
 

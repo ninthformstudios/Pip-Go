@@ -22,6 +22,8 @@ public struct PipGoOwnerArt: Codable, Equatable, Sendable {
     }
 
     public static let powerOn = "powerOn"
+    /// The boot clip (fresh launch, explicit Power on): the owner's Enclave logo animation.
+    public static let boot = "boot"
     public static let powerOff = "powerOff"
     public static let idleRotation = "idleRotation"
 

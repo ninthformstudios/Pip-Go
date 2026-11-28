@@ -44,9 +44,12 @@ def frames(path, limit=None):
     for f in ImageSequence.Iterator(img):
         seq.append(f.convert("RGBA"))
         total += f.info.get("duration", 100) or 100
+    # watchOS draws at most ~25 frames a second here (40 ms). A GIF authored faster keeps its authored speed by
+    # dropping evenly spaced frames rather than slowing every frame down (e.g. 90 × 30 ms stays 2.7 s, not 3.6 s).
+    limit = max(2, min(limit, int(total / 40)))
     if len(seq) > limit:
         seq = [seq[round(i * (len(seq) - 1) / (limit - 1))] for i in range(limit)]
-    return seq, max(0.04, total / 1000 / len(seq))
+    return seq, total / 1000 / len(seq)
 
 def border_color(img):
     """Most common colour on the frame border: the backdrop of screen-captured GIFs (e.g. #333333)."""

@@ -16,25 +16,17 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "PIP-GO Preview.html"
 amap = json.loads((ROOT / "Testing/animation-map.json").read_text())
 
-# Clip timing as the app plays it: the imported manifest when present, else the GIF's own metadata.
+# Clip timing exactly as the app plays it: tools/import-slot-art.py keeps the authored total, at most 96 frames and
+# at least 40 ms a frame (frames are dropped evenly, never slowed). Read from GIF metadata only.
 timing = {}
-manifest = ROOT / "Apps/PipGoWatch/Resources/owner-art.json"
-if manifest.exists():
-    for variants in json.loads(manifest.read_text())["slots"].values():
-        for v in variants:
-            timing[Path(v["source"]).stem] = {"frames": v["frames"], "interval": v["interval"], "source": "imported"}
-missing = [f for f in amap["files"] if f not in timing]
-if missing:
-    try:
-        from PIL import Image
-        for f in missing:
-            with Image.open(ROOT / "Design/SlotArt" / (f + ".gif")) as im:   # metadata only
-                n = getattr(im, "n_frames", 1); total = 0
-                for i in range(n):
-                    im.seek(i); total += im.info.get("duration", 100)
-                timing[f] = {"frames": min(n, 96), "interval": round(total / n / 1000, 4), "source": "gif"}
-    except ImportError:
-        for f in missing: timing[f] = {"frames": 8, "interval": 0.1, "source": "unknown"}
+from PIL import Image
+for f in amap["files"]:
+    with Image.open(ROOT / "Design/SlotArt" / (f + ".gif")) as im:
+        n = getattr(im, "n_frames", 1); total = 0
+        for i in range(n):
+            im.seek(i); total += im.info.get("duration", 100) or 100
+    frames = n if n <= 1 else min(n, 96, max(2, int(total / 40)))
+    timing[f] = {"frames": frames, "interval": round(total / 1000 / frames, 4), "source": f"authored {total} ms"}
 
 def b64(path): return "data:image/png;base64," + base64.b64encode((ROOT / path).read_bytes()).decode()
 layers = {f"{n}-{k}": b64(f"Design/Sprites/rocket-rings/{n}-{k}.png") for n in ("move", "exercise", "stand") for k in ("ring", "rocket")}
@@ -80,18 +72,31 @@ button,select{background:#0d1a0d;color:var(--g);border:1px solid var(--dim);font
 .tick.on{background:var(--g)}
 table{border-collapse:collapse;font-size:12px}td{border-bottom:1px solid #143;padding:2px 6px;vertical-align:top}
 .note{color:#9c9;font-size:12px}
+.boot{position:absolute;inset:0;background:#050805;display:none;z-index:5;cursor:pointer}
+.boot canvas{position:absolute;inset:0;width:100%;height:100%}
+.sys{position:absolute;top:12px;right:34px;font-size:15px;font-weight:700;color:#00E700;z-index:6}
+.strip{position:absolute;left:0;right:0;bottom:4px;height:68px;display:flex}
+.strip .half{flex:1;display:flex;align-items:center;cursor:pointer}
+.strip .half:hover{background:rgba(0,231,0,.06)}
+.strip .l{justify-content:flex-start;padding-left:40px}.strip .r{justify-content:flex-end;padding-right:40px}
+.strip .t{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:800;font-size:26px;pointer-events:none}
+.replay{font-size:15px;padding:8px 14px;border-width:2px}
 </style></head><body>
 <div class="watch"><div class="screen" id="screen" tabindex="0" aria-label="PIP-GO screen. Mouse wheel or arrow keys turn the Crown.">
   <div class="rail" id="rail"></div><div class="sub" id="sub"></div>
   <div class="badge" id="badge"></div>
   <div class="body" id="body"></div>
   <div class="foot" id="foot"></div><div class="mode" id="mode"></div>
+  <div class="boot" id="boot" title="Tap to skip"><canvas id="bootcv" width="324" height="394"></canvas></div>
+  <div class="sys" id="sys"></div>
 </div>
+<p><button class="replay" id="replay">⏻ Replay power-on</button> <button id="wrist">Wrist raise (no boot)</button> <button id="complication">Complication → DATA › LOGS</button></p>
+<p class="note"><label><input type="checkbox" id="rm"> Reduce Motion</label> <label><input type="checkbox" id="pa" checked> Power animations</label> <span id="bootinfo"></span></p>
 <p class="note" id="status"></p></div>
 <div class="side">
 <h1>PIP-GO preview <span class="note" id="build"></span></h1>
 <p class="note">Generated from the app's own mappings (<code>slots.json</code>, quest categories, engine priorities, 52-app registry, imported clip timing).
-The figure is an original stand-in labelled with the real clip file; your GIFs play in the watch build.
+The figure and the logo are original stand-ins labelled with the real clip file and frame, timed exactly as the app plays them; your GIFs play in the watch build.
 Mouse wheel (one notch = one Crown detent) or ↑/↓ turn the Crown; Enter taps; T toggles TAB mode; Esc closes.
 Physical Crown feel and haptics are an on-watch check.</p>
 <p>Crown ticks: <span id="ticks">0</span> <span class="tick" id="tickLamp"></span> <span class="note">(one per step; none at an end, on open or on restore)</span></p>
@@ -164,7 +169,7 @@ function seed(s){let h=7;for(const c of s) h=(h*31+c.charCodeAt(0))>>>0;return h
 function drawFigure(cv, file, t, walk){
   const c=cv.getContext("2d"), w=cv.width, h=cv.height; c.clearRect(0,0,w,h);
   const tm=walk?{frames:8,interval:0.15}:(D.timing[file]||{frames:8,interval:0.1});
-  const frame=Math.floor(t/tm.interval)%tm.frames, ph=frame/tm.frames, sw=Math.sin(ph*2*Math.PI), k=walk?0:seed(file)%5;
+  const frame=Math.floor((t+(walk?walkOffset:0))/tm.interval)%tm.frames, ph=frame/tm.frames, sw=Math.sin(ph*2*Math.PI), k=walk?0:seed(file)%5;
   c.strokeStyle="#00E700";c.lineWidth=Math.max(2,h/70);c.lineCap="round";
   const cx=w/2, head=h*0.08, neck=h*0.26, hip=h*0.58, leg=h*0.38, arm=h*0.25;
   c.beginPath();c.arc(cx,head+h*0.02,h*0.075,0,7);c.stroke();
@@ -220,27 +225,32 @@ function render(){
   const secs=TABS.find(t=>t[0]===S.tab)[2], sec=S.section[S.tab];
   $("sub").innerHTML=(S.tab==="stat"&&sec==="STATUS")?"":secs.map(s=>`<span class="${s===sec?"on":""}" data-s="${s}">${s}</span>`).join("");
   $("sub").querySelectorAll("span").forEach(x=>x.onclick=()=>{S.section[S.tab]=x.dataset.s;render();});
-  $("mode").textContent=S.tabMode?"⟲ TAB":"⟲ SCR"; anim=[];
+  $("mode").textContent=(S.tab==="stat"&&S.section.stat==="STATUS")?"":(S.tabMode?"⟲ TAB":"⟲ SCR"); anim=[];
   const ev=current(performance.now()), home=S.tab==="stat"&&S.section.stat==="STATUS"&&!S.detail;
   $("badge").style.display=ev&&home?"block":"none"; if(ev) $("badge").textContent=ev.label;
   const B=$("body"); const now=new Date();
   $("foot").innerHTML=`<span class="time">${now.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</span>`;
+  B.style.bottom="44px";
   if(S.tab==="stat"&&sec==="STATUS"){
     B.style.top="60px";
-    B.innerHTML=`<div class="hero"><div class="short" id="qBtn" title="QUEST"><img src="${D.questlog}" alt="Quest journal"></div>
-      <div style="text-align:center"><canvas id="fig" width="130" height="206"></canvas><div class="clipname" id="figname">built-in walk</div></div>
-      <div class="short" id="rBtn" title="RINGS"><canvas id="rings" width="152" height="152"></canvas></div></div><div class="name">Go Decker</div>`;
+    B.style.bottom="76px";
+    B.innerHTML=`<div class="hero" style="justify-content:center"><div style="text-align:center"><canvas id="fig" width="140" height="222"></canvas><div class="clipname" id="figname">built-in walk</div></div></div><div class="name">Go Decker</div>`;
+    $("foot").innerHTML=`<div class="strip"><div class="half l" id="qBtn" role="button" aria-label="Current Quest"><img src="${D.questlog}" alt="" style="height:44px;width:auto"></div>
+      <div class="half r" id="rBtn" role="button" aria-label="Activity Rings"><canvas id="rings" width="96" height="96" style="width:48px;height:48px"></canvas></div>
+      <div class="t">${new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</div></div>`;
     anim.push(t=>{const e=current(performance.now());drawFigure($("fig"),e?e.file:null,t,!e);$("figname").textContent=e?e.file:"built-in walk";if(!e) $("badge").style.display="none";});
     drawRings($("rings"),RINGS);
-    $("qBtn").onclick=()=>{S.tab="data";S.section.data="QUESTS";if(S.tracked!=null){S.sel.QUESTS=S.tracked;S.detail="quest:"+S.tracked;}render();};
+    $("qBtn").onclick=()=>{S.tab="data";S.section.data="QUESTS";if(S.tracked!=null){S.sel.QUESTS=S.tracked;S.detail="quest:"+S.tracked;}else S.detail="picker";render();};
     $("rBtn").onclick=()=>{S.detail="rings";render();};
-    if(S.detail==="rings"){B.innerHTML=`<div style="text-align:center">ACTIVITY · TODAY<br><canvas id="rings2" width="220" height="220"></canvas></div>`+
+    if(S.detail==="rings"){B.style.bottom="44px";$("foot").innerHTML="";B.innerHTML=`<div style="text-align:center">ACTIVITY · TODAY<br><canvas id="rings2" width="220" height="220"></canvas></div>`+
       ["MOVE","EXERCISE","STAND"].map((n,i)=>`<div class="row"><span>${n}</span><span>${Math.round(RINGS[i]*100)}%</span></div>`).join("");drawRings($("rings2"),RINGS);}
   } else {
     B.style.top="84px";
     const items=menuItems();
     if(S.tab==="data"&&sec==="QUESTS"){
       const i=S.sel.QUESTS, q=QUESTS[i], clip=questClip(q);
+      if(S.detail==="picker"){B.innerHTML=`<div class="row">TRACK A QUEST</div>`+QUESTS.slice(0,5).map((x,n)=>`<div class="row ${n===0?"sel":""}" data-pick="${n}">${x[1]}</div>`).join("");
+        B.querySelectorAll("[data-pick]").forEach(r=>r.onclick=()=>{S.tracked=+r.dataset.pick;S.sel.QUESTS=S.tracked;S.detail="quest:"+S.tracked;render();});return;}
       if(S.detail&&S.detail.startsWith("quest:")){B.innerHTML=`<div class="row sel">${q[1]}</div><div class="obj">${q[2]}</div>
         <div class="row" id="track">${S.tracked===i?"◆ Tracked (tap to untrack)":"Track this quest"}</div><div class="row" id="back">Close</div>`;
         $("track").onclick=()=>{S.tracked=S.tracked===i?null:i;render();};$("back").onclick=()=>{S.detail=null;render();};return;}
@@ -262,7 +272,7 @@ function render(){
   screen.dataset.selected=JSON.stringify(S.sel); screen.dataset.tab=S.tab+":"+sec;
 }
 function loop(ts){const t=ts/1000;anim.forEach(f=>{try{f(t);}catch(e){}});if(S.event&&performance.now()>=S.event.until){S.event=null;render();}requestAnimationFrame(loop);}
-setInterval(()=>{if(!(S.tab==="stat"&&S.section.stat==="STATUS")) return;const f=$("foot");f.innerHTML=`<span class="time">${new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</span>`;},10000);
+setInterval(()=>{const t=new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});$("sys").textContent=t;const st=document.querySelector(".strip .t");if(st) st.textContent=t;},5000);
 
 // ---- Side panels
 $("build").textContent="· source "+D.commit;
@@ -272,7 +282,41 @@ $("picker").onchange=()=>{const f=$("picker").value,t=D.timing[f]||{};$("pickInf
   $("pickWhere").textContent="Used by: "+((users[f]||[]).join(", ")||"nothing");S.event={slot:"inspect",label:"CLIP INSPECTOR · "+f,until:performance.now()+Math.max(3000,t.frames*t.interval*1000*2),prio:9999,file:f};
   S.tab="stat";S.section.stat="STATUS";S.detail=null;render();};
 $("prio").innerHTML=Object.entries(D.priorities).sort((a,b)=>b[1]-a[1]).map(([k,p])=>`<tr><td>${p}</td><td>${k}</td><td>${D.triggers[k]}</td><td>${(D.slots[k]||["built-in"]).join(", ")}</td></tr>`).join("");
-render();requestAnimationFrame(loop);screen.focus();
+// ---- Boot: glass → phosphor line opens over 0.5 s on the logo's first frame → logo once at authored speed →
+// cross-fade straight into STAT › STATUS with the walk mid-stride. Same timing as PipGoPowerSplash.
+const REVEAL=0.5, BOOT=D.slots.boot&&D.slots.boot[0], BT=D.timing[BOOT]||{frames:67,interval:0.0403};
+let boot=null, walkOffset=0;
+$("bootinfo").textContent=`Boot clip ${BOOT}: ${BT.frames} frames × ${Math.round(BT.interval*1000)} ms = ${(BT.frames*BT.interval).toFixed(2)} s after the ${REVEAL} s reveal`;
+function drawEmblem(c,w,h,i,n){   // original stand-in for the logo clip: a ring that draws itself, then a bar
+  const p=n>1?i/(n-1):1, cx=w/2, cy=h/2, r=Math.min(w,h)*0.28;
+  c.strokeStyle="rgba(0,231,0,.28)";c.lineWidth=2;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();   // visible on frame 1
+  c.fillStyle="#00E700";c.beginPath();c.arc(cx,cy-r,5,0,7);c.fill();
+  c.strokeStyle="#00E700";c.lineWidth=5;c.beginPath();c.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+2*Math.PI*Math.min(1,p*1.6));c.stroke();
+  const b=Math.max(0,Math.min(1,(p-0.5)*2.2));c.fillStyle="#00E700";c.fillRect(cx-r*1.3*b,cy-4,2*r*1.3*b,8);
+  c.fillStyle="#00A800";c.font="11px monospace";c.textAlign="center";c.fillText(`${BOOT}  ${i+1}/${n}`,cx,h-30);
+}
+function bootFrame(){if(!boot) return;const t=(performance.now()-boot.t0)/1000, cv=$("bootcv"), c=cv.getContext("2d"), w=cv.width, h=cv.height;
+  c.fillStyle="#050805";c.fillRect(0,0,w,h);
+  const open=Math.min(1,t/REVEAL), e=1-Math.pow(1-open,3), band=Math.max(2,h*e);
+  const idx=t<=REVEAL?0:Math.min(BT.frames-1,Math.floor((t-REVEAL)/BT.interval));
+  c.save();c.beginPath();c.rect(0,h/2-band/2,w,band);c.clip();drawEmblem(c,w,h,idx,BT.frames);c.restore();
+  if(open<1){c.fillStyle=`rgba(0,231,0,${0.10*(1-open)})`;c.fillRect(0,h/2-band/2,w,band);
+    c.fillStyle=`rgba(0,231,0,${1-0.6*open})`;c.shadowColor="#00E700";c.shadowBlur=6;c.fillRect(0,h/2-band/2-0.75,w,1.5);c.fillRect(0,h/2+band/2-0.75,w,1.5);c.shadowBlur=0;}
+  screen.dataset.boot=`${t<=REVEAL?"reveal":"logo"}:${idx}`;
+  if(t>=REVEAL+BT.frames*BT.interval) return endBoot();
+  requestAnimationFrame(bootFrame);}
+function endBoot(){if(!boot) return;boot=null;screen.dataset.boot="done";const L=$("boot");
+  L.style.transition="opacity .18s ease-out";L.style.opacity="0";setTimeout(()=>{L.style.display="none";L.style.transition="";},190);
+  walkOffset=4.5*0.15-((performance.now()/1000)%(8*0.15));}           // walk enters mid-stride (frame 5 of 8)
+function powerOn(){S.tab="stat";S.section.stat="STATUS";S.detail=null;S.event=null;render();   // STATUS ready underneath
+  if($("rm").checked||!$("pa").checked){screen.dataset.boot="skipped";$("boot").style.display="none";walkOffset=4.5*0.15-((performance.now()/1000)%1.2);return;}
+  const L=$("boot");L.style.display="block";L.style.opacity="1";boot={t0:performance.now()};requestAnimationFrame(bootFrame);}
+$("boot").onclick=endBoot;                                              // one tap skips
+$("replay").onclick=powerOn;
+$("wrist").onclick=()=>{note("Wrist raise: resumes this screen at once (no boot)");if(S.tab==="stat"&&S.section.stat==="STATUS") $("raise").click();};
+$("complication").onclick=()=>{if(boot){boot=null;$("boot").style.display="none";}S.tab="data";S.section.data="LOGS";S.detail=null;render();note("Complication link: opens its destination directly, even mid-boot");};
+$("sys").textContent=new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+render();requestAnimationFrame(loop);screen.focus();powerOn();
 </script></body></html>
 """
 OUT.write_text(HTML.replace("__DATA__", json.dumps(data)), encoding="utf-8")

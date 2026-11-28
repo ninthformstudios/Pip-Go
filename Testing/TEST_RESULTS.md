@@ -1,5 +1,18 @@
 # Verification record · PIP-GO
 
+## 0.7.0 · boot sequence (local checks only)
+
+- Assets found: `Design/SlotArt/Enclavestartinglogoanimation.gif` (90 × 30 ms = 2.7 s authored) and
+  `Design/Sprites/quest-log.png` (`QuestLog`, 144 × 144). Nothing missing.
+- Importer timing: every clip's packaged duration equals its authored duration (max error 0 ms); the logo becomes
+  67 frames × 40.3 ms.
+- `PIP-GO Preview.html` boot suite, Chromium: 20/20. Logo held on frame 1 through the 0.5 s reveal; frame 38 of 67 at
+  2.0 s (authored speed); boot ends at 3.2 s; STATUS underneath throughout (no black frame or button); one tap skips;
+  wrist raise never boots; Reduce Motion and power animations off go straight to STATUS; a complication link mid-boot
+  opens its destination; each strip half is a 162/324 px target; clipboard keeps its proportions; picker or tracked quest
+  in one tap; rings in one tap. Crown/quest suite still 18/18.
+- Coverage: 118 moments, 0 problems. UI tests 1, 6, 9, 13 and 17 updated for the boot, Power on and the strip (not run).
+
 ## 0.7.0 · pre-install polish (local checks only; no Xcode here, no Actions minutes)
 
 Ran here and passed:

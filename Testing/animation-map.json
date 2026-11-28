@@ -1,5 +1,8 @@
 {
  "slots": {
+  "boot": [
+   "Enclavestartinglogoanimation"
+  ],
   "powerOn": [
    "Enclavestartinglogoanimation",
    "EnclavePowersuitboy",

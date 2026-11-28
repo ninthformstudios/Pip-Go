@@ -32,7 +32,8 @@ struct PipGoClock: View {
                         .font(TerminalRole.label.font)
                     PipGoStatusIndicator(name: "POWER", value: battery < 0 ? "—" : "\(Int((battery * 100).rounded()))%")
                     if battery >= 0 { PipGoProgressBar(value: Double(battery)) }
-                    PipGoSelectionRow(title: "Enter terminal", value: lastTab.title + " ›", selected: true, action: enter)
+                    // Explicit power on: the boot (phosphor reveal + Enclave logo), then STAT › STATUS.
+                    PipGoSelectionRow(title: "Power on", value: "STATUS ›", selected: true, action: enter)
                         .accessibilityIdentifier("pipgo.clock.enter")
                     HStack(spacing: 1) {
                         ForEach(PipGoTab.allCases) { tab in

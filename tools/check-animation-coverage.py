@@ -82,7 +82,8 @@ check("Quest", "no category", "quest.neutral")
 for m in json.loads(src("Apps/PipGoWatch/Resources/module-registry.json")):
     check("App", m["name"], "app." + m["id"], "appInUse")
 check("Idle", "wrist-raise surprise pool", "idleRotation")
-check("Power", "power on (splash)", "powerOn")
+check("Power", "boot: phosphor reveal + logo (fresh launch, Power on)", "boot")
+check("Power", "power on (other clips, unused by the boot)", "powerOn")
 check("Power", "power off (to clock)", "powerOff")
 
 used = {c for v in slots.values() for c in v}

@@ -1,5 +1,8 @@
 {
   "_about": "Maps your uploaded files (by name, without extension) to PIP-GO animation slots. Several files on one slot rotate. Edit on GitHub; the next build re-imports. Slot kinds: moments (see README.md), powerOn, powerOff, idleRotation, achievementEarned and achievement.<id> (fitness achievements), app.<id> (each of the 52 watch apps).",
+  "boot": [
+    "Enclavestartinglogoanimation"
+  ],
   "powerOn": [
     "Enclavestartinglogoanimation",
     "EnclavePowersuitboy",

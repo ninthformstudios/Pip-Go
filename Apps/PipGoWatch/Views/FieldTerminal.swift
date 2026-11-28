@@ -43,6 +43,7 @@ struct FieldTerminal: View {
             case .stat where section != "STATUS":
                 FieldAttributesView(section: section)
             case .stat:
+                VStack(spacing: 0) {
                 ScrollView {
                 TimelineView(.periodic(from: .now, by: 1)) { tick in
                     let ropeSession = start != 0 && ropeMode && activity.workout == nil
@@ -70,11 +71,9 @@ struct FieldTerminal: View {
                             let nameLine = ceil(nameSize * 1.35)
                             let fig = max(60, min(figureHeight, space.size.height - nameLine - 2))
                             VStack(spacing: 0) {
-                                HStack(alignment: .center, spacing: 2) {
-                                    artShortcut(id: "pipgo.shortcut.quest", label: "Quest journal",
-                                                value: trackedObjective?.title ?? "No tracked quest, opens the picker") {
-                                        Image("QuestLog").resizable().interpolation(.high).scaledToFit()   // static
-                                    } action: { sheet = .quest }
+                                // Full-body figure, centred, with clear space around hands and feet; the quest and
+                                // ring controls live in the bottom strip so nothing crowds him.
+                                HStack(alignment: .center, spacing: 0) {
                                     let item = decision.priority == 850 ? wellness.celebrationItem(at: tick.date) : nil
                                     VaultBoyStatus(decision: decision, ropeSession: ropeSession,
                                                    detail: item?.title ?? (decision.animation == .appInUse ? recentAppName : (decision.priority > 0 ? decision.reason : nil)),
@@ -83,10 +82,9 @@ struct FieldTerminal: View {
                                                    oneShot: decision.animation == .surprise ? wellness.surprise(at: tick.date).map { ($0.variant, $0.start) } : nil)
                                         .onLongPressGesture(minimumDuration: 0.6) { sheet = .motionOptions }
                                         .accessibilityAction(named: "Motion options") { sheet = .motionOptions }
-                                    artShortcut(id: "pipgo.shortcut.rings", label: "Fitness rings", value: ringsSummary) {
-                                        RocketRingsView(rings: wellness.rings)   // owner's rocket-ring layers
-                                    } action: { sheet = .rings }
+                                        .padding(.horizontal, 14)
                                 }
+                                .frame(maxWidth: .infinity)
                                 if let s = wellness.surprise(at: tick.date), s.simulated {
                                     Text("SIMULATED WRIST RAISE").font(.system(size: 7)).foregroundStyle(PipGoDesignSystem.phosphorDim)
                                         .frame(maxWidth: .infinity).accessibilityIdentifier("pipgo.simulated.raise")
@@ -139,6 +137,8 @@ struct FieldTerminal: View {
                 #endif
                 row("Activity timer") { sheet = .activityTimer }
                 }
+                statusStrip
+                }
             case .inv: ModuleDirectory(tab: tab, section: section)
             case .data: FieldDataView(section: section)
             case .map: ScrollView { PipGoMapModule(section: section) }
@@ -179,20 +179,49 @@ struct FieldTerminal: View {
         journal.journal.quests.first { $0.completed == nil && $0.id.uuidString == trackedQuest }
     }
 
-    /// Small artwork inside a generous tap area (44 × 64 pt) beside the figure, with an accessible name.
-    private func artShortcut<Art: View>(id: String, label: String, value: String, @ViewBuilder art: () -> Art,
-                                        action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            art().frame(width: 38, height: 38)
-                .frame(width: 44, height: 64)
-                .contentShape(Rectangle())
+    /// STATUS bottom strip. Left half: the Enclave clipboard (Current Quest), small, original proportions, the whole
+    /// half tappable. Right half: the rocket rings (Activity Rings). The time sits between them and takes no taps.
+    /// Both respond while any animation plays (they sit outside the figure and its timeline).
+    private var statusStrip: some View {
+        HStack(spacing: 0) {
+            Button { sheet = .quest } label: {
+                Image("QuestLog").resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                    .frame(width: 22, height: 22)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                    .padding(.leading, 20)                      // clear of the rounded corner
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Current Quest")
+            .accessibilityValue(trackedObjective?.title ?? "No tracked quest, opens the picker")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("pipgo.shortcut.quest")
+            Button { sheet = .rings } label: {
+                RocketRingsView(rings: wellness.rings).frame(width: 24, height: 24)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                    .padding(.trailing, 20)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Activity Rings")
+            .accessibilityValue(ringsSummary)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("pipgo.shortcut.rings")
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
-        .accessibilityValue(value)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityIdentifier(id)
+        .frame(height: 34)
+        .overlay {
+            TimelineView(.everyMinute) { now in
+                Text(now.date, format: .dateTime.hour().minute()).monospacedDigit()
+                    .font(.system(size: 14, weight: .heavy).width(.condensed))
+                    .foregroundStyle(PipGoDesignSystem.phosphor)
+                    .accessibilityLabel(now.date.formatted(.dateTime.hour().minute()))
+                    .accessibilityIdentifier("pipgo.status.time")
+            }
+            .allowsHitTesting(false)                            // both halves stay fully tappable
+        }
+        .padding(.bottom, 2)
     }
 
     private var ringsSummary: String {
