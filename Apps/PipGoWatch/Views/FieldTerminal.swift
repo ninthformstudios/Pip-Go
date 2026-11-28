@@ -72,7 +72,7 @@ struct FieldTerminal: View {
                             VStack(spacing: 0) {
                                 HStack(alignment: .center, spacing: 2) {
                                     artShortcut(id: "pipgo.shortcut.quest", label: "Quest journal",
-                                                value: trackedObjective?.title ?? "No active quest") {
+                                                value: trackedObjective?.title ?? "No tracked quest, opens the picker") {
                                         Image("QuestLog").resizable().interpolation(.high).scaledToFit()   // static
                                     } action: { sheet = .quest }
                                     let item = decision.priority == 850 ? wellness.celebrationItem(at: tick.date) : nil
@@ -152,9 +152,12 @@ struct FieldTerminal: View {
             case .activityTimer:
                 UtilityModuleView(route: "stopwatch")
             case .quest:
-                QuestEditor(draft: trackedObjective ?? FieldQuest())
-                    .environmentObject(journal)
-                    .accessibilityIdentifier("pipgo.sheet.quest")
+                // The tracked objective in one tap; with nothing tracked, the picker.
+                if let tracked = trackedObjective {
+                    QuestEditor(draft: tracked).environmentObject(journal).accessibilityIdentifier("pipgo.sheet.quest")
+                } else {
+                    QuestPicker().environmentObject(journal)
+                }
             case .rings:
                 TodayRingsView().accessibilityIdentifier("pipgo.sheet.rings")
             case .motionOptions:
@@ -167,11 +170,9 @@ struct FieldTerminal: View {
         }
     }
 
-    /// The tracked objective: the quest last opened in DATA, otherwise the active quest due soonest.
+    /// The quest the wearer chose to track (QuestEditor's toggle or the picker), if it is still active.
     private var trackedObjective: FieldQuest? {
-        let active = journal.journal.quests.filter { $0.completed == nil }
-        if let tracked = active.first(where: { $0.id.uuidString == trackedQuest }) { return tracked }
-        return active.sorted { ($0.due ?? .distantFuture, $0.title) < ($1.due ?? .distantFuture, $1.title) }.first
+        journal.journal.quests.first { $0.completed == nil && $0.id.uuidString == trackedQuest }
     }
 
     /// Small artwork inside a generous tap area (44 × 64 pt) beside the figure, with an accessible name.
@@ -232,6 +233,8 @@ struct TodayRingsView: View {
                     row("STAND", r.stand, r.standGoal, "HR", 2).accessibilityIdentifier("pipgo.ring.stand")
                 } else {
                     Text("Activity unavailable").font(.caption2).foregroundStyle(PipGoDesignSystem.phosphorDim)
+                    Text("Health has not shared today's Move, Exercise and Stand with PIP-GO. STATUS, quests and navigation work without it.")
+                        .font(.system(size: 10)).foregroundStyle(PipGoDesignSystem.phosphorDim)
                     #if PIPGO_HEALTH
                     PipGoSelectionRow(title: "Allow Health access", value: "›") { Task { await wellness.refreshHealth(requesting: true) } }
                     if !wellness.ringStatus.isEmpty { Text(wellness.ringStatus).font(.caption2) }

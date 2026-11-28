@@ -32,7 +32,8 @@ final class PipGoNavigator: ObservableObject {
         let tab = PipGoTab(rawValue: defaults.integer(forKey: "pipgo.selectedTab.v1")) ?? .stat
         let sections = defaults.data(forKey: "pipgo.sections.v1")
             .flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
-        let clock = defaults.object(forKey: "pipgo.clock.visible") as? Bool ?? true
+        // A fresh install opens on STAT › STATUS (time in the strip); an upgrade keeps its saved clock flag.
+        let clock = defaults.object(forKey: "pipgo.clock.visible") as? Bool ?? false
         return PipGoNavigationState(tab: tab, sections: sections, clockVisible: clock)
     }
 

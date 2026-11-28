@@ -24,11 +24,12 @@ struct ModuleDirectory: View {
     let tab: PipGoTab
     let section: String
     @AppStorage("pipgo.module.selection.v1") private var savedSelection = Data()
-    @AppStorage("pipgo.haptics") private var haptics = true
+    @AppStorage("pipgo.haptics") private var haptics = false
     @State private var presented: TerminalModule?
     @State private var personal = false
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             if let registry = ApplicationCatalog.registry {
                 let entries = registry.entries(for: tab, category: section == "APPS" ? nil : section)
@@ -37,26 +38,43 @@ struct ModuleDirectory: View {
                 LazyVStack(alignment: .leading, spacing: 1) {
                     PipGoStatusIndicator(name: section == "APPS" ? "APP CATALOG" : section, value: String(entries.count))
                     PipGoDivider()
-                    ForEach(entries) { entry in
-                        PipGoSelectionRow(title: entry.name, selected: entry.id == selected) {
-                            var updated = saved
-                            updated[tab.title] = entry.id
-                            if let data = try? JSONEncoder().encode(updated) { savedSelection = data }
-                            if haptics { WKInterfaceDevice.current().play(.click) }
-                            presented = entry
-                        }.accessibilityIdentifier("pipgo.module." + entry.id)
+                    // Pip-Boy dial: the Crown moves the highlight one app per detent (native Crown haptic);
+                    // tapping a row opens it. Touch selection makes no sound unless the wearer turns haptics on.
+                    VStack(alignment: .leading, spacing: 1) {
+                        ForEach(entries) { entry in
+                            PipGoSelectionRow(title: entry.name, selected: entry.id == selected) {
+                                remember(entry.id, saved: saved)
+                                if haptics { WKInterfaceDevice.current().play(.click) }
+                                presented = entry
+                            }
+                            .accessibilityIdentifier("pipgo.module." + entry.id)
+                            .id(entry.id)
+                        }
                     }
+                    .pipGoCrownMenu(entries.map(\.id), selection: Binding(get: { selected }, set: { id in
+                        guard let id else { return }
+                        remember(id, saved: saved)
+                        withAnimation(.easeOut(duration: 0.12)) { proxy.scrollTo(id, anchor: .center) }
+                    }))
                     if tab == .inv {
                         PipGoDivider()
                         PipGoSelectionRow(title: "My added apps", value: "›") { personal = true }
                     }
                 }
+                .onAppear { if let selected { proxy.scrollTo(selected, anchor: .center) } }
             } else {
                 Text("App catalog could not load. Reinstall this build to restore its resource.")
             }
         }
+        }
         .sheet(item: $presented) { ModuleDetail(module: $0) }
         .sheet(isPresented: $personal) { WatchAppsInventory() }
+    }
+
+    private func remember(_ id: String, saved: [String: String]) {
+        var updated = saved
+        updated[tab.title] = id
+        if let data = try? JSONEncoder().encode(updated), data != savedSelection { savedSelection = data }
     }
 }
 
@@ -132,7 +150,7 @@ struct ModuleDestination: View {
 
 struct TerminalPreferences: View {
     @AppStorage("pipgo.display.crt") private var texture = true
-    @AppStorage("pipgo.haptics") private var haptics = true
+    @AppStorage("pipgo.haptics") private var haptics = false
     var body: some View {
         VStack { Toggle("Scanlines", isOn: $texture); Toggle("Selection haptics", isOn: $haptics) }
     }

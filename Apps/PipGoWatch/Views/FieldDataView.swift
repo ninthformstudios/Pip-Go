@@ -20,6 +20,8 @@ struct FieldDataView: View {
     @State private var page: FieldRecordPage?
     @State private var showFinished = false
     @State private var selectedID: UUID?
+    /// The quest being browsed (not tracked), kept across visits so returning restores the same place.
+    @AppStorage("pipgo.quest.browsing") private var browsing = ""
     @AppStorage("pipgo.quest.tracked") private var trackedQuest = ""
 
     var body: some View {
@@ -41,7 +43,12 @@ struct FieldDataView: View {
         .onChange(of: selectedID) { _, id in
             // Keep the Crown-selected quest (title, clip, objective) on screen.
             guard let id, section != "WORKSHOPS" else { return }
+            if section == "QUESTS" { browsing = id.uuidString }
             withAnimation(.easeOut(duration: 0.12)) { proxy.scrollTo(id, anchor: .center) }
+        }
+        .onAppear {
+            // Returning to QUESTS restores the browsed quest in view (no animation, no tick).
+            if section == "QUESTS", let id = UUID(uuidString: browsing) { proxy.scrollTo(id, anchor: .center) }
         }
         }
         .font(.system(.caption2, design: .monospaced))
@@ -65,7 +72,7 @@ struct FieldDataView: View {
             return ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture)
         }
         if items.isEmpty { Text(showFinished ? "No completed quests." : "No active quests.").padding(.vertical, 4) }
-        let current = items.first { $0.id == selectedID } ?? items.first
+        let current = items.first { $0.id == (selectedID ?? UUID(uuidString: browsing)) } ?? items.first
         // One focusable container owns the Crown. (Modifiers on a ForEach apply to every row, which made each
         // row focusable with its own Crown binding and stole the Crown from the scroll view.)
         VStack(alignment: .leading, spacing: 2) {
@@ -82,9 +89,8 @@ struct FieldDataView: View {
             }
         }
         }
-        .focusable(!items.isEmpty)
-        .digitalCrownRotation(crownSelection(items, current: current), from: 0, through: Double(max(items.count - 1, 0)), by: 1,
-                              sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
+        // Pip-Boy dial: one Crown detent = one quest, native Crown haptic only. Browsing never tracks or completes.
+        .pipGoCrownMenu(items.map(\.id), selection: Binding(get: { current?.id }, set: { selectedID = $0 }))
         // Quests first so the selected quest (title, clip, objective) is what shows on a 40 mm screen.
         PipGoSelectionRow(title: "+ New quest") { page = .quest(FieldQuest()) }
         PipGoSelectionRow(title: showFinished ? "Show active" : "Show completed",
@@ -100,15 +106,6 @@ struct FieldDataView: View {
         if item.completed != nil { return "✓" }
         if item.id.uuidString == trackedQuest { return "◆" }
         return item.due?.formatted(.dateTime.month(.abbreviated).day()) ?? ""
-    }
-
-    /// The Crown steps the selection through the visible quests.
-    private func crownSelection(_ items: [FieldQuest], current: FieldQuest?) -> Binding<Double> {
-        Binding(get: { Double(items.firstIndex { $0.id == current?.id } ?? 0) },
-                set: { value in
-                    let i = min(max(Int(value.rounded()), 0), max(items.count - 1, 0))
-                    if items.indices.contains(i), items[i].id != current?.id { selectedID = items[i].id }
-                })
     }
 
     @ViewBuilder private var workshops: some View {

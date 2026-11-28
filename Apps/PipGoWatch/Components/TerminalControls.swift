@@ -146,6 +146,7 @@ struct PipGoTimeStrip: View {
                     .font(.system(size: 14, weight: .heavy).width(.condensed))
                     .foregroundStyle(PipGoDesignSystem.phosphor)
                     .lineLimit(1)
+                    .accessibilityLabel(now.date.formatted(.dateTime.hour().minute()))
             }
             .frame(width: 92, height: 18)
             .background(PipGoDesignSystem.panelRaised)
@@ -154,7 +155,8 @@ struct PipGoTimeStrip: View {
         .buttonStyle(.plain)
         .frame(maxWidth: .infinity)
         .padding(.bottom, 2)
-        .accessibilityLabel("Open PIP-GO clock")
+        .accessibilityElement(children: .combine)       // spoken as the time
+        .accessibilityHint("Opens the PIP-GO clock")
         .accessibilityIdentifier("pipgo.status.time")
     }
 }

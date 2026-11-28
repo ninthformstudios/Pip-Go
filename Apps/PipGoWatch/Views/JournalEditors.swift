@@ -157,3 +157,48 @@ extension View {
             .privacySensitive()
     }
 }
+
+/// QUEST shortcut with nothing tracked: choose the quest to track (Crown or tap), or start a new one.
+/// Choosing tracks it and opens it in place; the choice is made only by a tap, never by browsing.
+struct QuestPicker: View {
+    @EnvironmentObject private var store: FieldJournalStore
+    @AppStorage("pipgo.quest.tracked") private var trackedQuest = ""
+    @State private var highlighted: UUID?
+    @State private var opened: FieldQuest?
+
+    var body: some View {
+        if let opened {
+            QuestEditor(draft: opened)
+        } else {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("TRACK A QUEST").bold()
+                        let active = store.journal.quests.filter { $0.completed == nil }
+                            .sorted { ($0.due ?? .distantFuture, $0.title) < ($1.due ?? .distantFuture, $1.title) }
+                        let current = highlighted ?? active.first?.id
+                        if active.isEmpty { Text("No active quests yet.").padding(.vertical, 4) }
+                        VStack(alignment: .leading, spacing: 2) {
+                            ForEach(active) { quest in
+                                PipGoSelectionRow(title: quest.title, value: quest.due?.formatted(.dateTime.month(.abbreviated).day()) ?? "",
+                                                  selected: quest.id == current) {
+                                    trackedQuest = quest.id.uuidString
+                                    opened = quest
+                                }
+                                .id(quest.id)
+                                .accessibilityIdentifier("pipgo.questpicker.row")
+                            }
+                        }
+                        .pipGoCrownMenu(active.map(\.id), selection: Binding(get: { current }, set: { id in
+                            highlighted = id
+                            if let id { withAnimation(.easeOut(duration: 0.12)) { proxy.scrollTo(id, anchor: .center) } }
+                        }))
+                        PipGoSelectionRow(title: "+ New quest") { opened = FieldQuest() }
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .journalSheet()
+            .accessibilityIdentifier("pipgo.sheet.questpicker")
+        }
+    }
+}

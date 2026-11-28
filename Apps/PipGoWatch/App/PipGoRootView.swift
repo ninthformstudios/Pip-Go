@@ -16,7 +16,9 @@ struct PipGoRootView: View {
     @EnvironmentObject private var wellness: PipGoWellnessStore
     @Environment(\.accessibilityReduceMotion) private var reduced
     @AppStorage("pipgo.display.crt") private var texture = true
-    @AppStorage("pipgo.haptics") private var feedback = true
+    /// Manual haptics (touch navigation, TAB toggle). Off by default: `WKInterfaceDevice.play` can also sound
+    /// through the speaker. Crown steps never use it; they get the system Crown haptic.
+    @AppStorage("pipgo.haptics") private var feedback = false
     @AppStorage("pipgo.crown.tabs") private var crownTabs = false
     @AppStorage("pipgo.power.animations") private var powerAnimations = true
     @AppStorage("pipgo.operator.name") private var operatorName = "Go Decker"
@@ -57,7 +59,8 @@ struct PipGoRootView: View {
                             guard crownTabs else { return }
                             let stops = PipGoNavigator.crownStops
                             let stop = stops[min(max(Int(value.rounded()), 0), stops.count - 1)]
-                            if stop.tab != tab || stop.section != section { navigate(stop.tab, stop.section) }
+                            // The system Crown haptic is the one tick for this step; navigate adds none.
+                            if stop.tab != tab || stop.section != section { navigate(stop.tab, stop.section, fromCrown: true) }
                         }
                         .accessibilityIdentifier("pipgo.rail")
                     if tab.sections.count > 1 && !(tab == .stat && section == "STATUS") {
@@ -186,7 +189,7 @@ struct PipGoRootView: View {
 
     private func click() { if feedback { WKInterfaceDevice.current().play(.click) } }
 
-    private func navigate(_ destination: PipGoTab, _ requested: String?) {
+    private func navigate(_ destination: PipGoTab, _ requested: String?, fromCrown: Bool = false) {
         let before = (tab, section)
         var requested = requested
         // Tapping the tab you are on steps to its next main section (STATUS → SPECIAL → PERKS → STATUS).
@@ -197,7 +200,7 @@ struct PipGoRootView: View {
         withAnimation(reduced ? nil : .easeOut(duration: 0.10)) {
             navigator.open(destination, section: requested)
         }
-        if before.0 != navigator.tab || before.1 != navigator.section { click() }
+        if !fromCrown, before.0 != navigator.tab || before.1 != navigator.section { click() }
     }
 }
 

@@ -15,6 +15,12 @@ final class PipGoUITests: XCTestCase {
         app.launch()
     }
 
+    /// A fresh install opens on STAT › STATUS; a saved clock (return policy) needs one tap to enter.
+    private func enterTerminal() {
+        let enter = app.buttons["pipgo.clock.enter"]
+        if enter.waitForExistence(timeout: 2) { enter.tap() }
+    }
+
     private func shot(_ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
@@ -24,18 +30,21 @@ final class PipGoUITests: XCTestCase {
 
     private func tab(_ title: String) -> XCUIElement { app.buttons["pipgo.tab." + title] }
 
-    func test1_ClockShowsCurrentTimeOnLaunch() {
+    /// Fresh install: STAT › STATUS first, with the figure, the operator name and a readable time.
+    func test1_FreshLaunchShowsStatusWithTime() {
         launch(reset: true)
-        let time = app.staticTexts["pipgo.clock.time"]
-        XCTAssertTrue(time.waitForExistence(timeout: 10))
+        let time = app.buttons["pipgo.status.time"]
+        XCTAssertTrue(time.waitForExistence(timeout: 10), "time strip on STATUS")
         let expected = [Date.now, Date.now.addingTimeInterval(-60)].map { $0.formatted(.dateTime.hour().minute()) }
-        XCTAssertTrue(expected.contains(time.label), "clock shows \(time.label), expected one of \(expected)")
-        shot("clock")
+        XCTAssertTrue(expected.contains { time.label.contains($0) }, "time shows \(time.label), expected one of \(expected)")
+        XCTAssertTrue(app.descendants(matching: .any)["pipgo.vaultboy"].exists, "figure is the main focus")
+        XCTAssertTrue(app.staticTexts["pipgo.operator.name"].exists)
+        XCTAssertFalse(app.buttons["pipgo.clock.enter"].exists, "fresh launch does not stop at the clock")
     }
 
     func test2_TouchNavigatesAllFiveTabs() {
         launch(reset: true)
-        app.buttons["pipgo.clock.enter"].tap()
+        enterTerminal()
         XCTAssertTrue(tab("STAT").waitForExistence(timeout: 5))
         for title in ["INV", "DATA", "MAP", "RADIO", "STAT"] {
             tab(title).tap()
@@ -49,7 +58,8 @@ final class PipGoUITests: XCTestCase {
     }
 
     func test3_ClockShortcutOpensTab() {
-        launch(reset: true)
+        app.launchArguments = ["-pipgo-reset", "-pipgo-no-splash", "-pipgo-open", "pipgo://clock"]
+        app.launch()
         app.buttons["pipgo.clock.open.MAP"].tap()
         XCTAssertTrue(tab("MAP").waitForExistence(timeout: 5))
         XCTAssertTrue(tab("MAP").isSelected)
@@ -57,7 +67,7 @@ final class PipGoUITests: XCTestCase {
 
     func test4_DigitalCrownChangesTabsInTabMode() {
         launch(reset: true)
-        app.buttons["pipgo.clock.enter"].tap()
+        enterTerminal()
         XCTAssertTrue(tab("STAT").waitForExistence(timeout: 5))
         tab("INV").tap()   // STATUS has no footer; start from a tab that does
         app.buttons["pipgo.footer.crown"].tap()
@@ -74,7 +84,7 @@ final class PipGoUITests: XCTestCase {
 
     func test5_NavigationRestoresAfterTerminate() {
         launch(reset: true)
-        app.buttons["pipgo.clock.enter"].tap()
+        enterTerminal()
         XCTAssertTrue(tab("RADIO").waitForExistence(timeout: 5))
         tab("RADIO").tap()
         app.buttons["SIGNALS"].firstMatch.tap()
@@ -135,7 +145,7 @@ final class PipGoUITests: XCTestCase {
             throw XCTSkip("No powerOn art imported in this build (Design/SlotArt/slots.json)")
         }
         splash.tap()
-        XCTAssertTrue(app.staticTexts["pipgo.clock.time"].waitForExistence(timeout: 5), "clock after power-on")
+        XCTAssertTrue(app.buttons["pipgo.status.time"].waitForExistence(timeout: 5), "STATUS after power-on")
         XCTAssertFalse(splash.exists)
     }
 
@@ -348,9 +358,24 @@ final class PipGoUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(quest.waitForExistence(timeout: 10))
         XCTAssertEqual(rings.value as? String, "unavailable", "no Activity summary: unavailable")
+        XCTAssertTrue((quest.value as? String ?? "").contains("No tracked quest"))
         quest.tap()
-        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5) || app.descendants(matching: .any)["pipgo.sheet.quest"].exists,
-                      "QUEST opens the quest journal")
+        XCTAssertTrue(app.descendants(matching: .any)["pipgo.sheet.questpicker"].waitForExistence(timeout: 5),
+                      "QUEST with nothing tracked opens the picker")
+        // With a quest tracked, QUEST opens it directly in one tap.
+        app.terminate()
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-seed-quests",
+                               "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        XCTAssertTrue(quest.waitForExistence(timeout: 10))
+        quest.tap()
+        let row = app.buttons["pipgo.questpicker.row"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()                                            // a tap tracks it; browsing alone never does
+        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5), "the chosen quest opens")
+        app.swipeDown()
+        sleep(1)
+        XCTAssertFalse((quest.value as? String ?? "").contains("No tracked quest"), "QUEST now carries the tracked title")
     }
 
     /// Every frame of every owner clip (each moment, achievement, SPECIAL stat, quest category, app and power

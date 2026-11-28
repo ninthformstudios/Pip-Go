@@ -253,7 +253,8 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         Self.log.notice("achievements \(fresh.map(\.rawValue).joined(separator: ","), privacy: .public)")
         queue.prune(at: .now)
         queue.enqueue(achievements: fresh, at: .now)
-        WKInterfaceDevice.current().play(.success)
+        // Silent by default (the animation is the announcement); a tap only if the wearer turned haptics on.
+        if defaults.bool(forKey: "pipgo.haptics") { WKInterfaceDevice.current().play(.success) }
     }
 
     private func rebuildMindfulness() {

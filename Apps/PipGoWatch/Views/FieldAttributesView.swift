@@ -6,7 +6,7 @@ struct FieldAttributesView: View {
     @EnvironmentObject private var wellness: PipGoWellnessStore
     @State private var metric: JournalMetric?
     @State private var perk: JournalPerk?
-    @State private var highlighted = "Strength"
+    @AppStorage("pipgo.special.highlight") private var highlighted = "Strength"
     @State private var configure = false
     @AppStorage("pipgo.hiddenMetrics") private var hidden = ""
 
@@ -38,13 +38,17 @@ struct FieldAttributesView: View {
                     }
                 } else {
                     let visible = store.journal.metrics().filter { !hiddenNames.contains($0.name) }
-                    ForEach(visible) { item in
-                        PipGoSelectionRow(title: item.name, value: String(item.value),
-                                    selected: visible.contains(where: { $0.name == highlighted }) ? item.name == highlighted : item.id == visible.first?.id) {
-                            highlighted = item.name
-                            metric = item
+                    let current = visible.contains(where: { $0.name == highlighted }) ? highlighted : visible.first?.name
+                    // Pip-Boy dial: one Crown detent = one SPECIAL stat (native Crown haptic); tap opens it.
+                    VStack(alignment: .leading, spacing: 3) {
+                        ForEach(visible) { item in
+                            PipGoSelectionRow(title: item.name, value: String(item.value), selected: item.name == current) {
+                                highlighted = item.name
+                                metric = item
+                            }
                         }
                     }
+                    .pipGoCrownMenu(visible.map(\.name), selection: Binding(get: { current }, set: { if let n = $0 { highlighted = n } }))
                     if visible.isEmpty { Text("All metrics hidden.") }
                     PipGoDivider()
                     PipGoSelectionRow(title: "Choose metrics", value: "›") { configure = true }
