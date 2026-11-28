@@ -4,6 +4,14 @@ import XCTest
 final class PipGoAnimationEngineTests: XCTestCase {
     private let engine = PipGoAnimationEngine()
 
+    func testWorkoutLeftRunningOver12HoursIsStale() {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        let session = PipGoWorkoutSession(kind: .running, startedAt: start)
+        XCTAssertFalse(session.isStale(at: start.addingTimeInterval(3 * 3600)), "a long workout is not stale")
+        XCTAssertFalse(session.isStale(at: start.addingTimeInterval(12 * 3600)))
+        XCTAssertTrue(session.isStale(at: start.addingTimeInterval(12 * 3600 + 1)), "never ended: dropped on launch")
+    }
+
     func testManualOverrideWinsEveryOtherRule() {
         let context = PipGoAnimationContext(
             workout: .running,

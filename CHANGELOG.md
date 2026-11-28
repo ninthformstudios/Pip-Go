@@ -18,6 +18,10 @@ All notable PIP-GO changes are recorded here.
   press is not taken as a tap); the "Open Terminal" Siri/Shortcuts intent cancels a boot like a complication link;
   the launch's one-time return-policy skip can no longer leak into the next real wrist raise; Crown menus take the
   dial back when their screen reappears.
+- More fixes: tracking follows a repeating quest to its next occurrence (a finished one-off stops being tracked, so
+  QUEST no longer falls back to the picker); a workout never ended is dropped after 12 h, and a jump-rope stopwatch
+  left running stops driving STATUS after 12 h, so neither pins the workout animation; a meditation that finished while
+  PIP-GO was closed is recorded without a late alert or celebration.
 
 ## 0.7.0 · pre-install polish
 

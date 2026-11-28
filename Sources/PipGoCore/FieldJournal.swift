@@ -90,19 +90,23 @@ struct FieldJournal: Codable, Equatable {
         }
     }
 
-    mutating func complete(_ id: UUID, now: Date = .now, calendar: Calendar = .current) {
-        guard let index = quests.firstIndex(where: { $0.id == id }), quests[index].completed == nil else { return }
+    /// Marks a quest complete. For a repeating quest, returns the id of the next occurrence (so tracking can follow).
+    @discardableResult
+    mutating func complete(_ id: UUID, now: Date = .now, calendar: Calendar = .current) -> UUID? {
+        guard let index = quests.firstIndex(where: { $0.id == id }), quests[index].completed == nil else { return nil }
         quests[index].completed = now
         let quest = quests[index]
         log(.completion, quest.title, now)
-        guard quest.cadence != .once else { return }
+        guard quest.cadence != .once else { return nil }
         // Keep the original recurrence day. Skip missed occurrences without creating a backlog.
         let anchor = calendar.startOfDay(for: quest.due ?? now)
         let elapsed = max(0, calendar.dateComponents([.day], from: anchor, to: calendar.startOfDay(for: now)).day ?? 0)
         let period = quest.cadence == .daily ? 1 : 7
         let next = calendar.date(byAdding: .day, value: (elapsed / period + 1) * period, to: anchor)
-        quests.append(FieldQuest(title: quest.title, objective: quest.objective, projectID: quest.projectID,
-                                 due: next, cadence: quest.cadence, art: quest.art))
+        let occurrence = FieldQuest(title: quest.title, objective: quest.objective, projectID: quest.projectID,
+                                    due: next, cadence: quest.cadence, art: quest.art)
+        quests.append(occurrence)
+        return occurrence.id
     }
 
     /// Gives quests saved before animation assignment a stable automatic clip. Returns true if anything changed.

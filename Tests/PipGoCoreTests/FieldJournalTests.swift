@@ -65,6 +65,21 @@ final class FieldJournalTests: XCTestCase {
         XCTAssertEqual(next.due, day(15))
     }
 
+    func testCompletingReturnsTheNextOccurrenceSoTrackingCanFollow() throws {
+        var journal = FieldJournal()
+        let weekly = FieldQuest(title: "Laundry", due: day(14), cadence: .weekly)
+        journal.saveQuest(weekly)
+        let next = try XCTUnwrap(journal.complete(weekly.id, now: day(14), calendar: utc))
+        let occurrence = try XCTUnwrap(journal.quests.first { $0.id == next })
+        XCTAssertNil(occurrence.completed)
+        XCTAssertEqual(occurrence.due, day(21))
+        XCTAssertEqual(occurrence.art, journal.quests.first { $0.id == weekly.id }?.art, "same art on every occurrence")
+        let once = FieldQuest(title: "Post letter")
+        journal.saveQuest(once)
+        XCTAssertNil(journal.complete(once.id), "a one-off has no next occurrence")
+        XCTAssertNil(journal.complete(weekly.id), "completing twice does nothing")
+    }
+
     func testProjectDeletionKeepsQuestsAndCompletedHistory() {
         var journal = FieldJournal()
         let project = Workshop(title: "Pines")

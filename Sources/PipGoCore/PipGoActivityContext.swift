@@ -14,6 +14,11 @@ public struct PipGoWorkoutSession: Codable, Equatable, Sendable {
         self.pausedTotal = pausedTotal
     }
 
+    /// A saved workout this old was never ended (app or Health session stopped without it). Dropped on launch so
+    /// STATUS does not stay on the workout animation, at workout priority, indefinitely.
+    public static let maximumAge: TimeInterval = 12 * 3600
+    public func isStale(at date: Date) -> Bool { date.timeIntervalSince(startedAt) > Self.maximumAge }
+
     public var isPaused: Bool { pausedAt != nil }
 
     public func elapsed(at now: Date) -> TimeInterval {

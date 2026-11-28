@@ -205,9 +205,11 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         localSessions = Array((localSessions + [session]).suffix(400))
         if let data = try? JSONEncoder().encode(localSessions) { defaults.set(data, forKey: Self.sessionsKey) }
         rebuildMindfulness()
-        celebrate([.meditationComplete])
+        // A timer that ran out while PIP-GO was closed is still recorded, but is not announced hours later.
+        let late = Date.now.timeIntervalSince(end)
+        if late < 10 * 60 { celebrate([.meditationComplete]) }
         evaluateAchievements()
-        WKInterfaceDevice.current().play(.notification)
+        if late < 60 { WKInterfaceDevice.current().play(.notification) }   // the end-of-session cue, on time only
         #if PIPGO_HEALTH
         Task { await saveMindful(session) }
         #endif

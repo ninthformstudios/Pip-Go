@@ -76,10 +76,15 @@ struct QuestEditor: View {
     private var blank: Bool { draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     private func save(complete: Bool) {
+        var next: UUID?
         if store.update({ journal in
             journal.saveQuest(draft)
-            if complete { journal.complete(draft.id) }
-        }) { dismiss() }
+            if complete { next = journal.complete(draft.id) }
+        }) {
+            // Tracking follows a repeating quest to its next occurrence; a finished one-off is no longer tracked.
+            if complete, trackedQuest == draft.id.uuidString { trackedQuest = next?.uuidString ?? "" }
+            dismiss()
+        }
     }
 }
 

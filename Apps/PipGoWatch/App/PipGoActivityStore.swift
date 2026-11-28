@@ -44,7 +44,13 @@ final class PipGoActivityStore: ObservableObject {
         self.defaults = defaults
         self.calendarEnabled = defaults.bool(forKey: Self.calendarOptInKey)
         if let data = defaults.data(forKey: Self.workoutKey) {
-            self.workout = try? JSONDecoder().decode(PipGoWorkoutSession.self, from: data)
+            let saved = try? JSONDecoder().decode(PipGoWorkoutSession.self, from: data)
+            if let saved, saved.isStale(at: .now) {
+                defaults.removeObject(forKey: Self.workoutKey)          // never ended; do not resurrect it
+                Self.log.notice("dropped stale workout from \(saved.startedAt, privacy: .public)")
+            } else {
+                self.workout = saved
+            }
         }
         calendarObserver = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: eventStore, queue: .main) { [weak self] _ in
             Task { @MainActor in await self?.refreshCalendar(requesting: false) }

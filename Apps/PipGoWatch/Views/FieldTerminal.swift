@@ -48,7 +48,9 @@ struct FieldTerminal: View {
                 VStack(spacing: 0) {
                 ScrollView {
                 TimelineView(.periodic(from: .now, by: 1)) { tick in
+                    // A jump-rope stopwatch left running does not hold STATUS on the rope animation for ever.
                     let ropeSession = start != 0 && ropeMode && activity.workout == nil
+                        && tick.date.timeIntervalSince1970 - start < PipGoWorkoutSession.maximumAge
                     let decision = PipGoAnimationEngine().decide(for: .init(
                         workout: activity.workout?.animationWorkout ?? (ropeSession ? .other : nil),
                         observedMotion: motion.activity,
