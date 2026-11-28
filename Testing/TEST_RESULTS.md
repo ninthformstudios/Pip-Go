@@ -8,7 +8,7 @@ Changed since then, built but **not yet run on CI** (Actions minutes exhausted; 
 - DATA › QUESTS: only the selected title is highlighted, so its clip stays visible.
 - UI test 16 swipes the quest list rather than the sub-tab strip.
 - UI test 17: QUEST/RINGS shortcuts and ring accessibility values.
-- RINGS shortcut and Activity view use the owner's `FitnessRings` sprite, static (animated split parked).
+- RINGS shortcut and Activity view: `RocketRingsView` built from the owner's six layers (`Design/Sprites/rocket-rings`); preview `Testing/rings/rocket-rings-states.png`, `rocket-rings-motion.gif` (tools/preview-rocket-rings.py).
 - Removed dead code (unused clock, previews, ring experiments).
 
 Next run: `workflow_dispatch` → full once minutes reset.

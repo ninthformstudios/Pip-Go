@@ -7,7 +7,7 @@ A Pip-Boy-style terminal for the 40 mm Apple Watch SE (2nd gen), watchOS 26.6.1.
 
 **What's in it**
 - Clock first; time visible on every screen. Five tabs (STAT, INV, DATA, MAP, RADIO) in #00E700 on #101710, touch and Crown, saved navigation, one-tap complication.
-- STAT › STATUS: walking Vault Boy (owner frames) with "Go Decker" beneath; QUEST (owner clipboard sprite) opens the tracked quest, RINGS (owner rings sprite) opens today's Activity; time strip.
+- STAT › STATUS: walking Vault Boy (owner frames) with "Go Decker" beneath; QUEST (owner clipboard sprite) opens the tracked quest, RINGS (owner's rocket rings, animated from their layers) opens today's Activity; time strip.
 - Owner GIFs in `Design/SlotArt` (mapped by `slots.json`) play for rings, workouts, meditation, quests, SPECIAL stats, perks, achievements, calendar, map, radio, battery, night, power on/off, all 52 apps, and occasional wrist-raise surprises.
 - DATA › QUESTS: selected quest with its clip beside the title and the objective below.
 

@@ -5,11 +5,13 @@ import CoreGraphics
 /// fills clockwise; the rocket sits at the leading tip with its nose along the direction of travel.
 /// 0.25 → 3 o'clock pointing down; 0.5 → 6 o'clock pointing left.
 public enum PipGoRingGeometry {
-    /// Ring layout measured from fitness-rings.png (144 px): centre radius and band width as fractions of the
-    /// outer radius (54 px), outside → inside: Move, Exercise, Stand. Gaps ≈ 6 px.
-    public static let outerRadiusPx: CGFloat = 54
-    public static let bands: [(radius: CGFloat, width: CGFloat)] = [(50 / 54, 9 / 54), (35 / 54, 9 / 54), (19.5 / 54, 9.5 / 54)]
-    /// sRGB colours sampled from the reference: Move, Exercise, Stand.
+    /// The owner's layer set (Design/Sprites/rocket-rings): a 144 × 144 px design space centred at (72, 72);
+    /// rockets are 32 × 32 px, facing right, pivoting about (16, 16). Orbit radius and band width per ring,
+    /// outside → inside: Move, Exercise, Stand.
+    public static let designSize: CGFloat = 144
+    public static let rocketSize: CGFloat = 32
+    public static let bands: [(radius: CGFloat, width: CGFloat)] = [(50.75, 8.5), (35.5, 8.8), (20.4, 9.2)]
+    /// sRGB colours of the layers: Move, Exercise, Stand.
     public static let colours: [UInt32] = [0x26F506, 0x5ACC40, 0x2EA52B]
 
     /// Drawing fraction: 0…1 (a ring at or above goal stays closed). nil when value or goal is unavailable.
@@ -37,7 +39,8 @@ public enum PipGoRingGeometry {
         return CGPoint(x: centre.x + radius * CGFloat(cos(a)), y: centre.y + radius * CGFloat(sin(a)))
     }
 
-    /// Nose direction in radians (0 = pointing right/east, π/2 = down): the clockwise tangent.
+    /// Nose direction in radians (0 = pointing right/east, π/2 = down): the clockwise tangent, which is also
+    /// the clockwise rotation of the right-facing rocket artwork (360° × fraction).
     public static func heading(_ fraction: Double) -> Double { tipAngle(fraction) + Double.pi / 2 }
 }
 

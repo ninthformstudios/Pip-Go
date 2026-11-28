@@ -54,6 +54,13 @@ final class PipGoRingGeometryTests: XCTestCase {
         XCTAssertGreaterThan(PipGoRingGeometry.bands[0].radius, PipGoRingGeometry.bands[1].radius)
         XCTAssertGreaterThan(PipGoRingGeometry.bands[1].radius, PipGoRingGeometry.bands[2].radius)
         XCTAssertEqual(PipGoRingGeometry.colours, [0x26F506, 0x5ACC40, 0x2EA52B])
+        XCTAssertEqual(PipGoRingGeometry.bands.map(\.radius), [50.75, 35.5, 20.4])
+        // README formula: x = 72 + r·sin(2πp), y = 72 − r·cos(2πp).
+        for p in [0.1, 0.25, 0.4, 0.5, 0.8] {
+            let t = PipGoRingGeometry.tip(p, radius: 35.5, centre: CGPoint(x: 72, y: 72))
+            XCTAssertEqual(Double(t.x), 72 + 35.5 * sin(2 * .pi * p), accuracy: 0.001)
+            XCTAssertEqual(Double(t.y), 72 - 35.5 * cos(2 * .pi * p), accuracy: 0.001)
+        }
         XCTAssertEqual(PipGoRingSnapshot(move: 20, moveGoal: 30, exercise: 0, exerciseGoal: 30, stand: 0, standGoal: 12, moveIsMinutes: true).moveUnit, "MIN")
     }
 }

@@ -84,7 +84,7 @@ struct FieldTerminal: View {
                                         .onLongPressGesture(minimumDuration: 0.6) { sheet = .motionOptions }
                                         .accessibilityAction(named: "Motion options") { sheet = .motionOptions }
                                     artShortcut(id: "pipgo.shortcut.rings", label: "Fitness rings", value: ringsSummary) {
-                                        Image("FitnessRings").resizable().interpolation(.high).scaledToFit()   // owner sprite, as made
+                                        RocketRingsView(rings: wellness.rings)   // owner's rocket-ring layers
                                     } action: { sheet = .rings }
                                 }
                                 if let s = wellness.surprise(at: tick.date), s.simulated {
@@ -215,15 +215,17 @@ enum PipGoNight {
     }
 }
 
-/// RINGS shortcut: today's Activity rings in one tap — rocket rings plus values in the wearer's Move mode.
+/// RINGS shortcut: today's Activity rings in one tap — the owner's rocket rings plus values in the wearer's Move mode.
 struct TodayRingsView: View {
     @EnvironmentObject private var wellness: PipGoWellnessStore
     var body: some View {
         ScrollView {
             VStack(alignment: .center, spacing: 4) {
                 Text("ACTIVITY · TODAY").font(.system(size: 13, weight: .regular)).foregroundStyle(PipGoDesignSystem.phosphor)
-                Image("FitnessRings").resizable().interpolation(.high).scaledToFit().frame(width: 110, height: 110)
-                    .accessibilityHidden(true)
+                RocketRingsView(rings: wellness.rings).frame(width: 110, height: 110)
+                if wellness.rings == nil {
+                    Text("unavailable").font(.system(size: 10)).foregroundStyle(PipGoDesignSystem.phosphorDim)
+                }
                 if let r = wellness.rings {
                     row("MOVE", r.move, r.moveGoal, r.moveUnit, 0).accessibilityIdentifier("pipgo.ring.move")
                     row("EXERCISE", r.exercise, r.exerciseGoal, "MIN", 1).accessibilityIdentifier("pipgo.ring.exercise")
