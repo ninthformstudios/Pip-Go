@@ -14,6 +14,10 @@ All notable PIP-GO changes are recorded here.
 - Importer keeps authored speed: GIFs faster than 40 ms a frame now drop frames instead of slowing down. 16 of 27 clips
   had played 2–33 % slow (the Enclave logo 3.6 s instead of its 2.7 s).
 - New `boot` slot (Enclavestartinglogoanimation) so the boot never rotates to another clip.
+- Fixes: power off from STATUS restored (long-press the bottom strip, or the VoiceOver action; the lift after a long
+  press is not taken as a tap); the "Open Terminal" Siri/Shortcuts intent cancels a boot like a complication link;
+  the launch's one-time return-policy skip can no longer leak into the next real wrist raise; Crown menus take the
+  dial back when their screen reappears.
 
 ## 0.7.0 · pre-install polish
 

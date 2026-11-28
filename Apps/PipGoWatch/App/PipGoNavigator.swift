@@ -17,6 +17,9 @@ final class PipGoNavigator: ObservableObject {
     @Published private(set) var bootRequests = 0
     /// Increments when a deep link (complication, Siri) arrives, so a boot in progress gives way to it at once.
     @Published private(set) var linkRequests = 0
+    /// Increments when STATUS asks to power off (long press on its bottom strip); the root plays power-off.
+    @Published private(set) var powerOffRequests = 0
+    func requestPowerOff() { powerOffRequests += 1 }
     /// After a launch boot, the first activation must not also apply the return-to-clock policy.
     private var skipReturnPolicyOnce = false
     /// A relaunch this soon after the app was last put away is watchOS reclaiming it, not a fresh start.
@@ -112,6 +115,9 @@ final class PipGoNavigator: ObservableObject {
             }
             Self.log.notice("active policy=\(self.policy.rawValue, privacy: .public) clockForced=\(showedClock, privacy: .public) tab=\(self.tab.title, privacy: .public)")
         default:
+            // If the launch never reported a separate activation, the one-time skip must not leak into the next
+            // genuine return (it would ignore the return policy once). Launch phases never include .background.
+            if new == .background { skipReturnPolicyOnce = false }
             if old == .active || state.backgroundedAt == nil {
                 mutate { $0.enterBackground(at: date) }
             }

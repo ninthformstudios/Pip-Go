@@ -8,6 +8,7 @@ struct FieldTerminal: View {
     @State private var charging = false
     @EnvironmentObject private var activity: PipGoActivityStore
     @EnvironmentObject private var wellness: PipGoWellnessStore
+    @EnvironmentObject private var navigator: PipGoNavigator
     @State private var lastPowerRead = Date.distantPast
     @AppStorage("pipgo.map.navigatingUntil") private var navigatingUntil = 0.0
     @AppStorage("pipgo.radio.listeningUntil") private var listeningUntil = 0.0
@@ -26,6 +27,7 @@ struct FieldTerminal: View {
     @ScaledMetric(relativeTo: .body) private var figureHeight: CGFloat = 100
     @ScaledMetric(relativeTo: .caption2) private var nameSize: CGFloat = 8
     @State private var sheet: Destination?
+    @State private var stripLongPressed = false
     @StateObject private var motion = MotionMonitor()
     @AppStorage("pipgo.motion.optIn") private var motionEnabled = false
     @AppStorage("pipgo.timer.rope") private var ropeMode = false
@@ -184,7 +186,7 @@ struct FieldTerminal: View {
     /// Both respond while any animation plays (they sit outside the figure and its timeline).
     private var statusStrip: some View {
         HStack(spacing: 0) {
-            Button { sheet = .quest } label: {
+            Button { stripTap(.quest) } label: {
                 Image("QuestLog").resizable().interpolation(.high).aspectRatio(contentMode: .fit)
                     .frame(width: 22, height: 22)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -197,7 +199,7 @@ struct FieldTerminal: View {
             .accessibilityValue(trackedObjective?.title ?? "No tracked quest, opens the picker")
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("pipgo.shortcut.quest")
-            Button { sheet = .rings } label: {
+            Button { stripTap(.rings) } label: {
                 RocketRingsView(rings: wellness.rings).frame(width: 24, height: 24)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
                     .padding(.trailing, 20)
@@ -211,6 +213,13 @@ struct FieldTerminal: View {
             .accessibilityIdentifier("pipgo.shortcut.rings")
         }
         .frame(height: 34)
+        // Power off from STATUS: long-press the strip (a tap still opens the quest or the rings).
+        .simultaneousGesture(LongPressGesture(minimumDuration: 0.8).onEnded { _ in
+            stripLongPressed = true                            // the lift that ends this press is not a tap
+            navigator.requestPowerOff()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { stripLongPressed = false }   // never swallow a later tap
+        })
+        .accessibilityAction(named: "Power off") { navigator.requestPowerOff() }
         .overlay {
             TimelineView(.everyMinute) { now in
                 Text(now.date, format: .dateTime.hour().minute()).monospacedDigit()
@@ -222,6 +231,11 @@ struct FieldTerminal: View {
             .allowsHitTesting(false)                            // both halves stay fully tappable
         }
         .padding(.bottom, 2)
+    }
+
+    private func stripTap(_ destination: Destination) {
+        guard !stripLongPressed else { stripLongPressed = false; return }
+        sheet = destination
     }
 
     private var ringsSummary: String {

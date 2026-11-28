@@ -100,6 +100,7 @@ struct PipGoRootView: View {
             shownPowerOn = count
             boot()
         }
+        .onChange(of: navigator.powerOffRequests) { _, _ in powerOff() }
         .onChange(of: navigator.linkRequests) { _, _ in
             // A complication or Siri link opens its destination directly, even mid-boot.
             if splash != nil { splash = nil; PipGoWalkPhase.startMidStride() }

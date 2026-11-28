@@ -65,7 +65,8 @@ struct OpenTerminalIntent: AppIntent {
     static var title: LocalizedStringResource = "Open Terminal"
     static var openAppWhenRun: Bool = true
     @MainActor func perform() async throws -> some IntentResult {
-        if let navigator = PipGoNavigator.current { navigator.showClock(false) }
+        // Same path as a complication link: a boot already playing gives way at once.
+        if let navigator = PipGoNavigator.current { navigator.handle(PipGoDeepLink().url) }
         else { PipGoNavigator.persistOpen(PipGoDeepLink()) }
         return .result()
     }

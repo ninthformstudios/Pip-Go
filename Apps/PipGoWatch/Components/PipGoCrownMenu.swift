@@ -35,6 +35,7 @@ struct PipGoCrownMenu<ID: Hashable>: ViewModifier {
             .onChange(of: selection, initial: true) { _, _ in syncDial() }
             .onChange(of: ids) { _, _ in syncDial() }
             .onChange(of: owns, initial: true) { _, own in focused = own }
+            .onAppear { if owns { focused = true } }          // returning to this screen gives the dial back
     }
 
     private func syncDial() {
