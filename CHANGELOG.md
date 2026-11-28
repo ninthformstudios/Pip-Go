@@ -2,6 +2,18 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.7.0 · pre-install polish
+
+- Digital Crown as a Pip-Boy dial: in DATA › QUESTS, INV › APPS, STAT › SPECIAL and the QUEST picker one detent moves the
+  highlight exactly one item with the system Crown haptic (follows Crown Haptics; no sound); reversal steps straight back;
+  ends stop without a tick; restoring a selection or redrawing never ticks; the highlighted item stays in view.
+  TAB mode no longer adds a manual click on top of the Crown tick. Manual haptics (taps, achievements) are off by default.
+- First launch opens STAT › STATUS (walk, time strip, "Go Decker"); QUEST opens the tracked quest or a picker;
+  RINGS explains unavailable Health data; DATA › QUESTS restores the browsed quest; browsing never tracks.
+- Wrist-raise surprises roll only when STATUS shows the plain walk (no wasted 1-in-4 or cooldown).
+- Animation trace with trigger and priority per clip (`Testing/ANIMATION_COVERAGE.md`); `PIP-GO Preview.html` generated
+  from the same map (`tools/build-preview.py`), browser-tested.
+
 ## 0.7.0 · animation pass and cleanup
 
 - STATUS: 116→~92 pt walk fitted to 40 mm with name, centred time strip, QUEST (owner clipboard) and RINGS (owner rings sprite, static) shortcuts.

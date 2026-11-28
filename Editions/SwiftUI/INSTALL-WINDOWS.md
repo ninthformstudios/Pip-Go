@@ -14,6 +14,25 @@
 - **iTunes for Windows from apple.com (not the Microsoft Store version)**, plus iCloud from apple.com. These provide Apple Mobile Device Service, the USB connection to the iPhone.
 - An Apple Account for signing. **Recommendation: create a separate free Apple Account just for this.** The tool asks for that account's password and 2FA code and talks to Apple's developer service with it. A separate account keeps your main account's credentials out of third-party software. Signing doesn't need the account that's signed in on your phone.
 
+## Which file to install
+
+| File | Built from | Contains this pre-install polish? |
+|---|---|---|
+| `Testing/ci-evidence/apps/PIP-GO-health-unsigned.ipa` (40 MB) | commit 43771e8, version 0.5.0 (7), CI run 46028216599 | **No.** It predates the Crown dial menus, STATUS-first launch, QUEST picker, rocket rings and surprise gating. |
+| Next CI build | the current branch, version 0.7.0 (9) | Yes, once built. |
+
+Identifiers stay the same for re-signing: iPhone `com.ninthformstudios.pipgo`, watch `com.ninthformstudios.pipgo.watchkitapp`,
+complication `com.ninthformstudios.pipgo.watchkitapp.complication`; one entitlement (HealthKit) in the Health build.
+The older IPA passes every structure check (`python3 tools/check-ipa.py <ipa>`): companion delivery, arm64_32 for the S8,
+watchOS 10.0 minimum, one WidgetKit complication.
+
+**When Actions minutes return (one workflow, nothing else):** GitHub › Actions › *watchOS build and simulator evidence* ›
+Run workflow › branch `claude/gallant-cannon-o6rox5`, *full* ticked. It builds, runs the unit and UI tests (including
+the Crown/QUEST/ring tests and the in-app clip check), and commits the new `PIP-GO-health-unsigned.ipa` and evidence back
+to `Testing/ci-evidence/` with `[skip ci]`. Check `Testing/ci-evidence/summary.md` names the new commit before installing.
+With a Mac instead (the same script CI runs; needs Xcode and `brew install xcodegen`): `OUT=ci-out bash tools/ci-watch.sh`.
+The IPA lands in `ci-out/PIP-GO-health-unsigned.ipa`.
+
 ## Steps
 
 1. **Download the package.** On GitHub, open this branch: `Testing/ci-evidence/apps/PIP-GO-unsigned.ipa` › **Download raw file**. Compare its SHA-256 with `PIP-GO-unsigned.ipa.sha256` in the same folder. In PowerShell: `Get-FileHash .\PIP-GO-unsigned.ipa`.

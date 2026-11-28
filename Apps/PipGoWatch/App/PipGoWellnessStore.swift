@@ -94,6 +94,10 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
 
     /// Public lifecycle only: called on every scene-phase change. A return to `.active` after an inactive interval,
     /// with STATUS already showing, is one opportunity. Cold launch, tab changes and redraws never call this path.
+    /// True while STATUS shows the plain walk (nothing higher-priority is due). Set by STATUS when it changes;
+    /// not published, so it never redraws. A surprise is only rolled when it could actually be seen.
+    var statusIdle = true
+
     func scenePhaseForSurprise(from old: ScenePhase, to new: ScenePhase, statusShowing: Bool, reduceMotion: Bool, now: Date = .now) {
         if new != .active {
             if old == .active || inactiveSince == nil { inactiveSince = now }
@@ -101,7 +105,7 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         }
         defer { inactiveSince = nil; activatedOnce = true }
         let inactive = inactiveSince.map { now.timeIntervalSince($0) }
-        guard PipGoSurprise.isEligible(statusWasShowing: statusShowing, firstActivationSinceLaunch: !activatedOnce,
+        guard statusIdle, PipGoSurprise.isEligible(statusWasShowing: statusShowing, firstActivationSinceLaunch: !activatedOnce,
                                        inactiveFor: inactive, reduceMotion: reduceMotion) else { return }
         considerSurprise(now: now, simulated: false)
     }

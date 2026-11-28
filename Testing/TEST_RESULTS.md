@@ -1,5 +1,20 @@
 # Verification record · PIP-GO
 
+## 0.7.0 · pre-install polish (local checks only; no Xcode here, no Actions minutes)
+
+Ran here and passed:
+- `python3 tools/check-animation-coverage.py`: 117 moments, 112 owner clips, 0 problems; trigger priorities match the engine.
+- `python3 tools/import-slot-art.py`: 27 clips, 2,314 frames, 112 slots, 0 missing frames.
+- `python3 tools/make-companion-spec.py`: both companion specs generate.
+- `python3 tools/check-ipa.py` on the existing IPA: PASS (structure only; it is commit 43771e8 and lacks this pass).
+- `npm test` 22/22, `node tools/verify.mjs`, Python and shell syntax.
+- `PIP-GO Preview.html` in Chromium (Playwright): 18/18. One wheel notch = one item and one tick; reversal; no tick at
+  the ends, on open or on restore; fast spin settles; quest title, art and objective change together; art stable across
+  visits; browsing never tracks; TAB mode one section per step; 27 clips in the picker with imported timing; simulated
+  wrist raise and ring closure labelled.
+
+Not run (needs Xcode or the watch): Swift compile, unit tests, UI tests 1, 3, 9, 16–18 as updated, the physical Crown feel.
+
 ## 0.7.0 · animation pass and cleanup
 
 Last complete CI evidence: commit 43771e8 (run 46028216599) — 78/78 unit tests, 15/16 UI tests, IPA 40 MB (watch app 49 MB), all 27 owner clips packaged, art trace clean.

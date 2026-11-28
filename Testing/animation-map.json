@@ -1,0 +1,786 @@
+{
+ "slots": {
+  "powerOn": [
+   "Enclavestartinglogoanimation",
+   "EnclavePowersuitboy",
+   "Vaultboyemergingfromvaultsleepy"
+  ],
+  "powerOff": [
+   "Comeflywithmemoonvaultboy"
+  ],
+  "allRingsClosed": [
+   "CHampionTrophyVaultboy",
+   "LuckyVaultboy"
+  ],
+  "moveRingClosed": [
+   "LuckyVaultboy",
+   "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "exerciseRingClosed": [
+   "EnduranceVault"
+  ],
+  "standRingClosed": [
+   "MorningRiserVaultboy"
+  ],
+  "standReminder": [
+   "MorningRiserVaultboy"
+  ],
+  "strengthTraining": [
+   "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "running": [
+   "EnduranceVault",
+   "Feralghoulvaultboy"
+  ],
+  "cycling": [
+   "EnduranceVault"
+  ],
+  "swimming": [
+   "EnduranceVault"
+  ],
+  "activeMotion": [
+   "EnduranceVault",
+   "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "meditating": [
+   "RadiantGhoulMeditationVaultboy"
+  ],
+  "meditationComplete": [
+   "RadiantGhoulMeditationVaultboy"
+  ],
+  "clipboard": [
+   "CalendarListofthingsVaultboy",
+   "SmartVaultboy"
+  ],
+  "medical": [
+   "StageFrightVaultBoy"
+  ],
+  "celebration": [
+   "LuckyVaultboy",
+   "CHampionTrophyVaultboy"
+  ],
+  "mapReading": [
+   "MapsVaultboy"
+  ],
+  "radioTuning": [
+   "NewsAlertVaultboy"
+  ],
+  "lowBatteryWarning": [
+   "GhoulBoyTransformVaultBoy",
+   "GHoulBoyVaultBoy",
+   "Feralghoulvaultboy"
+  ],
+  "resting": [
+   "SubDermalArmorImperviousVautboy",
+   "Vaultboydrunkanddrinkingonpileoftrash"
+  ],
+  "sleeping": [
+   "Comeflywithmemoonvaultboy"
+  ],
+  "idleRotation": [
+   "CowboyVaultboy",
+   "GhoulEcologyVaultBoyPRofessor",
+   "MirelurkEcologyProfessorVaultBoy",
+   "GHoulBoyVaultBoy",
+   "EntomologistVaultboy",
+   "Eyeforaneyeanimation"
+  ],
+  "achievementEarned": [
+   "CHampionTrophyVaultboy",
+   "LuckyVaultboy"
+  ],
+  "achievement.overcharged": [
+   "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "achievement.personalBest": [
+   "CHampionTrophyVaultboy"
+  ],
+  "achievement.perfectWeek": [
+   "CHampionTrophyVaultboy",
+   "LuckyVaultboy"
+  ],
+  "achievement.steadyMover7": [
+   "EnduranceVault"
+  ],
+  "achievement.steadyMover30": [
+   "EnduranceVault"
+  ],
+  "achievement.steadyMover100": [
+   "EnduranceVault",
+   "CHampionTrophyVaultboy"
+  ],
+  "achievement.drillRoutine7": [
+   "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "achievement.upright7": [
+   "MorningRiserVaultboy"
+  ],
+  "achievement.fieldVeteran10": [
+   "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "achievement.fieldVeteran50": [
+   "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "achievement.fieldVeteran100": [
+   "CHampionTrophyVaultboy"
+  ],
+  "achievement.marathonSession": [
+   "EnduranceVault"
+  ],
+  "achievement.calmMind7": [
+   "RadiantGhoulMeditationVaultboy"
+  ],
+  "achievement.calmMind30": [
+   "RadiantGhoulMeditationVaultboy"
+  ],
+  "app.activity": [
+   "EnduranceVault",
+   "CHampionTrophyVaultboy",
+   "LuckyVaultboy"
+  ],
+  "app.alarms": [
+   "Vaultboyemergingfromvaultsleepy"
+  ],
+  "app.app-store": [
+   "CHampionTrophyVaultboy",
+   "LuckyVaultboy"
+  ],
+  "app.audiobooks": [
+   "Comeflywithmemoonvaultboy"
+  ],
+  "app.blood-oxygen": [
+   "StageFrightVaultBoy"
+  ],
+  "app.calculator": [
+   "SmartVaultboy"
+  ],
+  "app.calendar": [
+   "CalendarListofthingsVaultboy"
+  ],
+  "app.camera-remote": [
+   "Eyeforaneyeanimation"
+  ],
+  "app.compass": [
+   "MapsVaultboy"
+  ],
+  "app.contacts": [
+   "CowboyVaultboy"
+  ],
+  "app.cycle-tracking": [
+   "StageFrightVaultBoy"
+  ],
+  "app.depth": [
+   "MirelurkEcologyProfessorVaultBoy"
+  ],
+  "app.ecg": [
+   "StageFrightVaultBoy"
+  ],
+  "app.find-devices": [
+   "MapsVaultboy"
+  ],
+  "app.find-items": [
+   "EntomologistVaultboy"
+  ],
+  "app.find-people": [
+   "Vaultboybetrayingbackstabbingfriend"
+  ],
+  "app.heart-rate": [
+   "StageFrightVaultBoy"
+  ],
+  "app.home": [
+   "Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation"
+  ],
+  "app.mail": [
+   "CalendarListofthingsVaultboy"
+  ],
+  "app.maps": [
+   "MapsVaultboy"
+  ],
+  "app.medications": [
+   "StageFrightVaultBoy"
+  ],
+  "app.memoji": [
+   "GHoulBoyVaultBoy",
+   "GhoulBoyTransformVaultBoy"
+  ],
+  "app.messages": [
+   "NewsAlertVaultboy"
+  ],
+  "app.mindfulness": [
+   "RadiantGhoulMeditationVaultboy"
+  ],
+  "app.music": [
+   "Comeflywithmemoonvaultboy"
+  ],
+  "app.music-recognition": [
+   "EntomologistVaultboy"
+  ],
+  "app.news": [
+   "NewsAlertVaultboy"
+  ],
+  "app.noise": [
+   "GhoulEcologyVaultBoyPRofessor"
+  ],
+  "app.notes": [
+   "CalendarListofthingsVaultboy"
+  ],
+  "app.now-playing": [
+   "Comeflywithmemoonvaultboy"
+  ],
+  "app.phone": [
+   "NewsAlertVaultboy"
+  ],
+  "app.photos": [
+   "GHoulBoyVaultBoy",
+   "GhoulBoyTransformVaultBoy"
+  ],
+  "app.podcasts": [
+   "NewsAlertVaultboy"
+  ],
+  "app.reminders": [
+   "CalendarListofthingsVaultboy"
+  ],
+  "app.remote": [
+   "CowboyVaultboy"
+  ],
+  "app.settings": [
+   "SmartVaultboy"
+  ],
+  "app.shortcuts": [
+   "SmartVaultboy"
+  ],
+  "app.siren": [
+   "Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation"
+  ],
+  "app.sleep": [
+   "Vaultboyemergingfromvaultsleepy"
+  ],
+  "app.stocks": [
+   "Vaultboydrunkanddrinkingonpileoftrash"
+  ],
+  "app.stopwatch": [
+   "MorningRiserVaultboy"
+  ],
+  "app.tides": [
+   "MirelurkEcologyProfessorVaultBoy"
+  ],
+  "app.timers": [
+   "MorningRiserVaultboy"
+  ],
+  "app.tips": [
+   "SmartVaultboy"
+  ],
+  "app.translate": [
+   "SmartVaultboy"
+  ],
+  "app.vitals": [
+   "StageFrightVaultBoy"
+  ],
+  "app.voice-memos": [
+   "SubDermalArmorImperviousVautboy"
+  ],
+  "app.walkie-talkie": [
+   "Vaultboybetrayingbackstabbingfriend"
+  ],
+  "app.wallet": [
+   "CHampionTrophyVaultboy",
+   "LuckyVaultboy"
+  ],
+  "app.weather": [
+   "GhoulEcologyVaultBoyPRofessor"
+  ],
+  "app.workout": [
+   "EnduranceVault"
+  ],
+  "app.world-clock": [
+   "MorningRiserVaultboy"
+  ],
+  "questCompleted": [
+   "LuckyVaultboy",
+   "CHampionTrophyVaultboy"
+  ],
+  "questAdded": [
+   "CalendarListofthingsVaultboy"
+  ],
+  "noteRecorded": [
+   "SmartVaultboy"
+  ],
+  "workshopCreated": [
+   "EnclavePowersuitboy"
+  ],
+  "perkEarned": [
+   "CHampionTrophyVaultboy",
+   "LuckyVaultboy"
+  ],
+  "statIncreased": [
+   "CHampionTrophyVaultboy"
+  ],
+  "stat.strength": [
+   "FeralStrengthGhoulFitnessWorkoutVaultboy"
+  ],
+  "stat.perception": [
+   "Eyeforaneyeanimation",
+   "EntomologistVaultboy"
+  ],
+  "stat.endurance": [
+   "EnduranceVault"
+  ],
+  "stat.charisma": [
+   "CowboyVaultboy"
+  ],
+  "stat.intelligence": [
+   "SmartVaultboy",
+   "GhoulEcologyVaultBoyPRofessor"
+  ],
+  "stat.agility": [
+   "Feralghoulvaultboy"
+  ],
+  "stat.luck": [
+   "LuckyVaultboy"
+  ],
+  "quest.category.fitness": [
+   "FeralStrengthGhoulFitnessWorkoutVaultboy",
+   "EnduranceVault"
+  ],
+  "quest.category.health": [
+   "StageFrightVaultBoy",
+   "RadiantGhoulMeditationVaultboy"
+  ],
+  "quest.category.study": [
+   "SmartVaultboy",
+   "GhoulEcologyVaultBoyPRofessor",
+   "MirelurkEcologyProfessorVaultBoy"
+  ],
+  "quest.category.work": [
+   "CalendarListofthingsVaultboy"
+  ],
+  "quest.category.errands": [
+   "LuckyVaultboy",
+   "Vaultboydrunkanddrinkingonpileoftrash"
+  ],
+  "quest.category.travel": [
+   "MapsVaultboy",
+   "Comeflywithmemoonvaultboy"
+  ],
+  "quest.category.home": [
+   "Vaultboyemergingfromvaultsleepy",
+   "SubDermalArmorImperviousVautboy"
+  ],
+  "quest.category.social": [
+   "CowboyVaultboy",
+   "Vaultboybetrayingbackstabbingfriend"
+  ],
+  "quest.neutral": [
+   "EntomologistVaultboy",
+   "Eyeforaneyeanimation",
+   "GHoulBoyVaultBoy",
+   "Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation"
+  ]
+ },
+ "files": [
+  "CHampionTrophyVaultboy",
+  "CalendarListofthingsVaultboy",
+  "Comeflywithmemoonvaultboy",
+  "CowboyVaultboy",
+  "EnclavePowersuitboy",
+  "Enclavestartinglogoanimation",
+  "EnduranceVault",
+  "EntomologistVaultboy",
+  "Eyeforaneyeanimation",
+  "FeralStrengthGhoulFitnessWorkoutVaultboy",
+  "Feralghoulvaultboy",
+  "GHoulBoyVaultBoy",
+  "GhoulBoyTransformVaultBoy",
+  "GhoulEcologyVaultBoyPRofessor",
+  "LuckyVaultboy",
+  "MapsVaultboy",
+  "MirelurkEcologyProfessorVaultBoy",
+  "MorningRiserVaultboy",
+  "NewsAlertVaultboy",
+  "RadiantGhoulMeditationVaultboy",
+  "SmartVaultboy",
+  "StageFrightVaultBoy",
+  "SubDermalArmorImperviousVautboy",
+  "Vaultboybetrayingbackstabbingfriend",
+  "Vaultboydrunkanddrinkingonpileoftrash",
+  "Vaultboyemergingfromvaultsleepy",
+  "Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation"
+ ],
+ "priorities": {
+  "lowBatteryWarning": 900,
+  "moveRingClosed": 850,
+  "exerciseRingClosed": 850,
+  "standRingClosed": 850,
+  "allRingsClosed": 850,
+  "achievementEarned": 850,
+  "meditationComplete": 850,
+  "questCompleted": 850,
+  "questAdded": 850,
+  "noteRecorded": 850,
+  "workshopCreated": 850,
+  "statIncreased": 850,
+  "perkEarned": 850,
+  "strengthTraining": 800,
+  "running": 800,
+  "cycling": 800,
+  "swimming": 800,
+  "walking": 800,
+  "activeMotion": 800,
+  "meditating": 780,
+  "mapReading": 700,
+  "radioTuning": 650,
+  "standReminder": 620,
+  "clipboard": 600,
+  "medical": 600,
+  "celebration": 600,
+  "idleScan": 600,
+  "appInUse": 560,
+  "sleeping": 500,
+  "resting": 400,
+  "surprise": 120
+ },
+ "triggers": {
+  "lowBatteryWarning": "battery at or below 10 %",
+  "moveRingClosed": "Move ring closes (HealthKit)",
+  "exerciseRingClosed": "Exercise ring closes",
+  "standRingClosed": "Stand ring closes",
+  "allRingsClosed": "last of the three rings closes",
+  "achievementEarned": "fallback for an achievement without its own clip (none today)",
+  "meditationComplete": "meditation finished (celebration), then 550 for 10 min",
+  "questCompleted": "quest marked complete",
+  "questAdded": "quest added",
+  "noteRecorded": "field note saved",
+  "workshopCreated": "workshop created",
+  "statIncreased": "fallback for a SPECIAL stat without its own clip (none today)",
+  "perkEarned": "journal perk earned",
+  "strengthTraining": "PIP-GO workout: Strength",
+  "running": "PIP-GO workout: Run",
+  "cycling": "PIP-GO workout: Cycle",
+  "swimming": "PIP-GO workout: Swim",
+  "walking": "PIP-GO workout: Walk, or the idle walk (0)",
+  "activeMotion": "PIP-GO workout: Other; observed motion 450 (Motion opt-in)",
+  "meditating": "PIP-GO meditation timer running",
+  "mapReading": "directions opened from MAP (90 min)",
+  "radioTuning": "media opened from RADIO (30 min)",
+  "standReminder": "minute 50+ of a daytime hour with no stand credited",
+  "clipboard": "current calendar event: work",
+  "medical": "current calendar event: medical",
+  "celebration": "current calendar event: birthday (all day)",
+  "idleScan": "current calendar event: personal (draws the walk)",
+  "appInUse": "app opened from INV in the last minute",
+  "sleeping": "23:00\u201305:59 with no motion",
+  "resting": "PIP-GO workout paused",
+  "surprise": "wrist raise onto an idle STATUS: 1 in 4, \u226560 s apart, shuffle bag"
+ },
+ "quest_categories": {
+  "fitness": [
+   "gym",
+   "run",
+   "running",
+   "workout",
+   "walk",
+   "lift",
+   "train",
+   "training",
+   "yoga",
+   "bike",
+   "swim",
+   "exercise",
+   "steps"
+  ],
+  "health": [
+   "doctor",
+   "dentist",
+   "medicine",
+   "pill",
+   "pills",
+   "appointment",
+   "therapy",
+   "clinic",
+   "vitamins",
+   "sleep"
+  ],
+  "study": [
+   "read",
+   "study",
+   "learn",
+   "class",
+   "book",
+   "homework",
+   "exam",
+   "course",
+   "research",
+   "write",
+   "practice"
+  ],
+  "work": [
+   "work",
+   "meeting",
+   "email",
+   "report",
+   "project",
+   "client",
+   "deadline",
+   "office",
+   "invoice",
+   "call"
+  ],
+  "errands": [
+   "buy",
+   "shop",
+   "shopping",
+   "groceries",
+   "pay",
+   "bill",
+   "bank",
+   "return",
+   "order",
+   "pick"
+  ],
+  "travel": [
+   "trip",
+   "drive",
+   "flight",
+   "travel",
+   "visit",
+   "pack",
+   "hotel",
+   "airport",
+   "commute"
+  ],
+  "home": [
+   "clean",
+   "laundry",
+   "cook",
+   "fix",
+   "repair",
+   "garden",
+   "dishes",
+   "trash",
+   "vacuum",
+   "organize"
+  ],
+  "social": [
+   "friend",
+   "family",
+   "party",
+   "birthday",
+   "date",
+   "text",
+   "meet",
+   "dinner",
+   "mom",
+   "dad"
+  ]
+ },
+ "apps": [
+  {
+   "id": "activity",
+   "name": "Activity"
+  },
+  {
+   "id": "workout",
+   "name": "Workout"
+  },
+  {
+   "id": "heart-rate",
+   "name": "Heart Rate"
+  },
+  {
+   "id": "sleep",
+   "name": "Sleep"
+  },
+  {
+   "id": "mindfulness",
+   "name": "Mindfulness"
+  },
+  {
+   "id": "noise",
+   "name": "Noise"
+  },
+  {
+   "id": "cycle-tracking",
+   "name": "Cycle Tracking"
+  },
+  {
+   "id": "medications",
+   "name": "Medications"
+  },
+  {
+   "id": "vitals",
+   "name": "Vitals"
+  },
+  {
+   "id": "blood-oxygen",
+   "name": "Blood Oxygen"
+  },
+  {
+   "id": "ecg",
+   "name": "ECG"
+  },
+  {
+   "id": "calculator",
+   "name": "Calculator"
+  },
+  {
+   "id": "stopwatch",
+   "name": "Stopwatch"
+  },
+  {
+   "id": "timers",
+   "name": "Timers"
+  },
+  {
+   "id": "alarms",
+   "name": "Alarms"
+  },
+  {
+   "id": "world-clock",
+   "name": "World Clock"
+  },
+  {
+   "id": "shortcuts",
+   "name": "Shortcuts"
+  },
+  {
+   "id": "camera-remote",
+   "name": "Camera Remote"
+  },
+  {
+   "id": "home",
+   "name": "Home"
+  },
+  {
+   "id": "wallet",
+   "name": "Wallet"
+  },
+  {
+   "id": "settings",
+   "name": "Settings"
+  },
+  {
+   "id": "app-store",
+   "name": "App Store"
+  },
+  {
+   "id": "tips",
+   "name": "Tips"
+  },
+  {
+   "id": "calendar",
+   "name": "Calendar"
+  },
+  {
+   "id": "reminders",
+   "name": "Reminders"
+  },
+  {
+   "id": "notes",
+   "name": "Notes"
+  },
+  {
+   "id": "phone",
+   "name": "Phone"
+  },
+  {
+   "id": "messages",
+   "name": "Messages"
+  },
+  {
+   "id": "mail",
+   "name": "Mail"
+  },
+  {
+   "id": "contacts",
+   "name": "Contacts"
+  },
+  {
+   "id": "walkie-talkie",
+   "name": "Walkie-Talkie"
+  },
+  {
+   "id": "voice-memos",
+   "name": "Voice Memos"
+  },
+  {
+   "id": "stocks",
+   "name": "Stocks"
+  },
+  {
+   "id": "news",
+   "name": "News"
+  },
+  {
+   "id": "maps",
+   "name": "Maps"
+  },
+  {
+   "id": "compass",
+   "name": "Compass"
+  },
+  {
+   "id": "weather",
+   "name": "Weather"
+  },
+  {
+   "id": "find-devices",
+   "name": "Find Devices"
+  },
+  {
+   "id": "find-items",
+   "name": "Find Items"
+  },
+  {
+   "id": "find-people",
+   "name": "Find People"
+  },
+  {
+   "id": "tides",
+   "name": "Tides"
+  },
+  {
+   "id": "depth",
+   "name": "Depth"
+  },
+  {
+   "id": "siren",
+   "name": "Siren"
+  },
+  {
+   "id": "music",
+   "name": "Music"
+  },
+  {
+   "id": "now-playing",
+   "name": "Now Playing"
+  },
+  {
+   "id": "podcasts",
+   "name": "Podcasts"
+  },
+  {
+   "id": "audiobooks",
+   "name": "Audiobooks"
+  },
+  {
+   "id": "music-recognition",
+   "name": "Music Recognition"
+  },
+  {
+   "id": "photos",
+   "name": "Photos"
+  },
+  {
+   "id": "remote",
+   "name": "Remote"
+  },
+  {
+   "id": "memoji",
+   "name": "Memoji"
+  },
+  {
+   "id": "translate",
+   "name": "Translate"
+  }
+ ]
+}

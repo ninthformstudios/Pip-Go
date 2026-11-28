@@ -118,7 +118,11 @@ struct FieldTerminal: View {
                         }
                         .font(.system(size: 10)).foregroundStyle(PipGoDesignSystem.phosphorDim)
                         .padding(.top, 4)
-                    }.onChange(of: tick.date, initial: true) { _, now in
+                    }
+                    .onChange(of: decision.priority == 0 || decision.animation == .surprise, initial: true) { _, idle in
+                        wellness.statusIdle = idle      // surprises only roll when the walk is what shows
+                    }
+                    .onChange(of: tick.date, initial: true) { _, now in
                         wellness.checkMeditation(at: now)
                         guard now.timeIntervalSince(lastPowerRead) >= 30 else { return }
                         lastPowerRead = now

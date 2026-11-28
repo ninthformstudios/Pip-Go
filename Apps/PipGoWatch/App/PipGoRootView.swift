@@ -120,7 +120,7 @@ struct PipGoRootView: View {
             guard let i = args.firstIndex(of: "-pipgo-simulate-raise-every"), i + 1 < args.count, let every = Double(args[i + 1]) else { return }
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(every))
-                if !navigator.clockVisible && navigator.tab == .stat && navigator.section == "STATUS" {
+                if !navigator.clockVisible && navigator.tab == .stat && navigator.section == "STATUS" && wellness.statusIdle {
                     wellness.considerSurprise(simulated: true)
                 }
             }
