@@ -16,7 +16,7 @@ struct PipGoProvider: TimelineProvider {
     }
 }
 
-private let phosphor = Color(red: 0.094, green: 0.933, blue: 0.208)
+private let phosphor = Color(red: 0, green: 231 / 255, blue: 0)   // #00E700, as in the app
 private let bright = Color(red: 0.639, green: 1, blue: 0.675)
 
 struct PipGoComplicationView: View {

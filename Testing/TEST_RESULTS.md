@@ -11,6 +11,10 @@ Changed since then, built but **not yet run on CI** (Actions minutes exhausted; 
 - RINGS shortcut and Activity view: `RocketRingsView` built from the owner's six layers (`Design/Sprites/rocket-rings`); preview `Testing/rings/rocket-rings-states.png`, `rocket-rings-motion.gif` (tools/preview-rocket-rings.py).
 - Removed dead code (unused clock, previews, ring experiments).
 
+- Bug fixes: quest Crown on one container + auto-scroll; ring query restarts after midnight; Move unit per Move mode; complication green #00E700.
+- Animation coverage: `tools/check-animation-coverage.py` (CI gate) — 112 of 117 moments play owner art, the other 5 are deliberate built-ins; see `Testing/ANIMATION_COVERAGE.md`. Local import: 27 clips, 2,314 frames, 112 slots, 0 missing frames.
+- UI test 18: in-app check that every clip frame, the walk/rope frames and the rocket-ring layers load.
+
 Next run: `workflow_dispatch` → full once minutes reset.
 
 ## 0.5.0 · first native build and simulator run
