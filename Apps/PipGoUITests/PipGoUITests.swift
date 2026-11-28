@@ -352,4 +352,15 @@ final class PipGoUITests: XCTestCase {
         XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5) || app.descendants(matching: .any)["pipgo.sheet.quest"].exists,
                       "QUEST opens the quest journal")
     }
+
+    /// Every frame of every owner clip (each moment, achievement, SPECIAL stat, quest category, app and power
+    /// splash), the built-in walk/rope frames and the rocket-ring layers load from the installed app.
+    func test18_EveryClipFrameLoads() {
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-verify-art", "-pipgo-test-figure",
+                               "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        let check = app.staticTexts["pipgo.art.verify"]
+        XCTAssertTrue(check.waitForExistence(timeout: 15))
+        XCTAssertTrue(check.label.hasPrefix("ART OK"), "\(check.label) missing: \(check.value as? String ?? "")")
+    }
 }

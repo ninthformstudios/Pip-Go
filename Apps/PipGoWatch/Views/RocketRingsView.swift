@@ -61,6 +61,9 @@ private struct RocketRingsCanvas: View, Animatable {
                         path.addArc(center: centre, radius: outer, startAngle: .radians(-.pi / 2),
                                     endAngle: .radians(PipGoRingGeometry.tipAngle(p)), clockwise: false)
                         path.closeSubpath()
+                        // Rounded starting cap (README step 2): a disc the band's width at 12 o'clock.
+                        let w = PipGoRingGeometry.bands[i].width, r = PipGoRingGeometry.bands[i].radius
+                        path.addEllipse(in: CGRect(x: 72 - w / 2, y: 72 - r - w / 2, width: w, height: w))
                     })
                 }
                 lit.draw(band, in: full)

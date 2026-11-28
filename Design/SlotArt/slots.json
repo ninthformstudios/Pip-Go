@@ -35,6 +35,9 @@
   "cycling": [
     "EnduranceVault"
   ],
+  "swimming": [
+    "EnduranceVault"
+  ],
   "activeMotion": [
     "EnduranceVault",
     "FeralStrengthGhoulFitnessWorkoutVaultboy"

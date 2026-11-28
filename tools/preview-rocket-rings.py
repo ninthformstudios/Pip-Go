@@ -28,7 +28,9 @@ def draw(values, px):
         if p >= 1: c.alpha_composite(ring[n]); continue
         mask = Image.new("L", c.size, 0)
         R = (r + w) * SS; o = 72 * SS
-        ImageDraw.Draw(mask).pieslice([o - R, o - R, o + R, o + R], -90, -90 + 360 * p, fill=255)
+        md = ImageDraw.Draw(mask); md.pieslice([o - R, o - R, o + R, o + R], -90, -90 + 360 * p, fill=255)
+        cx, cy, h = o, o - r * SS, w * SS / 2                      # rounded starting cap
+        md.ellipse([cx - h, cy - h, cx + h, cy + h], fill=255)
         lit = ring[n].copy(); lit.putalpha(Image.composite(ring[n].getchannel("A"), Image.new("L", c.size, 0), mask))
         c.alpha_composite(lit)
     for (n, r, w), v in zip(BANDS, values):

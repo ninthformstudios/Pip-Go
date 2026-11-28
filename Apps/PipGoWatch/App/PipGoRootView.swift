@@ -1,5 +1,6 @@
 import SwiftUI
 import WatchKit
+import UIKit
 
 private enum ConsoleSheet: Int, Identifiable {
     case settings, sections, diagnostics
@@ -101,6 +102,15 @@ struct PipGoRootView: View {
         .foregroundStyle(PipGoDesignSystem.phosphor)
         .tint(PipGoDesignSystem.phosphor)
         .onChange(of: navigator.state) { _, _ in syncCrown() }
+        #if DEBUG
+        .overlay(alignment: .top) {
+            if ProcessInfo.processInfo.arguments.contains("-pipgo-verify-art") {
+                let r = OwnerArtSelfCheck.result
+                Text(r.summary).font(.system(size: 8)).lineLimit(3)
+                    .accessibilityIdentifier("pipgo.art.verify").accessibilityValue(r.missing.joined(separator: ","))
+            }
+        }
+        #endif
         .task {
             // Test builds only: `-pipgo-simulate-raise-every N` stands in for wrist raises (labelled on screen).
             let args = ProcessInfo.processInfo.arguments
@@ -190,3 +200,31 @@ struct PipGoRootView: View {
         if before.0 != navigator.tab || before.1 != navigator.section { click() }
     }
 }
+
+#if DEBUG
+/// Test builds (`-pipgo-verify-art`): every frame of every clip in every slot must load from the bundle,
+/// along with the built-in walk/rope frames and the rocket-ring layers. Reports "ART OK clips/frames".
+enum OwnerArtSelfCheck {
+    static let result: (summary: String, missing: [String]) = {
+        let art = OwnerArtCatalog.shared
+        var names = Set<String>(), clips = Set<String>()
+        for (slot, variants) in art.slots {
+            if variants.isEmpty { names.insert("EMPTY-SLOT:" + slot) }
+            for v in variants {
+                clips.insert(v.prefix)
+                if v.frames < 1 || v.interval <= 0 { names.insert("BAD-TIMING:" + v.prefix) }
+                for i in 0..<max(v.frames, 0) { names.insert(v.prefix + String(i)) }
+            }
+        }
+        for i in 0..<8 { names.insert("Walk\(i)") }
+        for i in 0..<4 { names.insert("Rope\(i)") }
+        for n in ["Move", "Exercise", "Stand"] { names.insert("Ring" + n); names.insert("Rocket" + n) }
+        names.insert("QuestLog")
+        let missing = names.filter { $0.contains(":") || UIImage(named: $0) == nil }.sorted()
+        let summary = art.slots.isEmpty ? "ART FAIL no owner-art.json"
+            : missing.isEmpty ? "ART OK \(clips.count) clips \(names.count) frames \(art.slots.count) slots"
+            : "ART FAIL \(missing.count) missing: " + missing.prefix(4).joined(separator: " ")
+        return (summary, missing)
+    }()
+}
+#endif
