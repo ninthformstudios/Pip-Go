@@ -54,7 +54,6 @@ private struct FieldCalculatorView: View {
 private struct FieldStopwatchView: View {
     @AppStorage("pipgo.timer.started") private var started = 0.0
     @AppStorage("pipgo.timer.accumulated") private var accumulated = 0.0
-    @AppStorage("pipgo.timer.rope") private var ropeMode = false
 
     var body: some View {
         ScrollView {
@@ -64,7 +63,6 @@ private struct FieldStopwatchView: View {
                 } else {
                     TimelineView(.periodic(from: .now, by: 1)) { tick in reading(at: tick.date) }
                 }
-                Toggle("Jump-rope session", isOn: $ropeMode).disabled(started != 0)
                 PipGoSelectionRow(title: started == 0 ? "Start" : "Stop", selected: true) {
                     if started == 0 {
                         started = Date.now.timeIntervalSince1970

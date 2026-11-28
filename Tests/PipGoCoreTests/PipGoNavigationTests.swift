@@ -145,7 +145,7 @@ final class PipGoActivityContextTests: XCTestCase {
         let walk = PipGoArtwork.artwork(for: .walking)
         XCTAssertEqual(walk.frameName(at: Date(timeIntervalSinceReferenceDate: 0.31), playing: true), "Walk2")
         XCTAssertEqual(walk.frameName(at: Date(timeIntervalSinceReferenceDate: 0.31), playing: false), "Walk0")
-        XCTAssertEqual(PipGoArtwork.artwork(for: .activeMotion, ropeSession: true).framePrefix, "Rope")
+        XCTAssertEqual(PipGoArtwork.artwork(for: .activeMotion).framePrefix, "Rope")
         for animation in PipGoAnimationID.allCases {
             let art = PipGoArtwork.artwork(for: animation)
             XCTAssertTrue(["Walk", "Rope"].contains(art.framePrefix))

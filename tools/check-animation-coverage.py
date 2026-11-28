@@ -11,6 +11,11 @@ ROOT = Path(__file__).resolve().parent.parent
 src = lambda p: (ROOT / p).read_text()
 slots = {k: v for k, v in json.loads(src("Design/SlotArt/slots.json")).items() if not k.startswith("_")}
 files = {p.stem for p in (ROOT / "Design/SlotArt").glob("*.gif")}
+# The app adds the built-in jump-rope loop (Rope0-3) to these randomizers at load (PipGoOwnerArt.withBuiltInRope).
+ROPE, ROPE_SLOTS = "Rope0-3", ["activeMotion", "idleRotation"]
+for _slot in ROPE_SLOTS:
+    if ROPE not in slots.setdefault(_slot, []): slots[_slot] = slots[_slot] + [ROPE]
+files_or_builtin = files | {ROPE}
 
 def cases(path, enum):
     body = re.search(r"enum " + enum + r"\b[^{]*\{(.*?)\n\}", src(path), re.S).group(1)
@@ -19,7 +24,6 @@ def cases(path, enum):
 
 # Moments drawn from built-in frames on purpose (the owner's Walk/Rope frames), or resolved through another slot.
 BUILT_IN = {"walking": "built-in Walk0–7", "idleScan": "built-in walk (calendar: personal/uncategorised)",
-            "jumpRope": "built-in Rope0–3",
             "appInUse": "per-app slot app.<id>", "surprise": "idleRotation pool (one-shot)"}
 # What can trigger each moment on STATUS, and its priority in PipGoAnimationEngine (highest wins). Every priority
 # below is checked against the engine source so this table cannot drift from the code.
@@ -36,7 +40,7 @@ TRIGGERS = {
     "strengthTraining": (800, "PIP-GO workout: Strength"), "running": (800, "PIP-GO workout: Run"),
     "cycling": (800, "PIP-GO workout: Cycle"), "swimming": (800, "PIP-GO workout: Swim"),
     "walking": (800, "PIP-GO workout: Walk, or the idle walk (0)"),
-    "activeMotion": (800, "PIP-GO workout: Other; observed motion 450 (Motion opt-in)"),
+    "activeMotion": (800, "PIP-GO workout: Other; observed motion 450 (Motion opt-in); rotates with the built-in jump rope"),
     "meditating": (780, "PIP-GO meditation timer running"),
     "mapReading": (700, "directions opened from MAP (90 min)"),
     "radioTuning": (650, "media opened from RADIO (30 min)"),
@@ -57,7 +61,7 @@ for name, (prio, _) in TRIGGERS.items():
 def check(group, moment, slot, fallback=None):
     clips = slots.get(slot)
     if clips:
-        missing = [c for c in clips if c not in files]
+        missing = [c for c in clips if c not in files_or_builtin]
         if missing: problems.append(f"{slot}: file(s) not in Design/SlotArt: {', '.join(missing)}")
         rows.append((group, moment, slot, ", ".join(clips), "owner art" if not missing else "MISSING FILE"))
     elif moment in BUILT_IN or slot in BUILT_IN:
@@ -71,7 +75,6 @@ def check(group, moment, slot, fallback=None):
 
 for a in cases("Sources/PipGoCore/PipGoAnimationEngine.swift", "PipGoAnimationID"):
     check("Moment", a, a)
-check("Moment", "jumpRope", "jumpRope")
 for a in cases("Sources/PipGoCore/PipGoAchievements.swift", "PipGoAchievement"):
     check("Achievement", a, "achievement." + a, "achievementEarned")
 for s in ["strength", "perception", "endurance", "charisma", "intelligence", "agility", "luck"]:
@@ -86,14 +89,14 @@ check("Power", "boot: phosphor reveal + logo (fresh launch, Power on)", "boot")
 check("Power", "power on (other clips, unused by the boot)", "powerOn")
 check("Power", "power off (to clock)", "powerOff")
 
-used = {c for v in slots.values() for c in v}
+used = {c for v in slots.values() for c in v} - {ROPE}
 unused = sorted(files - used)
 known = {r[2] for r in rows} | {"idleRotation"}
 stray = sorted(set(slots) - known)
 if stray: problems.append("slots.json keys the app never asks for: " + ", ".join(stray))
 
 def reached(group, moment):
-    if group == "Moment": return "{} · {}".format(*TRIGGERS[moment][::-1]) if moment in TRIGGERS else "Rope session (Other + jump rope)"
+    if group == "Moment": return "{} · {}".format(*TRIGGERS[moment][::-1])
     return {"Achievement": "850 · achievement earned (HealthKit history)", "SPECIAL": "850 · stat rises; also its STAT › SPECIAL detail",
             "Quest": "DATA › QUESTS beside the selected quest", "App": "560 · INV app opened; also its detail sheet",
             "Idle": "120 · wrist-raise surprise", "Power": "launch / clock (Settings: power animations, Reduce Motion off)"}[group]
@@ -101,7 +104,7 @@ def reached(group, moment):
 for name in cases("Sources/PipGoCore/PipGoAnimationEngine.swift", "PipGoAnimationID"):
     if name not in TRIGGERS: problems.append(f"trigger table: {name} has no trigger entry")
 
-notes = ["`achievementEarned` and `statIncreased` are fallbacks only: every achievement and SPECIAL stat has its own clip.",
+notes = ["The built-in jump rope (Rope0-3, four loops, 3.2 s) is in the exercise randomizer and the wrist-raise pool; it is no longer a stopwatch mode.","`achievementEarned` and `statIncreased` are fallbacks only: every achievement and SPECIAL stat has its own clip.",
          "`idleScan` (personal calendar event) and `walking` draw the built-in walk, so a personal event looks like home.",
          "A surprise (120) loses to every other state; STATUS only rolls one when the plain walk is showing.",
          "`standRingClosed` and `standReminder` share MorningRiserVaultboy."]

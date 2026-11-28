@@ -55,4 +55,24 @@ final class PipGoOwnerArtTests: XCTestCase {
         let box = PipGoOwnerArt.builtInWalkBox
         XCTAssertTrue(CGRect(origin: .zero, size: PipGoOwnerArt.builtInWalkCanvas).contains(box))
     }
+
+    func testJumpRopeJoinsExerciseAndIdleRandomizersOnce() {
+        let imported = PipGoOwnerArt.Variant(prefix: "artEnduranceVault_", frames: 76, interval: 0.0403, source: "EnduranceVault.gif")
+        let art = PipGoOwnerArt(slots: ["activeMotion": [imported], "idleRotation": [imported], "running": [imported]])
+            .withBuiltInRope().withBuiltInRope()
+        XCTAssertEqual(art.variants("activeMotion"), [imported, PipGoOwnerArt.builtInRope], "exercise randomizer, once")
+        XCTAssertEqual(art.variants("idleRotation"), [imported, PipGoOwnerArt.builtInRope], "wrist-raise pool, once")
+        XCTAssertEqual(art.variants("running"), [imported], "other slots untouched")
+        XCTAssertEqual(art.importedSources, ["EnduranceVault.gif"], "the quest picker lists files only")
+        XCTAssertEqual(PipGoOwnerArt().withBuiltInRope().variants("activeMotion"), [PipGoOwnerArt.builtInRope])
+    }
+
+    func testJumpRopeLoopsItsFourFrames() {
+        let rope = PipGoOwnerArt.builtInRope
+        XCTAssertEqual((0..<8).map(rope.imageName), ["Rope0", "Rope1", "Rope2", "Rope3", "Rope0", "Rope1", "Rope2", "Rope3"])
+        XCTAssertEqual(rope.duration, 3.2, accuracy: 0.001, "four loops as a one-shot surprise")
+        XCTAssertTrue(rope.isBuiltIn)
+        XCTAssertEqual(rope.frameName(at: Date(timeIntervalSinceReferenceDate: 1.05), playing: true), "Rope1")
+        XCTAssertEqual(PipGoOwnerArt.Variant(prefix: "art_", frames: 3, interval: 0.1).imageName(2), "art_2", "imported clips unchanged")
+    }
 }

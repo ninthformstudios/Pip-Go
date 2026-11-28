@@ -43,7 +43,8 @@
   ],
   "activeMotion": [
    "EnduranceVault",
-   "FeralStrengthGhoulFitnessWorkoutVaultboy"
+   "FeralStrengthGhoulFitnessWorkoutVaultboy",
+   "Rope0-3"
   ],
   "meditating": [
    "RadiantGhoulMeditationVaultboy"
@@ -86,7 +87,8 @@
    "MirelurkEcologyProfessorVaultBoy",
    "GHoulBoyVaultBoy",
    "EntomologistVaultboy",
-   "Eyeforaneyeanimation"
+   "Eyeforaneyeanimation",
+   "Rope0-3"
   ],
   "achievementEarned": [
    "CHampionTrophyVaultboy",
@@ -461,7 +463,7 @@
   "cycling": "PIP-GO workout: Cycle",
   "swimming": "PIP-GO workout: Swim",
   "walking": "PIP-GO workout: Walk, or the idle walk (0)",
-  "activeMotion": "PIP-GO workout: Other; observed motion 450 (Motion opt-in)",
+  "activeMotion": "PIP-GO workout: Other; observed motion 450 (Motion opt-in); rotates with the built-in jump rope",
   "meditating": "PIP-GO meditation timer running",
   "mapReading": "directions opened from MAP (90 min)",
   "radioTuning": "media opened from RADIO (30 min)",

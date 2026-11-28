@@ -237,7 +237,7 @@ enum OwnerArtSelfCheck {
             for v in variants {
                 clips.insert(v.prefix)
                 if v.frames < 1 || v.interval <= 0 { names.insert("BAD-TIMING:" + v.prefix) }
-                for i in 0..<max(v.frames, 0) { names.insert(v.prefix + String(i)) }
+                for i in 0..<max(v.frames, 0) { names.insert(v.imageName(i)) }
             }
         }
         for i in 0..<8 { names.insert("Walk\(i)") }

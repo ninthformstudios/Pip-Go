@@ -7,7 +7,7 @@ struct QuestEditor: View {
     @State private var confirmRemoval = false
     @AppStorage("pipgo.quest.tracked") private var trackedQuest = ""
     private var clipFiles: [String] {
-        Array(Set(OwnerArtCatalog.shared.slots.values.joined().map(\.source))).sorted()
+        OwnerArtCatalog.shared.importedSources      // files only; the built-in rope loop is not a quest clip
     }
 
     init(draft: FieldQuest) { _draft = State(initialValue: draft) }

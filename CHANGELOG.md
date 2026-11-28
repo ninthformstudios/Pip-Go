@@ -2,6 +2,15 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.7.0 · jump rope in the randomizers, 40 mm fit
+
+- Jump rope is no longer a stopwatch mode: the "Jump-rope session" toggle and STATUS's "Activity timer" row are gone
+  (Stopwatch stays in INV). The built-in rope loop (Rope0–3, four loops, 3.2 s) joins the exercise randomizer
+  (`activeMotion`: Other workouts, observed motion) and the wrist-raise surprise pool, drawn through the walk's crop box.
+- 40 mm fit: STATUS strip 28 pt (figure ~87 pt instead of ~81); time in the strip never wraps; the test-only raise label
+  no longer pushes the name off; Activity rows drop the percent before clipping; status rows shrink long names instead
+  of wrapping; PWR / Steps stays on one line.
+
 ## 0.7.0 · boot sequence
 
 - Boot (fresh launch, or Power on from the clock): near-black glass; a Pip-Boy green line opens vertically over 0.5 s on

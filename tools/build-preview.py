@@ -28,6 +28,8 @@ for f in amap["files"]:
     frames = n if n <= 1 else min(n, 96, max(2, int(total / 40)))
     timing[f] = {"frames": frames, "interval": round(total / 1000 / frames, 4), "source": f"authored {total} ms"}
 
+timing["Rope0-3"] = {"frames": 16, "interval": 0.2, "source": "built-in, 4 frames looped"}
+
 def b64(path): return "data:image/png;base64," + base64.b64encode((ROOT / path).read_bytes()).decode()
 layers = {f"{n}-{k}": b64(f"Design/Sprites/rocket-rings/{n}-{k}.png") for n in ("move", "exercise", "stand") for k in ("ring", "rocket")}
 questlog = b64("Design/Sprites/quest-log.png")

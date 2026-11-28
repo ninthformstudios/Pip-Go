@@ -140,16 +140,15 @@ public struct PipGoArtwork: Equatable, Sendable {
     /// The owner art slot for an animation: images named `<slot>0`, `<slot>1`, … replace the default frames.
     public static func slot(for animation: PipGoAnimationID) -> String { animation.rawValue }
 
-    public static func artwork(for animation: PipGoAnimationID, ropeSession: Bool = false) -> PipGoArtwork {
-        var art = baseArtwork(for: animation, ropeSession: ropeSession)
-        art.customPrefix = ropeSession && animation == .activeMotion ? "jumpRope" : slot(for: animation)
+    /// The jump rope is no longer a stopwatch mode: the built-in rope loop is one of the clips the exercise
+    /// (`activeMotion`) and wrist-raise randomizers pick from (`PipGoOwnerArt.builtInRope`).
+    public static func artwork(for animation: PipGoAnimationID) -> PipGoArtwork {
+        var art = baseArtwork(for: animation)
+        art.customPrefix = slot(for: animation)
         return art
     }
 
-    private static func baseArtwork(for animation: PipGoAnimationID, ropeSession: Bool) -> PipGoArtwork {
-        if ropeSession && animation == .activeMotion {
-            return .init(framePrefix: "Rope", frameCount: 4, interval: 0.20, prop: nil, label: "Jump rope", bob: false)
-        }
+    private static func baseArtwork(for animation: PipGoAnimationID) -> PipGoArtwork {
         switch animation {
         case .walking: return .init(framePrefix: "Walk", frameCount: 8, interval: 0.15, prop: nil, label: "Walking", bob: false)
         case .running: return .init(framePrefix: "Walk", frameCount: 8, interval: 0.08, prop: "figure.run", label: "Running", bob: true)

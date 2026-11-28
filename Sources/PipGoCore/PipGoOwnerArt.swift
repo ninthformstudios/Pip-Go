@@ -11,14 +11,23 @@ public struct PipGoOwnerArt: Codable, Equatable, Sendable {
         public var source: String
         /// Frame shown when the animation is still (Reduce Motion, inactive): the clearest stride or pose.
         public var still: Int?
-        public init(prefix: String, frames: Int, interval: Double, source: String = "", still: Int? = nil) {
+        /// For a short built-in loop played as a longer clip: image n is `prefix + (n % repeatEvery)`.
+        public var repeatEvery: Int?
+        public init(prefix: String, frames: Int, interval: Double, source: String = "", still: Int? = nil, repeatEvery: Int? = nil) {
             self.prefix = prefix; self.frames = frames; self.interval = interval; self.source = source; self.still = still
+            self.repeatEvery = repeatEvery
         }
         public var duration: Double { Double(frames) * interval }
-        public func frameName(at date: Date, playing: Bool) -> String {
-            guard playing, frames > 1, interval > 0 else { return prefix + String(min(max(still ?? 0, 0), max(frames - 1, 0))) }
-            return prefix + String(Int(date.timeIntervalSinceReferenceDate / interval) % frames)
+        /// Asset name of frame `index`.
+        public func imageName(_ index: Int) -> String {
+            prefix + String(repeatEvery.map { index % max($0, 1) } ?? index)
         }
+        public func frameName(at date: Date, playing: Bool) -> String {
+            guard playing, frames > 1, interval > 0 else { return imageName(min(max(still ?? 0, 0), max(frames - 1, 0))) }
+            return imageName(Int(date.timeIntervalSinceReferenceDate / interval) % frames)
+        }
+        /// Drawn from the built-in Walk/Rope frames (shared crop box, tinted at draw time) rather than an imported clip.
+        public var isBuiltIn: Bool { source == PipGoOwnerArt.builtInRope.source || source == PipGoOwnerArt.builtInWalk.source }
     }
 
     public static let powerOn = "powerOn"
@@ -31,11 +40,30 @@ public struct PipGoOwnerArt: Codable, Equatable, Sendable {
     /// One crop box covers every frame's widest arm swing and longest stride, so a single scale and anchor keep
     /// the figure steady; frame 4 has the widest foot separation and is the still for Reduce Motion.
     public static let builtInWalk = Variant(prefix: "Walk", frames: 8, interval: 0.15, source: "Walk0-7", still: 4)
+    /// The built-in jump-rope loop (owner-supplied Rope0…Rope3, same canvas and crop box as the walk), played as
+    /// four loops (3.2 s). It joins the exercise randomizer (`activeMotion`) and the wrist-raise surprise pool.
+    public static let builtInRope = Variant(prefix: "Rope", frames: 16, interval: 0.20, source: "Rope0-3", still: 0, repeatEvery: 4)
+    public static let builtInRopeSlots = ["activeMotion", "idleRotation"]
+
     public static let builtInWalkCanvas = CGSize(width: 160, height: 248)
     public static let builtInWalkBox = CGRect(x: 23, y: 0, width: 115, height: 238)
 
     public var slots: [String: [Variant]]
     public init(slots: [String: [Variant]] = [:]) { self.slots = slots }
+
+    /// The catalog with the built-in jump rope added to the exercise and idle randomizers (once each).
+    public func withBuiltInRope() -> PipGoOwnerArt {
+        var copy = self
+        for slot in Self.builtInRopeSlots where !(copy.slots[slot] ?? []).contains(Self.builtInRope) {
+            copy.slots[slot, default: []].append(Self.builtInRope)
+        }
+        return copy
+    }
+
+    /// Imported clips only (the quest Animation picker lists files, not the built-in loops).
+    public var importedSources: [String] {
+        Array(Set(slots.values.joined().filter { !$0.isBuiltIn }.map(\.source))).sorted()
+    }
 
     public func variants(_ slot: String) -> [Variant] { slots[slot] ?? [] }
 

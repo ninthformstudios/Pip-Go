@@ -40,7 +40,7 @@ struct PipGoPowerSplash: View {
                 let band = max(2, h * eased)
                 ZStack {
                     Self.glass.ignoresSafeArea()
-                    Image(reveal > 0 ? variant.prefix + String(Self.frameIndex(variant, reveal: reveal, at: t))
+                    Image(reveal > 0 ? variant.imageName(Self.frameIndex(variant, reveal: reveal, at: t))
                                      : variant.frameName(at: Date(timeIntervalSinceReferenceDate: t), playing: true))
                         .resizable().interpolation(.high).antialiased(true).scaledToFit().padding(4)
                         .frame(width: geo.size.width, height: h)

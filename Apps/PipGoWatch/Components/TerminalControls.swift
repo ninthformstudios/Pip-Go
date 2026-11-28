@@ -63,10 +63,12 @@ struct PipGoStatusIndicator: View {
     let name: String
     let value: String
     var body: some View {
-        HStack {
+        HStack(spacing: 4) {
             PipGoTerminalText(text: name, role: .caption)
-            Spacer()
+                .lineLimit(1).minimumScaleFactor(0.75)          // long names shrink on 40 mm instead of wrapping
+            Spacer(minLength: 2)
             Text(value).font(TerminalRole.label.font).monospacedDigit()
+                .lineLimit(1).layoutPriority(1)                 // the reading is never the part that gets cut
         }.accessibilityElement(children: .combine)
     }
 }

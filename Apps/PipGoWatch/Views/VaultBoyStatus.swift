@@ -6,22 +6,21 @@ import UIKit
 /// and no scanlines, glow or blur are drawn over it (the CRT overlay cuts a hole around `CharacterBoundsKey`).
 struct VaultBoyStatus: View {
     let decision: PipGoAnimationDecision
-    let ropeSession: Bool
     var detail: String? = nil
     var slotOverride: String? = nil
     var height: CGFloat = 116
     /// A clip played once from `start` (wrist-raise surprise), instead of looping.
     var oneShot: (variant: PipGoOwnerArt.Variant, start: Date)? = nil
     @AppStorage("pipgo.idleRotation") private var idleRotation = false
-    private var art: PipGoArtwork { .artwork(for: decision.animation, ropeSession: ropeSession) }
+    private var art: PipGoArtwork { .artwork(for: decision.animation) }
     private var playing: Bool { decision.intensity != .staticFrame }
     private var masked: Bool { ProcessInfo.processInfo.arguments.contains("-pipgo-mask-figure") }
     private var standIn: Bool { ProcessInfo.processInfo.arguments.contains("-pipgo-test-figure") }
-    private var idle: Bool { decision.priority == 0 && !ropeSession }
+    private var idle: Bool { decision.priority == 0 }
     private var label: String {
         if idle { return "Vault Boy walking" }
         if let oneShot { return "Vault Boy, surprise, " + oneShot.variant.source }
-        if ropeSession && decision.animation == .activeMotion { return "Vault Boy, jump rope" }
+        if let v = currentVariant(at: .now), v == PipGoOwnerArt.builtInRope { return "Vault Boy, jump rope" }
         if decision.animation == .achievementEarned, let detail { return "Achievement, " + detail }
         if decision.priority == 850, let detail { return "Vault Boy, " + art.label.lowercased() + ", " + detail }
         return "Vault Boy, " + art.label.lowercased() + (detail.map { ", " + $0 } ?? "")
@@ -65,8 +64,10 @@ struct VaultBoyStatus: View {
                 TestDummyFigure(phase: Double(index) / Double(max(v.frames, 1)), celebrating: true,
                                 label: v.source.replacingOccurrences(of: ".gif", with: ""))
                     .aspectRatio(PipGoOwnerArt.builtInWalkBox.width / PipGoOwnerArt.builtInWalkBox.height, contentMode: .fit)
+            } else if v.isBuiltIn {
+                BuiltInFrames(variant: v, name: v.imageName(index))      // jump rope as a surprise
             } else {
-                Image(v.prefix + String(index)).resizable().interpolation(.high).antialiased(true).scaledToFit()
+                Image(v.imageName(index)).resizable().interpolation(.high).antialiased(true).scaledToFit()
             }
         } else if masked {
             // Layout capture without the character artwork.
@@ -80,13 +81,16 @@ struct VaultBoyStatus: View {
             let index = live && frames > 1 ? Int(date.timeIntervalSinceReferenceDate / v.interval) % frames : min(v.still ?? 0, frames - 1)
             TestDummyFigure(phase: Double(index) / Double(frames), celebrating: !idle && decision.animation != .walking, label: idle ? "WALK \(index)" : art.label.uppercased())
                 .aspectRatio(PipGoOwnerArt.builtInWalkBox.width / PipGoOwnerArt.builtInWalkBox.height, contentMode: .fit)
+        } else if let owner = currentVariant(at: date), owner.isBuiltIn {
+            // Built-in loop in a randomizer (jump rope in the exercise rotation): same crop box and tint as the walk.
+            BuiltInFrames(variant: owner, name: owner.frameName(at: date, playing: live))
         } else if let owner = currentVariant(at: date) {
             // Imported frames are already cropped to one shared box per animation and bottom-anchored.
             Image(owner.frameName(at: date, playing: live))
                 .resizable().interpolation(.high).antialiased(true).scaledToFit()
         } else {
             // The idle walk is phased at boot so STATUS appears mid-stride (PipGoWalkPhase).
-            BuiltInFrames(variant: builtIn, date: idle ? date.addingTimeInterval(PipGoWalkPhase.offset) : date, live: live)
+            BuiltInFrames(variant: builtIn, name: builtIn.frameName(at: idle ? date.addingTimeInterval(PipGoWalkPhase.offset) : date, playing: live))
         }
     }
 
@@ -99,14 +103,13 @@ struct VaultBoyStatus: View {
 /// Draws the owner-supplied Walk/Rope frames through one fixed crop box, so every frame shares scale and anchor.
 private struct BuiltInFrames: View {
     let variant: PipGoOwnerArt.Variant
-    let date: Date
-    let live: Bool
+    let name: String
 
     var body: some View {
         let box = PipGoOwnerArt.builtInWalkBox, canvas = PipGoOwnerArt.builtInWalkCanvas
         GeometryReader { proxy in
             let scale = min(proxy.size.height / box.height, proxy.size.width / box.width)
-            Image(variant.frameName(at: date, playing: live))
+            Image(name)
                 .resizable().interpolation(.high).antialiased(true)
                 .colorMultiply(PipGoDesignSystem.phosphor)
                 .frame(width: canvas.width * scale, height: canvas.height * scale)
@@ -129,8 +132,8 @@ enum OwnerArtCatalog {
     static let shared: PipGoOwnerArt = {
         guard let url = Bundle.main.url(forResource: "owner-art", withExtension: "json"),
               let data = try? Data(contentsOf: url),
-              let art = try? JSONDecoder().decode(PipGoOwnerArt.self, from: data) else { return PipGoOwnerArt() }
-        return art
+              let art = try? JSONDecoder().decode(PipGoOwnerArt.self, from: data) else { return PipGoOwnerArt().withBuiltInRope() }
+        return art.withBuiltInRope()       // jump rope joins the exercise and wrist-raise randomizers
     }()
 }
 

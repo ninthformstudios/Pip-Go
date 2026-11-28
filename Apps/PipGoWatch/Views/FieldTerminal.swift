@@ -15,9 +15,8 @@ struct FieldTerminal: View {
     @AppStorage("pipgo.recentApp.id") private var recentApp = ""
     @AppStorage("pipgo.recentApp.until") private var recentAppUntil = 0.0
     @Environment(\.scenePhase) private var phase
-    @AppStorage("pipgo.timer.started") private var start = 0.0
     private enum Destination: String, Identifiable {
-        case activityTimer, motionOptions, quest, rings
+        case motionOptions, quest, rings
         var id: Self { self }
     }
     @EnvironmentObject private var journal: FieldJournalStore
@@ -30,7 +29,6 @@ struct FieldTerminal: View {
     @State private var stripLongPressed = false
     @StateObject private var motion = MotionMonitor()
     @AppStorage("pipgo.motion.optIn") private var motionEnabled = false
-    @AppStorage("pipgo.timer.rope") private var ropeMode = false
     @State private var battery: Float = -1
     @State private var pedometer: CMPedometer?  // created on tap so opening STAT never prompts
     @State private var steps = "Read steps today"
@@ -48,11 +46,8 @@ struct FieldTerminal: View {
                 VStack(spacing: 0) {
                 ScrollView {
                 TimelineView(.periodic(from: .now, by: 1)) { tick in
-                    // A jump-rope stopwatch left running does not hold STATUS on the rope animation for ever.
-                    let ropeSession = start != 0 && ropeMode && activity.workout == nil
-                        && tick.date.timeIntervalSince1970 - start < PipGoWorkoutSession.maximumAge
                     let decision = PipGoAnimationEngine().decide(for: .init(
-                        workout: activity.workout?.animationWorkout ?? (ropeSession ? .other : nil),
+                        workout: activity.workout?.animationWorkout,
                         observedMotion: motion.activity,
                         calendarCategory: activity.calendarCategory,
                         navigationIsActive: tick.date.timeIntervalSince1970 < navigatingUntil,
@@ -73,13 +68,15 @@ struct FieldTerminal: View {
                         // feet and the name are never clipped; the figure takes what is left after the name.
                         GeometryReader { space in
                             let nameLine = ceil(nameSize * 1.35)
-                            let fig = max(60, min(figureHeight, space.size.height - nameLine - 2))
+                            // The test-only raise label takes a line too, so it can never push the name off.
+                            let simulatedLine: CGFloat = wellness.surprise(at: tick.date)?.simulated == true ? 9 : 0
+                            let fig = max(60, min(figureHeight, space.size.height - nameLine - simulatedLine - 2))
                             VStack(spacing: 0) {
                                 // Full-body figure, centred, with clear space around hands and feet; the quest and
                                 // ring controls live in the bottom strip so nothing crowds him.
                                 HStack(alignment: .center, spacing: 0) {
                                     let item = decision.priority == 850 ? wellness.celebrationItem(at: tick.date) : nil
-                                    VaultBoyStatus(decision: decision, ropeSession: ropeSession,
+                                    VaultBoyStatus(decision: decision,
                                                    detail: item?.title ?? (decision.animation == .appInUse ? recentAppName : (decision.priority > 0 ? decision.reason : nil)),
                                                    slotOverride: item?.slot ?? (decision.animation == .appInUse ? "app." + recentApp : nil),
                                                    height: fig,
@@ -119,6 +116,7 @@ struct FieldTerminal: View {
                             }.buttonStyle(.plain)
                         }
                         .font(.system(size: 10)).foregroundStyle(PipGoDesignSystem.phosphorDim)
+                        .lineLimit(1).minimumScaleFactor(0.8)            // "LOW PWR 100%  Steps 12345" stays on one line
                         .padding(.top, 4)
                     }
                     .onChange(of: decision.priority == 0 || decision.animation == .surprise, initial: true) { _, idle in
@@ -139,7 +137,6 @@ struct FieldTerminal: View {
                 #if PIPGO_HEALTH
                 HealthReading()
                 #endif
-                row("Activity timer") { sheet = .activityTimer }
                 }
                 statusStrip
                 }
@@ -157,8 +154,6 @@ struct FieldTerminal: View {
         .onDisappear { motion.stop() }
         .sheet(item: $sheet) { item in
             switch item {
-            case .activityTimer:
-                UtilityModuleView(route: "stopwatch")
             case .quest:
                 // The tracked objective in one tap; with nothing tracked, the picker.
                 if let tracked = trackedObjective {
@@ -190,7 +185,7 @@ struct FieldTerminal: View {
         HStack(spacing: 0) {
             Button { stripTap(.quest) } label: {
                 Image("QuestLog").resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                    .frame(width: 22, height: 22)
+                    .frame(width: 20, height: 20)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                     .padding(.leading, 20)                      // clear of the rounded corner
                     .contentShape(Rectangle())
@@ -202,7 +197,7 @@ struct FieldTerminal: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("pipgo.shortcut.quest")
             Button { stripTap(.rings) } label: {
-                RocketRingsView(rings: wellness.rings).frame(width: 24, height: 24)
+                RocketRingsView(rings: wellness.rings).frame(width: 22, height: 22)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
                     .padding(.trailing, 20)
                     .contentShape(Rectangle())
@@ -214,7 +209,7 @@ struct FieldTerminal: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("pipgo.shortcut.rings")
         }
-        .frame(height: 34)
+        .frame(height: 28)                                      // slim: ~87 pt left for the figure on 40 mm
         // Power off from STATUS: long-press the strip (a tap still opens the quest or the rings).
         .simultaneousGesture(LongPressGesture(minimumDuration: 0.8).onEnded { _ in
             stripLongPressed = true                            // the lift that ends this press is not a tap
@@ -226,6 +221,7 @@ struct FieldTerminal: View {
             TimelineView(.everyMinute) { now in
                 Text(now.date, format: .dateTime.hour().minute()).monospacedDigit()
                     .font(.system(size: 14, weight: .heavy).width(.condensed))
+                    .lineLimit(1).minimumScaleFactor(0.8)                 // "12:59 PM" never wraps between the icons
                     .foregroundStyle(PipGoDesignSystem.phosphor)
                     .accessibilityLabel(now.date.formatted(.dateTime.hour().minute()))
                     .accessibilityIdentifier("pipgo.status.time")
@@ -251,9 +247,6 @@ struct FieldTerminal: View {
         ApplicationCatalog.registry?.modules.first { $0.id == recentApp }?.name ?? "Watch app"
     }
 
-    private func row(_ title: String, _ action: @escaping () -> Void) -> some View {
-        PipGoSelectionRow(title: title, value: "›", action: action)
-    }
 }
 
 /// Night hours (23:00–05:59 local) show the sleeping animation. watchOS gives third-party apps no live sleep state.
@@ -299,8 +292,14 @@ struct TodayRingsView: View {
         HStack {
             Text(name).font(.system(size: 11))
             Spacer()
-            Text(goal > 0 ? "\(Int(value.rounded()))/\(Int(goal.rounded())) \(unit) · \(PipGoRingGeometry.percent(value: value, goal: goal) ?? 0)%" : "unavailable")
-                .font(.system(size: 11)).monospacedDigit()
+            // 40 mm: "EXERCISE 30/30 MIN · 100%" is ~165 pt for ~152 pt, so the percent drops out when it does
+            // not fit (VoiceOver still reads it).
+            ViewThatFits(in: .horizontal) {
+                Text(goal > 0 ? "\(Int(value.rounded()))/\(Int(goal.rounded())) \(unit) · \(PipGoRingGeometry.percent(value: value, goal: goal) ?? 0)%" : "unavailable")
+                Text(goal > 0 ? "\(Int(value.rounded()))/\(Int(goal.rounded())) \(unit)" : "unavailable")
+                Text(goal > 0 ? "\(Int(value.rounded()))/\(Int(goal.rounded()))" : "n/a").minimumScaleFactor(0.8)
+            }
+            .font(.system(size: 11)).monospacedDigit().lineLimit(1)
         }
         .foregroundStyle(PipGoDesignSystem.phosphor)
         .accessibilityElement(children: .ignore)
