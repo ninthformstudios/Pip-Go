@@ -58,7 +58,7 @@ The IPA lands in `ci-out/PIP-GO-health-unsigned.ipa`.
 | `InvalidCompanionAppBundleIdentifier … expected "com.ninthformstudios.pipgo.<TEAMID>"` | The original iloader (nab138) was used; it has no Watch support | Use the **AndreySemjonov/iloader** fork |
 | `401 Unauthorized … finishMachineProvisioning` | The anisette server is an old (pre-Oct 2026) server Apple now rejects | Settings › Anisette Server › custom: `mac-ani.jkcoxson.com` (then `ani.iloader.app`, `new.ani.sidestore.io`, `ani3.stikstore.app`), Reset Anisette State |
 | `WebSocket protocol error: Connection reset` | Anisette server dropped the connection | Next server in the list; check the PC clock, VPN/antivirus |
-| `503 Service Temporarily Unavailable … GsService2` | Apple throttles after repeated sign-in attempts | Wait several hours (or until the next day), then sign in once |
+| `503 Service Temporarily Unavailable … GsService2` | Usually **not** throttling: since about 20 Nov 2026 Apple's sign-in edge rejects the client identity that iloader/isideload (and SideStore, AltStore) send. Waiting does not fix it. | Use an iloader build with the GSA-503 fix (watch nab138/iloader PR #700 / issue #1203 and the Watch-capable fork's releases); one try with anisette `ani.jkcoxson.com` + Reset Anisette State is reported to help some users; otherwise install from a Mac with Xcode (`INSTALL.md`) |
 | iTunes "library created by a newer version" | Harmless; only the iTunes driver is needed | Click OK, close iTunes |
 
 Do not use Docker/local anisette servers: they are the old type and also get 401.
