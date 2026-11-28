@@ -38,12 +38,13 @@ data = {"slots": amap["slots"], "files": amap["files"], "priorities": amap["prio
         "questlog": questlog, "commit": commit}
 
 HTML = r"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PIP-GO Preview</title>
 <style>
 :root{--g:#00E700;--dim:#00A800;--bg:#101710;--panel:#16231a}
 *{box-sizing:border-box}
-body{margin:0;background:#050805;color:var(--g);font:13px/1.35 ui-monospace,Consolas,monospace;display:flex;gap:22px;padding:18px;flex-wrap:wrap}
+body{margin:0;background:#050805;color:var(--g);font:13px/1.35 ui-monospace,Consolas,monospace;display:flex;gap:22px;padding:18px;flex-wrap:wrap;justify-content:center}
+@media(max-width:420px){body{padding:8px}.side{font-size:14px}}
 .watch{width:348px;padding:12px;border-radius:64px;background:#1b1b1b;box-shadow:0 0 0 2px #333 inset}
 .screen{width:324px;height:394px;border-radius:52px;background:var(--bg);overflow:hidden;position:relative;outline:none}
 .screen:focus{box-shadow:0 0 0 2px #2a4}
@@ -65,12 +66,12 @@ body{margin:0;background:#050805;color:var(--g);font:13px/1.35 ui-monospace,Cons
 .quest .t{background:var(--g);color:var(--bg);font-weight:800;font-size:17px;padding:2px 6px;flex:1}
 .obj{font-size:15px;margin:4px 0 8px}
 .clipname{font-size:10px;color:var(--dim);text-align:center;word-break:break-all}
-.side{max-width:560px}
+.side{max-width:560px;flex:1 1 320px;min-width:0}select{max-width:100%}.side p,.side div{overflow-wrap:anywhere}
 .side h1{font-size:18px;margin:0 0 6px}.side h2{font-size:14px;margin:16px 0 4px;color:#7f7}
 button,select{background:#0d1a0d;color:var(--g);border:1px solid var(--dim);font:inherit;padding:4px 8px;margin:2px;cursor:pointer}
 .tick{display:inline-block;width:12px;height:12px;border:1px solid var(--g);vertical-align:middle;margin-left:6px}
 .tick.on{background:var(--g)}
-table{border-collapse:collapse;font-size:12px}td{border-bottom:1px solid #143;padding:2px 6px;vertical-align:top}
+table{border-collapse:collapse;font-size:12px;width:100%;table-layout:fixed}td{border-bottom:1px solid #143;padding:2px 6px;vertical-align:top;overflow-wrap:anywhere}td:first-child{width:3.2em}
 .note{color:#9c9;font-size:12px}
 .boot{position:absolute;inset:0;background:#050805;display:none;z-index:5;cursor:pointer}
 .boot canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -90,6 +91,7 @@ table{border-collapse:collapse;font-size:12px}td{border-bottom:1px solid #143;pa
   <div class="boot" id="boot" title="Tap to skip"><canvas id="bootcv" width="324" height="394"></canvas></div>
   <div class="sys" id="sys"></div>
 </div>
+<p><button class="replay" id="crownUp" aria-label="Crown up">▲ Crown</button> <button class="replay" id="crownDown" aria-label="Crown down">▼ Crown</button> <button class="replay" id="tapSel">Tap</button></p>
 <p><button class="replay" id="replay">⏻ Replay power-on</button> <button id="wrist">Wrist raise (no boot)</button> <button id="complication">Complication → DATA › LOGS</button></p>
 <p class="note"><label><input type="checkbox" id="rm"> Reduce Motion</label> <label><input type="checkbox" id="pa" checked> Power animations</label> <span id="bootinfo"></span></p>
 <p class="note" id="status"></p></div>
@@ -313,6 +315,7 @@ function powerOn(){S.tab="stat";S.section.stat="STATUS";S.detail=null;S.event=nu
   const L=$("boot");L.style.display="block";L.style.opacity="1";boot={t0:performance.now()};requestAnimationFrame(bootFrame);}
 $("boot").onclick=endBoot;                                              // one tap skips
 $("replay").onclick=powerOn;
+$("crownUp").onclick=()=>crown(-1); $("crownDown").onclick=()=>crown(1); $("tapSel").onclick=activate;   // phone: no wheel or keys
 $("wrist").onclick=()=>{note("Wrist raise: resumes this screen at once (no boot)");if(S.tab==="stat"&&S.section.stat==="STATUS") $("raise").click();};
 $("complication").onclick=()=>{if(boot){boot=null;$("boot").style.display="none";}S.tab="data";S.section.data="LOGS";S.detail=null;render();note("Complication link: opens its destination directly, even mid-boot");};
 $("sys").textContent=new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
