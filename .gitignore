@@ -16,3 +16,4 @@ companion-health-project.yml
 Apps/PipGoWatch/OwnerArt.xcassets/
 .venv-art/
 Apps/PipGoWatch/Resources/owner-art.json
+__pycache__/
