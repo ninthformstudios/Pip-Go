@@ -1,6 +1,6 @@
-# PIP-GO review tour · commit 8528a50
+# PIP-GO review tour · commit 9a52e01
 
-Real screenshots of the app built from commit `8528a50397245a26ac9af3643a936733f3ac3a98`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/46284767807).
+Real screenshots of the app built from commit `9a52e01ccec75e19b75cfb83b93cb2c1e42a22a9`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/46299151053).
 The character is the original stand-in figure (the app's test mode); everything else is the app as built.
 
 Recording of the same walk-through: [tour-recording.mp4](tour-recording.mp4)
@@ -60,4 +60,24 @@ Recording of the same walk-through: [tour-recording.mp4](tour-recording.mp4)
 ### Clock screen with Power on
 
 <img src="tour-14-clock.png" width="216" alt="tour-14-clock">
+
+### STATUS with LVL (left of the name) and the XP bar (right), test XP 375 on top of the journal's
+
+<img src="tour-15-status-level.png" width="216" alt="tour-15-status-level">
+
+### Tapping LVL: the LEVEL sheet with progress and where the XP came from
+
+<img src="tour-16-level-sheet.png" width="216" alt="tour-16-level-sheet">
+
+### DATA › QUESTS with today's calendar (test events: Team standup 9:30, Workout 6 PM) as quests
+
+<img src="tour-17-calendar-quests.png" width="216" alt="tour-17-calendar-quests">
+
+### One Crown step: the next calendar quest selected
+
+<img src="tour-18-calendar-quests-crown.png" width="216" alt="tour-18-calendar-quests-crown">
+
+### A calendar quest open: FROM CALENDAR with its time; title and time follow Calendar
+
+<img src="tour-19-calendar-quest-open.png" width="216" alt="tour-19-calendar-quest-open">
 
