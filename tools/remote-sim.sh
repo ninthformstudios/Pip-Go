@@ -117,7 +117,30 @@ for svc in kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAccessibilit
   done
 done
 say "- Screen Recording / input permissions written for Screen Sharing: $GRANTED rows"
+# System Events types the unlock password below; let it (and osascript) post keystrokes.
+for svc in kTCCServiceAccessibility kTCCServicePostEvent; do
+  grant "$svc" com.apple.systemevents 0 > /dev/null; grant "$svc" /usr/bin/osascript 1 > /dev/null
+  grant "$svc" /System/Library/CoreServices/System\ Events.app/Contents/MacOS/System\ Events 1 > /dev/null
+done
+grant kTCCServiceAppleEvents /usr/bin/osascript 1 > /dev/null
 sudo killall tccd > /dev/null 2>&1
+
+# 2b. Unlock the desktop. Session 8 showed the runner's session logged in but LOCKED (the lock screen asks for an
+# account password nobody has). Set a random password (never printed), type it at the lock screen through System
+# Events (read from the environment, not the command line), then turn screen locking off for this session.
+pip3 -q install --break-system-packages pyobjc-framework-Quartz > /dev/null 2>&1 || pip3 -q install pyobjc-framework-Quartz > /dev/null 2>&1
+session() { python3 -c 'import Quartz; d = Quartz.CGSessionCopyCurrentDictionary() or {}; print("user=%s locked=%s" % (d.get("kCGSSessionUserNameKey", "?"), "yes" if d.get("CGSSessionScreenIsLocked") else "no"))' 2>/dev/null || echo "unknown"; }
+say "- Desktop session: $(session)"
+DESK=$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 16); echo "::add-mask::$DESK"
+if sudo sysadminctl -resetPasswordFor "$ME" -newPassword "$DESK" >> "$OUT/desktop.log" 2>&1; then say "- Account password set for unlocking"; else say "- WARN · could not set the account password (desktop.log)"; fi
+caffeinate -u -t 2 > /dev/null 2>&1
+DESK="$DESK" osascript -e 'tell application "System Events" to keystroke (system attribute "DESK")' -e 'delay 0.4' \
+  -e 'tell application "System Events" to key code 36' >> "$OUT/desktop.log" 2>&1
+sleep 4
+sysadminctl -screenLock off -password "$DESK" >> "$OUT/desktop.log" 2>&1
+defaults write com.apple.screensaver askForPassword -int 0 > /dev/null 2>&1
+unset DESK
+say "- Desktop session after unlock: $(session)"
 
 # 3. Screen Sharing with a VNC password (the runner's GUI session is already logged in). kickstart's -setvncpw and dscl do not take effect on GitHub's macOS 26
 # runners (run 2), so write the VNC password file directly (the documented obfuscated format), allow VNC-password
