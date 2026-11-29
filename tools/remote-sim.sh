@@ -60,6 +60,9 @@ osascript -e 'tell application "Simulator" to activate' >/dev/null 2>&1 || true
 say "- Simulator: $(xcrun simctl list devices | grep "$UDID" | sed 's/^ *//') · PIP-GO launched"
 
 # 3. Screen Sharing with a VNC password (the runner's GUI session is already logged in).
+# The browser viewer prefers Apple's sign-in (username + account password) over the VNC-only password, so the
+# runner account's password is set to the same secret: sign in as "runner" with REMOTE_VNC_PASSWORD.
+sudo dscl . -passwd "/Users/$(whoami)" "$PW" > /dev/null 2>&1 || say "- WARN · could not set the $(whoami) account password"
 KICK=/System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart
 sudo "$KICK" -configure -allowAccessFor -allUsers -privs -all > "$OUT/kickstart.log" 2>&1
 sudo "$KICK" -configure -clientopts -setvnclegacy -vnclegacy yes -setvncpw -vncpw "$PW" >> "$OUT/kickstart.log" 2>&1
@@ -95,7 +98,7 @@ for _ in $(seq 1 30); do [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL/vnc.h
 say ""
 say "### Open on your laptop: $LINK"
 say ""
-say "Enter the REMOTE_VNC_PASSWORD you saved. Click = tap, scroll wheel = Digital Crown (hover the watch), drag = swipe."
+say "Sign in with username **$(whoami)** and your REMOTE_VNC_PASSWORD (or just the password if only one box appears). Click = tap, scroll wheel = Digital Crown (hover the watch), drag = swipe."
 say "In the Simulator menu: Device › Home for the watch face; Features › Toggle Appearance not needed."
 say "Session ends at $(date -u -v+${MINUTES}M '+%H:%M UTC') or when you cancel this run."
 
