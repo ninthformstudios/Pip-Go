@@ -189,5 +189,6 @@ say "Session ends at $(date -u -v+${MINUTES}M '+%H:%M UTC') or when you cancel t
 
 echo "$URL/" > "$OUT/link.txt"
 echo "::notice title=Open the live watch simulator::$URL/  (enter your REMOTE_VNC_PASSWORD; open until $(date -u -v+${MINUTES}M '+%H:%M UTC'))"
-# The setup step ends here so GitHub shows this summary (with the link) on the run page right away; the next
-# workflow step keeps the session open (tools/remote-sim-keepalive.sh). The viewer and tunnel keep running.
+# Keep the session open in this same step: GitHub stops a step's background processes when the step ends, so a
+# separate keep-alive step left the link dead (run 15).
+MINUTES="$MINUTES" bash tools/remote-sim-keepalive.sh
