@@ -463,13 +463,17 @@ final class PipGoUITests: XCTestCase {
                                "-pipgo-demo-calendar", "Workout@18:00;Team standup@09:30",
                                "-pipgo-open", "pipgo://open?tab=data&section=QUESTS"]
         app.launch()
-        _ = app.buttons["pipgo.quest.selected"].waitForExistence(timeout: 10)
-        sleep(2); shot("tour-17-calendar-quests")
-        XCUIDevice.shared.rotateDigitalCrown(delta: 0.4); sleep(2); shot("tour-18-calendar-quests-crown")
         let selected = app.buttons["pipgo.quest.selected"]
-        if selected.exists { selected.tap() }
-        sleep(2); shot("tour-19-calendar-quest-open")
+        _ = selected.waitForExistence(timeout: 10)
+        sleep(2); shot("tour-17-calendar-quests")
+        if selected.exists { selected.tap() }                  // the 9:30 standup, from Calendar
+        sleep(2); shot("tour-18-calendar-quest-open")
         closeSheet()
+        // Down the list to the 6 PM workout (one Crown detent at a time, so it does not skip past it).
+        for _ in 0..<4 where !selected.label.contains("Workout") {
+            XCUIDevice.shared.rotateDigitalCrown(delta: 0.15); sleep(1)
+        }
+        sleep(1); shot("tour-19-calendar-workout")
     }
 
     private func element(containing text: String) -> XCUIElement {

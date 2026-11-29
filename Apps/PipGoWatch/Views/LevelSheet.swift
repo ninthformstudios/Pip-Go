@@ -18,15 +18,19 @@ struct LevelSheet: View {
                     .font(.caption2).foregroundStyle(PipGoDesignSystem.phosphorDim)
                 PipGoDivider()
                 ForEach(xp.lines, id: \.title) { line in
-                    HStack(spacing: 2) {
+                    // Compact rows: on 40 mm the caption size pushed the XP figure against the screen edge.
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(line.title).lineLimit(1).minimumScaleFactor(0.75)
-                            Text("\(line.count) × \(line.each) XP").font(.system(size: 9))
+                            Text(line.title).font(.system(size: 12, design: .monospaced))
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                            Text("\(line.count) × \(line.each) XP").font(.system(size: 9, design: .monospaced))
                                 .foregroundStyle(PipGoDesignSystem.phosphorDim)
                         }
                         Spacer(minLength: 2)
-                        Text("\(line.count * line.each)").monospacedDigit()
+                        Text("\(line.count * line.each)").font(.system(size: 12, design: .monospaced)).monospacedDigit()
+                            .lineLimit(1).fixedSize()
                     }
+                    .padding(.trailing, 6)
                     .accessibilityElement(children: .combine)
                 }
                 PipGoDivider()
@@ -35,6 +39,8 @@ struct LevelSheet: View {
                     Spacer()
                     Text("\(level.totalXP) XP").bold().monospacedDigit()
                 }
+                .font(.system(size: 12, design: .monospaced))
+                .padding(.trailing, 6)
                 Text("Complete quests (calendar quests too), record field notes, earn perks and fitness achievements. "
                      + "Each level needs 150 XP more than the last.")
                     .font(.system(size: 9)).foregroundStyle(PipGoDesignSystem.phosphorDim)
