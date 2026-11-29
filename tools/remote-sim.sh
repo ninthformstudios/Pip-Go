@@ -68,6 +68,29 @@ caffeinate -u -t 3 > /dev/null 2>&1
 # Lit share of a screen image (0–100), measured and deleted at once; the image is never kept or viewed.
 lit() { .venv-art/bin/python -c 'import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert("L");h=im.histogram();print(round(100*sum(h[24:])/sum(h),1))' "$1" 2>/dev/null; rm -f "$1"; }
 
+# Screen Sharing's service has no Screen Recording permission on these runners, so it streams black (run 6:
+# Mac screen 13.5 % lit, stream 0.0 %). GitHub's images grant their own permissions the same way: add rows to the
+# system TCC database when it is writable (SIP off), then restart the services.
+say "- SIP: $(csrutil status 2>/dev/null | sed 's/System Integrity Protection status: //')"
+TCCDB="/Library/Application Support/com.apple.TCC/TCC.db"
+grant() {  # service, client, client_type (0 = bundle id, 1 = path)
+  sudo sqlite3 "$TCCDB" "INSERT OR REPLACE INTO access (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier, flags, last_modified) VALUES ('$1', '$2', $3, 2, 4, 1, 'UNUSED', 0, $(date +%s));" 2>&1
+}
+GRANTED=0
+for svc in kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAccessibility; do
+  for c in com.apple.screensharing.agent com.apple.screensharing com.apple.RemoteDesktopAgent com.apple.RemoteManagementAgent; do
+    out=$(grant "$svc" "$c" 0) && GRANTED=$((GRANTED + 1)) || echo "    tcc $svc $c: $out"
+  done
+  for c in /System/Library/CoreServices/RemoteManagement/screensharingd.bundle/Contents/MacOS/screensharingd \
+           /System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/MacOS/ScreensharingAgent \
+           /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/MacOS/ARDAgent; do
+    [ -e "$c" ] || continue
+    out=$(grant "$svc" "$c" 1) && GRANTED=$((GRANTED + 1)) || echo "    tcc $svc $c: $out"
+  done
+done
+say "- Screen Recording / input permissions written for Screen Sharing: $GRANTED rows"
+sudo killall tccd > /dev/null 2>&1
+
 # 3. Screen Sharing with a VNC password (the runner's GUI session is already logged in). kickstart's -setvncpw and dscl do not take effect on GitHub's macOS 26
 # runners (run 2), so write the VNC password file directly (the documented obfuscated format), allow VNC-password
 # sign-ins, and restart the service. The browser viewer then asks for the password only.
@@ -107,6 +130,15 @@ if vncdo -s 127.0.0.1::5901 -p "$PW" -t 30 pause 0.2 > "$OUT/vnc-check.log" 2>&1
   screencapture -x /tmp/console-check.png > /dev/null 2>&1; CONSOLE=$(lit /tmp/console-check.png)
   vncdo -s 127.0.0.1::5901 -p "$PW" -t 30 capture /tmp/stream-check.png > /dev/null 2>&1; STREAM=$(lit /tmp/stream-check.png)
   say "- Lit share: Mac screen ${CONSOLE:-?} %, Screen Sharing stream ${STREAM:-?} %"
+  if [ "${STREAM%.*}" = "0" ] && [ "${CONSOLE%.*}" != "0" ]; then
+    # Restart the Screen Sharing processes so they pick up the new permission, then measure again.
+    sudo killall screensharingd ScreensharingAgent > /dev/null 2>&1
+    sudo launchctl kickstart -k system/com.apple.screensharing > /dev/null 2>&1
+    for _ in $(seq 1 20); do nc -z localhost 5900 2>/dev/null && break; sleep 2; done; sleep 3
+    vncdo -s 127.0.0.1::5901 -p "$PW" -t 30 capture /tmp/stream-check.png > /dev/null 2>&1; STREAM=$(lit /tmp/stream-check.png)
+    say "- After restarting Screen Sharing: stream ${STREAM:-?} %"
+  fi
+  [ "${STREAM%.*}" = "0" ] && die "Screen Sharing still streams black on this runner (no Screen Recording permission); no link posted"
 else
   scrub; tail -8 "$OUT/vnc-check.log"
   die "the VNC password was not accepted by Screen Sharing (log above); no link posted"
