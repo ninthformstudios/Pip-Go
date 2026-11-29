@@ -1,0 +1,40 @@
+name: Remote watch simulator (interactive)
+
+# Started by hand only: Actions › Remote watch simulator › Run workflow. Builds the current branch, runs PIP-GO on an
+# Apple Watch SE (40 mm) simulator and puts a browser link (noVNC over a Cloudflare quick tunnel) in the run summary.
+# Needs the repository secret REMOTE_VNC_PASSWORD (6–8 characters). Free on GitHub-hosted runners for public repos.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "How long to keep the simulator available (minutes)"
+        type: number
+        default: 60
+
+concurrency:
+  group: remote-sim
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build, launch and share the simulator
+        run: bash tools/remote-sim.sh
+        env:
+          MINUTES: ${{ inputs.minutes }}
+          REMOTE_VNC_PASSWORD: ${{ secrets.REMOTE_VNC_PASSWORD }}
+      - name: Logs (no screen images)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-sim-logs
+          path: remote-out/*.log
+          retention-days: 3
