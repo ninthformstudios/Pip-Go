@@ -27,11 +27,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
         run: brew install xcodegen
-      - name: Build, launch and share the simulator
+      - name: Build, launch and share the simulator (link appears on the run's summary page when this step ends)
         run: bash tools/remote-sim.sh
         env:
           MINUTES: ${{ inputs.minutes }}
           REMOTE_VNC_PASSWORD: ${{ secrets.REMOTE_VNC_PASSWORD }}
+      - name: Session open (cancel the run to end it early)
+        run: bash tools/remote-sim-keepalive.sh
+        env:
+          MINUTES: ${{ inputs.minutes }}
       - name: Logs (no screen images)
         if: always()
         uses: actions/upload-artifact@v4

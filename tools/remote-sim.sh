@@ -94,7 +94,7 @@ say "- Simulator: $(xcrun simctl list devices | grep "$UDID" | sed 's/^ *//') ·
 # Keep the runner's display awake: a sleeping display streams as a black screen.
 sudo pmset -a displaysleep 0 sleep 0 disksleep 0 > /dev/null 2>&1
 defaults -currentHost write com.apple.screensaver idleTime 0 > /dev/null 2>&1
-caffeinate -dimsu > /dev/null 2>&1 &
+nohup caffeinate -dimsu > /dev/null 2>&1 &
 caffeinate -u -t 3 > /dev/null 2>&1
 
 # 3. Permissions for the viewer: post mouse events and read window positions (SIP is off on these runners, so the
@@ -115,7 +115,7 @@ say "- Input permission (macOS check): post events $(python3 -c 'import Quartz; 
 
 # 4. The viewer, then a self-test with numbers only: tap Current Quest, measure how much the watch screen changed,
 # close the sheet, and relaunch PIP-GO so the session starts at the boot sequence.
-PW="$PW" python3 tools/sim-web.py "$UDID" "$BUNDLE" 6080 > "$OUT/sim-web.log" 2>&1 &
+PW="$PW" nohup python3 tools/sim-web.py "$UDID" "$BUNDLE" 6080 > "$OUT/sim-web.log" 2>&1 &
 for _ in $(seq 1 20); do [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:6080/)" = 200 ] && break; sleep 1; done
 FRAME=$(curl -s -o /dev/null -w '%{http_code}/%{size_download}' -H "X-Pass: $PW" http://127.0.0.1:6080/frame.jpg)
 say "- Viewer frame: HTTP ${FRAME%/*}, ${FRAME#*/} bytes"
@@ -142,7 +142,7 @@ sleep 2; xcrun simctl terminate "$UDID" "$BUNDLE" > /dev/null 2>&1; xcrun simctl
 
 # 5. Cloudflare quick tunnel (no account) and the link.
 brew install -q cloudflared > "$OUT/brew.log" 2>&1
-cloudflared tunnel --no-autoupdate --url http://127.0.0.1:6080 > "$OUT/cloudflared.log" 2>&1 &
+nohup cloudflared tunnel --no-autoupdate --url http://127.0.0.1:6080 > "$OUT/cloudflared.log" 2>&1 &
 URL=""
 for _ in $(seq 1 45); do URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$OUT/cloudflared.log" | head -1); [ -n "$URL" ] && break; sleep 2; done
 [ -n "$URL" ] || die "tunnel did not start (see cloudflared.log)"
@@ -154,10 +154,7 @@ say "Enter your REMOTE_VNC_PASSWORD. Click = tap, drag = swipe, mouse wheel over
 say "'Restart app (boot)' relaunches PIP-GO from its boot sequence."
 say "Session ends at $(date -u -v+${MINUTES}M '+%H:%M UTC') or when you cancel this run."
 
-# 6. Keep the session alive.
-END=$(( $(date +%s) + MINUTES * 60 ))
-while [ "$(date +%s)" -lt "$END" ]; do
-  sleep 60; caffeinate -u -t 1 > /dev/null 2>&1
-  echo "alive · $(( (END - $(date +%s)) / 60 )) min left"
-done
-say "- Session ended after $MINUTES minutes"
+echo "$URL/" > "$OUT/link.txt"
+echo "::notice title=Open the live watch simulator::$URL/  (enter your REMOTE_VNC_PASSWORD; open until $(date -u -v+${MINUTES}M '+%H:%M UTC'))"
+# The setup step ends here so GitHub shows this summary (with the link) on the run page right away; the next
+# workflow step keeps the session open (tools/remote-sim-keepalive.sh). The viewer and tunnel keep running.
