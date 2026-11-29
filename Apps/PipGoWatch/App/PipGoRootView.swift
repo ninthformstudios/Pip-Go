@@ -115,6 +115,9 @@ struct PipGoRootView: View {
         .padding(.horizontal, 3)
         .foregroundStyle(PipGoDesignSystem.phosphor)
         .tint(PipGoDesignSystem.phosphor)
+        // The system Crown scroll indicator pops up over the top-right of the tab rail after each Crown turn and
+        // covered the "O" of RADIO in the review tour; the green highlight and Crown ticks already show position.
+        .scrollIndicators(.hidden)
         .onChange(of: navigator.state) { _, _ in syncCrown() }
         #if DEBUG
         .overlay(alignment: .top) {
