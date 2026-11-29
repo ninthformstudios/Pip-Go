@@ -1,11 +1,11 @@
 # PIP-GO live simulator
 
-## [Open the live watch simulator](https://ed40b5d253bb0a.app.lhr.life/)
+## [Open the live watch simulator](https://night-wiley-ceiling-other.trycloudflare.com/)
 
-https://ed40b5d253bb0a.app.lhr.life/
+https://night-wiley-ceiling-other.trycloudflare.com/
 
-Open now, until 18:33 UTC. Built from commit 111afc2.
+Open now (new link: the previous one stopped), until 18:33 UTC.
 
 Password: your `REMOTE_VNC_PASSWORD` secret. Click = tap, drag = swipe, mouse wheel or ▲/▼ = Digital Crown.
 
-Run: https://github.com/ninthformstudios/Pip-Go/actions/runs/46288788861 · updated 2026-11-29 17:33 UTC
+Run: https://github.com/ninthformstudios/Pip-Go/actions/runs/46288788861 · updated 2026-11-29 17:43 UTC
