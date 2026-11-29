@@ -37,8 +37,21 @@ struct PipGoJournalEvent: Equatable, Sendable {
         for perk in new.perks where perk.earned && !earnedBefore.contains(perk.name) {
             events.append(.init(animation: .perkEarned, slot: PipGoAnimationID.perkEarned.rawValue, title: "Perk · " + perk.name))
         }
-        return events
+        return coalesced(events)
     }
+
+    /// One celebration per change. Completing a quest used to queue up to six clips (quest, Strength, Endurance,
+    /// Agility, Luck, a perk) that cycled for ~50 s. The action the wearer took plays its clip once; stat rises and
+    /// perks earned by the same change go into its caption.
+    static let precedence: [PipGoAnimationID] = [.questCompleted, .workshopCreated, .noteRecorded, .questAdded, .perkEarned, .statIncreased]
+
+    static func coalesced(_ events: [PipGoJournalEvent]) -> [PipGoJournalEvent] {
+        guard let primary = events.min(by: { rank($0) < rank($1) }) else { return [] }
+        let extras = events.filter { $0 != primary }.map(\.title)
+        return [.init(animation: primary.animation, slot: primary.slot, title: ([primary.title] + extras).joined(separator: " · "))]
+    }
+
+    private static func rank(_ e: PipGoJournalEvent) -> Int { precedence.firstIndex(of: e.animation) ?? precedence.count }
 
     /// The SPECIAL stats, in order, with their art slots.
     static let specialSlots = ["strength", "perception", "endurance", "charisma", "intelligence", "agility", "luck"].map { "stat." + $0 }

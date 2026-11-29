@@ -14,11 +14,14 @@ final class PipGoJournalEventTests: XCTestCase {
         let quest = j.quests[0]
         j.complete(quest.id)
         let done = PipGoJournalEvent.detect(from: open, to: j)
-        XCTAssertTrue(done.contains { $0.animation == .questCompleted })
-        XCTAssertTrue(done.contains { $0.slot == "stat.strength" }, "Strength counts completions")
-        XCTAssertTrue(done.contains { $0.slot == "stat.endurance" })
-        XCTAssertTrue(done.contains { $0.animation == .perkEarned && $0.title.contains("First Steps") })
-        XCTAssertFalse(done.contains { $0.slot == "stat.perception" })
+        XCTAssertEqual(done.count, 1, "one celebration per completion, not one per stat and perk")
+        XCTAssertEqual(done.first?.animation, .questCompleted, "the action taken plays its own clip")
+        XCTAssertEqual(done.first?.slot, PipGoAnimationID.questCompleted.rawValue)
+        let caption = done.first?.title ?? ""
+        XCTAssertTrue(caption.contains("Patrol"))
+        XCTAssertTrue(caption.contains("Strength 1"), "stat rises go into the caption: \(caption)")
+        XCTAssertTrue(caption.contains("First Steps"), "perks go into the caption: \(caption)")
+        XCTAssertFalse(caption.contains("Perception"))
     }
 
     func testNoChangeNoEvents() {

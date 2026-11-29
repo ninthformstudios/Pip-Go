@@ -60,18 +60,30 @@ def border_color(img):
     return colour if count >= len(edge) * 0.6 else None
 
 def clear_background(img, backdrop=None, tolerance=22):
-    """Backdrop colour (from the border) and near-white become transparent; existing transparency is kept."""
-    from PIL import ImageOps
+    """Backdrop colour (from the border) becomes transparent everywhere; near-white becomes transparent only where it
+    is connected to the image edge (a white background), so the figure's own white fills stay solid like the walk
+    frames. Existing transparency is kept."""
+    from PIL import ImageDraw, ImageOps
     img = ImageOps.exif_transpose(img).convert("RGBA")
-    px = img.load()
-    for y in range(img.height):
-        for x in range(img.width):
-            r, g, b, a = px[x, y]
-            if not a: continue
-            if min(r, g, b) > 236 or (backdrop and abs(r - backdrop[0]) <= tolerance and abs(g - backdrop[1]) <= tolerance
-                                      and abs(b - backdrop[2]) <= tolerance):
-                px[x, y] = (r, g, b, 0)
-    return img
+    w, h = img.size
+    rgb = img.convert("RGB")
+    alpha = img.getchannel("A")
+    px, ap = rgb.load(), alpha.load()
+    MARK = (255, 0, 255)
+    def near_white(c): return min(c) > 236
+    def is_backdrop(c): return bool(backdrop) and all(abs(c[i] - backdrop[i]) <= tolerance for i in range(3))
+    edge = [(x, 0) for x in range(w)] + [(x, h - 1) for x in range(w)] + [(0, y) for y in range(h)] + [(w - 1, y) for y in range(h)]
+    for xy in edge:
+        c = px[xy]
+        if c != MARK and ap[xy] and near_white(c):
+            ImageDraw.floodfill(rgb, xy, MARK, thresh=tolerance)
+    for y in range(h):
+        for x in range(w):
+            if ap[x, y] and (px[x, y] == MARK or is_backdrop(px[x, y])):
+                ap[x, y] = 0
+    out = img.copy()
+    out.putalpha(alpha)
+    return out
 
 def union_box(images):
     """One crop box covering every frame (widest arm swing, longest stride), so all frames share scale and anchor."""
@@ -97,10 +109,11 @@ def process(img, tint, box):
     scale = min(W / img.width, H / img.height)
     img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
     if tint:
-        # sRGB #00E700 lettering green: dark line art -> full #00E700, light fills -> darker shades of the same green.
+        # Same look as the built-in walk frames (white-and-black art drawn with colorMultiply(#00E700)): light fills
+        # -> full #00E700, dark line art -> near black. The figure reads as a solid green body with dark outlines.
         alpha = img.getchannel("A")
         lum = ImageOps.grayscale(img.convert("RGB"))
-        g = lum.point(lambda v: int(0xE7 * (1 - 0.55 * v / 255)))
+        g = lum.point(lambda v: int(round(0xE7 * v / 255)))
         zero = lum.point(lambda v: 0)
         img = Image.merge("RGBA", (zero, g, zero, alpha))
     canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))

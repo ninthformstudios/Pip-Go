@@ -32,7 +32,9 @@ struct VaultBoyStatus: View {
                                 paused: !playing)) { frame in
             let live = playing && frame.cadence == .live
             ZStack {
-                PipGoEffectLayer(effect: idle ? .none : art.effect, date: frame.date, live: live)
+                // The rings/confetti/pulse effects belong to the built-in frames only: drawn behind the owner's GIFs
+                // they showed through as "a strange circle animation" (owner feedback), so owner clips play clean.
+                PipGoEffectLayer(effect: idle || variant != nil || oneShot != nil ? .none : art.effect, date: frame.date, live: live)
                 figure(at: frame.date, live: live)
                     .frame(height: height)
                     .anchorPreference(key: CharacterBoundsKey.self, value: .bounds) { $0 }
