@@ -12,7 +12,7 @@ SUMMARY=${GITHUB_STEP_SUMMARY:-$OUT/summary.md}
 say() { echo "$*"; echo "$*" >> "$SUMMARY"; }
 # Runs a command for at most N seconds (macOS has no timeout(1)); a stuck step can never hold a session again.
 limit() { local n=$1; shift; "$@" & local pid=$!; ( sleep "$n"; kill -9 "$pid" 2>/dev/null ) & local w=$!; wait "$pid"; local rc=$?; kill "$w" 2>/dev/null; return $rc; }
-die() { say "FAIL · $*"; exit 1; }
+die() { say "FAIL · $*"; bash tools/publish-link.sh "" "**This session failed:** $* — start a new one, or send this message to Claude." > /dev/null 2>&1; exit 1; }
 PW=${REMOTE_VNC_PASSWORD:-}
 [ -n "$PW" ] || die "add a repository secret REMOTE_VNC_PASSWORD (Settings › Secrets and variables › Actions); 6–8 characters"
 echo "::add-mask::$PW"
@@ -189,6 +189,8 @@ say "'Restart app (boot)' relaunches PIP-GO from its boot sequence."
 say "Session ends at $(date -u -v+${MINUTES}M '+%H:%M UTC') or when you cancel this run."
 
 echo "$URL/" > "$OUT/link.txt"
+# The link page any phone can open: https://github.com/<repo>/blob/<branch>/Testing/live/LINK.md
+bash tools/publish-link.sh "$URL/" "Open now, until $(date -u -v+${MINUTES}M '+%H:%M UTC'). Built from commit $(git rev-parse --short HEAD)."
 echo "::notice title=Open the live watch simulator::$URL/  (enter your REMOTE_VNC_PASSWORD; open until $(date -u -v+${MINUTES}M '+%H:%M UTC'))"
 # Keep the session open in this same step: GitHub stops a step's background processes when the step ends, so a
 # separate keep-alive step left the link dead (run 15).

@@ -8,9 +8,9 @@ simulator on GitHub's free macOS machine, and gives you a link to use it from an
 1. Open **Actions › Remote watch simulator › Run workflow**:
    https://github.com/ninthformstudios/Pip-Go/actions/workflows/remote-sim.yml
 2. Branch `claude/gallant-cannon-o6rox5`, choose how many minutes (default 60), **Run workflow**.
-3. About 8–10 minutes later (build + simulator boot), open the run › **simulator** job › expand the step
-   **Live simulator**. Its log shows `### Open on your laptop or phone: https://…` (it may also appear as a notice
-   at the top of the run page).
+3. About 8–10 minutes later (build + simulator boot), open the link page — works on a phone:
+   https://github.com/ninthformstudios/Pip-Go/blob/claude/gallant-cannon-o6rox5/Testing/live/LINK.md
+   (It also shows if the session ended or failed, and why.) The link is in the run's log too.
 4. Open the link, enter your `REMOTE_VNC_PASSWORD` secret (password only).
 
 ## Use it
