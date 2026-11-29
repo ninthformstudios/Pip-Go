@@ -150,26 +150,27 @@ cloudflare() {
   fi
   pkill -f "cloudflared tunnel" > /dev/null 2>&1
   nohup cloudflared tunnel --no-autoupdate --url http://127.0.0.1:6080 > "$OUT/cloudflared.log" 2>&1 &
-  for _ in $(seq 1 45); do URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$OUT/cloudflared.log" | head -1); [ -n "$URL" ] && return 0; sleep 2; done
+  for _ in $(seq 1 45); do URL=$(grep -ao 'https://[a-z0-9-]*\.trycloudflare\.com' "$OUT/cloudflared.log" | head -1); [ -n "$URL" ] && return 0; sleep 2; done
   return 1
 }
 localhostrun() {
   nohup ssh -T -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ServerAliveInterval=30 -o ExitOnForwardFailure=yes \
     -R 80:127.0.0.1:6080 nokey@localhost.run > "$OUT/localhostrun.log" 2>&1 < /dev/null &
-  for _ in $(seq 1 30); do URL=$(grep -o 'https://[a-z0-9.-]*\.lhr\.life' "$OUT/localhostrun.log" | head -1); [ -n "$URL" ] && return 0; sleep 2; done
+  for _ in $(seq 1 30); do URL=$(grep -ao 'https://[a-z0-9.-]*\.lhr\.life' "$OUT/localhostrun.log" | head -1); [ -n "$URL" ] && return 0; sleep 2; done
   return 1
 }
 pinggy() {
   nohup ssh -T -p 443 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ServerAliveInterval=30 \
     -R0:127.0.0.1:6080 a.pinggy.io > "$OUT/pinggy.log" 2>&1 < /dev/null &
-  for _ in $(seq 1 30); do URL=$(grep -o 'https://[a-z0-9.-]*\.pinggy\.link' "$OUT/pinggy.log" | head -1); [ -n "$URL" ] && return 0; sleep 2; done
+  for _ in $(seq 1 30); do URL=$(grep -ao 'https://[a-z0-9.-]*\.pinggy\.link' "$OUT/pinggy.log" | head -1); [ -n "$URL" ] && return 0; sleep 2; done
   return 1
 }
 URL=""; VIA=""
-for t in cloudflare cloudflare localhostrun pinggy; do
+for t in cloudflare cloudflare pinggy localhostrun; do
   if $t; then
-    if [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$URL/")" = 200 ] \
-       || { sleep 10; [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$URL/")" = 200 ]; }; then VIA=$t; break; fi
+    answered=""
+    for _ in $(seq 1 24); do [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$URL/")" = 200 ] && { answered=1; break; }; sleep 5; done
+    if [ -n "$answered" ]; then VIA=$t; break; fi
     say "- $t gave $URL but it did not answer yet; trying the next tunnel"; URL=""
   else
     say "- $t tunnel did not start"
@@ -191,4 +192,5 @@ echo "$URL/" > "$OUT/link.txt"
 echo "::notice title=Open the live watch simulator::$URL/  (enter your REMOTE_VNC_PASSWORD; open until $(date -u -v+${MINUTES}M '+%H:%M UTC'))"
 # Keep the session open in this same step: GitHub stops a step's background processes when the step ends, so a
 # separate keep-alive step left the link dead (run 15).
+export URL VIA OUT MINUTES
 MINUTES="$MINUTES" bash tools/remote-sim-keepalive.sh
