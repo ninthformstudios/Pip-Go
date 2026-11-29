@@ -85,9 +85,14 @@ n = s.recv(1)[0]; print(" ".join(str(t) for t in s.recv(n)))' 2>&1)
 say "- Screen Sharing offers sign-in types: ${TYPES:-none} (2 = VNC password)"
 case " $TYPES " in *" 2 "*) ;; *) die "Screen Sharing does not offer VNC-password sign-in on this runner (types: $TYPES)";; esac
 
-# Prove the password signs in: connect and authenticate only (no screen capture).
+# Screen Sharing lists Apple's username sign-ins before the VNC password, and viewers take the first one they
+# support. A small relay on 5901 offers only the VNC password (tools/rfb-vnc-only.py); everything goes through it.
+python3 tools/rfb-vnc-only.py 5901 5900 > "$OUT/relay.log" 2>&1 &
+for _ in $(seq 1 15); do nc -z localhost 5901 2>/dev/null && break; sleep 1; done
+
+# Prove the password signs in through the relay: connect and authenticate only (no screen capture).
 pip3 -q install --break-system-packages vncdotool websockify >/dev/null 2>&1 || pip3 -q install vncdotool websockify >/dev/null 2>&1
-if vncdo -s 127.0.0.1::5900 -p "$PW" -t 30 pause 0.2 > "$OUT/vnc-check.log" 2>&1; then
+if vncdo -s 127.0.0.1::5901 -p "$PW" -t 30 pause 0.2 > "$OUT/vnc-check.log" 2>&1; then
   say "- VNC password accepted by Screen Sharing"
 else
   scrub; tail -8 "$OUT/vnc-check.log"
@@ -96,7 +101,7 @@ fi
 
 # 4. noVNC in the browser + Cloudflare quick tunnel (no account).
 git clone -q --depth 1 --branch v1.5.0 https://github.com/novnc/noVNC.git noVNC 2>/dev/null || git clone -q --depth 1 https://github.com/novnc/noVNC.git noVNC
-websockify --web noVNC 6080 127.0.0.1:5900 > "$OUT/websockify.log" 2>&1 &
+websockify --web noVNC 6080 127.0.0.1:5901 > "$OUT/websockify.log" 2>&1 &
 brew install -q cloudflared > "$OUT/brew.log" 2>&1
 cloudflared tunnel --no-autoupdate --url http://127.0.0.1:6080 > "$OUT/cloudflared.log" 2>&1 &
 URL=""
