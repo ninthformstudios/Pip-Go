@@ -1,22 +1,25 @@
-# PIP-GO watch evidence · 2026-11-27T15:49:06Z · commit 43771e8f403dc3d38ede1167828f890aadb54424
+# PIP-GO watch evidence · 2026-11-29T05:37:11Z · commit 4900c8fa1243fd34527d70ef007431b8c077a727
 - Toolchain: Xcode 26.6 Build version 17F113 
-- PASS · Swift package tests (PipGoCore, macOS host) (21s) · swift-test.log
-    	 Executed 78 tests, with 0 failures (0 unexpected) in 0.028 (0.038) seconds
+- PASS · Swift package tests (PipGoCore, macOS host) (45s) · swift-test.log
+    	 Executed 87 tests, with 0 failures (0 unexpected) in 0.061 (0.084) seconds
     ✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
-- PASS · Import owner slot art (162s) · slot-art.log
-    IMPORTED RadiantGhoulMeditationVaultboy.gif: 96 frame(s) @ 0.040s, loop 3.84s, backdrop #333333 removed, box (110, 54, 412, 364), still 0 (tinted)
+- PASS · Import owner slot art (196s) · slot-art.log
+- PASS · Animation coverage (every moment → clip) (0s) · coverage.log
+- FAIL(1) · Preview HTML from the app mappings (0s) · preview.log
+    SKIP mapping 'boot': unknown slot
+    IMPORTED RadiantGhoulMeditationVaultboy.gif: 78 frame(s) @ 0.040s, loop 3.15s, backdrop #333333 removed, box (110, 54, 412, 364), still 0 (tinted)
     SLOT achievement.calmMind30: RadiantGhoulMeditationVaultboy.gif
     SLOT achievement.calmMind7: RadiantGhoulMeditationVaultboy.gif
     IMPORTED FeralStrengthGhoulFitnessWorkoutVaultboy.gif: 96 frame(s) @ 0.056s, loop 5.40s, backdrop #333333 removed, box (189, 52, 360, 334), still 50 (tinted)
     SLOT achievement.drillRoutine7: FeralStrengthGhoulFitnessWorkoutVaultboy.gif
     SLOT achievement.fieldVeteran10: FeralStrengthGhoulFitnessWorkoutVaultboy.gif
-    IMPORTED CHampionTrophyVaultboy.gif: 90 frame(s) @ 0.040s, loop 3.60s, backdrop #333333 removed, box (0, 53, 550, 386), still 13 (tinted)
+    IMPORTED CHampionTrophyVaultboy.gif: 67 frame(s) @ 0.040s, loop 2.70s, backdrop #333333 removed, box (0, 53, 550, 386), still 10 (tinted)
     SLOT achievement.fieldVeteran100: CHampionTrophyVaultboy.gif
     SLOT achievement.fieldVeteran50: FeralStrengthGhoulFitnessWorkoutVaultboy.gif
-    IMPORTED EnduranceVault.gif: 96 frame(s) @ 0.040s, loop 3.84s, backdrop #333333 removed, box (210, 43, 363, 310), still 28 (tinted)
+    IMPORTED EnduranceVault.gif: 76 frame(s) @ 0.040s, loop 3.06s, backdrop #333333 removed, box (210, 43, 363, 310), still 22 (tinted)
     SLOT achievement.marathonSession: EnduranceVault.gif
     SLOT achievement.overcharged: FeralStrengthGhoulFitnessWorkoutVaultboy.gif
-    IMPORTED LuckyVaultboy.gif: 83 frame(s) @ 0.040s, loop 3.32s, backdrop #333333 removed, box (169, 103, 333, 369), still 0 (tinted)
+    IMPORTED LuckyVaultboy.gif: 62 frame(s) @ 0.040s, loop 2.49s, backdrop #333333 removed, box (169, 103, 333, 369), still 0 (tinted)
     SLOT achievement.perfectWeek: CHampionTrophyVaultboy.gif | LuckyVaultboy.gif
     SLOT achievement.personalBest: CHampionTrophyVaultboy.gif
     SLOT achievement.steadyMover100: EnduranceVault.gif | CHampionTrophyVaultboy.gif
@@ -28,20 +31,20 @@
     SLOT activeMotion: EnduranceVault.gif | FeralStrengthGhoulFitnessWorkoutVaultboy.gif
     SLOT allRingsClosed: CHampionTrophyVaultboy.gif | LuckyVaultboy.gif
     SLOT app.activity: EnduranceVault.gif | CHampionTrophyVaultboy.gif | LuckyVaultboy.gif
-    IMPORTED Vaultboyemergingfromvaultsleepy.gif: 90 frame(s) @ 0.040s, loop 3.60s, backdrop #333333 removed, box (0, 65, 550, 400), still 0 (tinted)
+    IMPORTED Vaultboyemergingfromvaultsleepy.gif: 67 frame(s) @ 0.040s, loop 2.70s, backdrop #333333 removed, box (0, 65, 550, 400), still 0 (tinted)
     SLOT app.alarms: Vaultboyemergingfromvaultsleepy.gif
     SLOT app.app-store: CHampionTrophyVaultboy.gif | LuckyVaultboy.gif
     IMPORTED Comeflywithmemoonvaultboy.gif: 96 frame(s) @ 0.062s, loop 5.91s, backdrop #333333 removed, box (0, 0, 550, 400), still 37 (tinted)
     SLOT app.audiobooks: Comeflywithmemoonvaultboy.gif
     IMPORTED StageFrightVaultBoy.gif: 96 frame(s) @ 0.086s, loop 8.25s, backdrop #333333 removed, box (152, 94, 380, 401), still 0 (tinted)
     SLOT app.blood-oxygen: StageFrightVaultBoy.gif
-    IMPORTED SmartVaultboy.gif: 96 frame(s) @ 0.040s, loop 3.84s, backdrop #333333 removed, box (153, 51, 434, 348), still 0 (tinted)
+    IMPORTED SmartVaultboy.gif: 93 frame(s) @ 0.040s, loop 3.75s, backdrop #333333 removed, box (152, 51, 434, 348), still 0 (tinted)
     SLOT app.calculator: SmartVaultboy.gif
-    IMPORTED CalendarListofthingsVaultboy.gif: 90 frame(s) @ 0.040s, loop 3.60s, backdrop #333333 removed, box (67, 59, 503, 355), still 6 (tinted)
+    IMPORTED CalendarListofthingsVaultboy.gif: 67 frame(s) @ 0.040s, loop 2.70s, backdrop #333333 removed, box (67, 59, 503, 355), still 5 (tinted)
     SLOT app.calendar: CalendarListofthingsVaultboy.gif
     IMPORTED Eyeforaneyeanimation.gif: 96 frame(s) @ 0.056s, loop 5.40s, backdrop #333333 removed, box (109, 49, 441, 373), still 0 (tinted)
     SLOT app.camera-remote: Eyeforaneyeanimation.gif
-    IMPORTED MapsVaultboy.gif: 96 frame(s) @ 0.040s, loop 3.84s, backdrop #333333 removed, box (57, 42, 515, 378), still 0 (tinted)
+    IMPORTED MapsVaultboy.gif: 90 frame(s) @ 0.040s, loop 3.60s, backdrop #333333 removed, box (57, 42, 515, 378), still 0 (tinted)
     SLOT app.compass: MapsVaultboy.gif
     IMPORTED CowboyVaultboy.gif: 96 frame(s) @ 0.042s, loop 4.05s, backdrop #333333 removed, box (94, 22, 431, 360), still 0 (tinted)
     SLOT app.contacts: CowboyVaultboy.gif
@@ -50,20 +53,20 @@
     SLOT app.depth: MirelurkEcologyProfessorVaultBoy.gif
     SLOT app.ecg: StageFrightVaultBoy.gif
     SLOT app.find-devices: MapsVaultboy.gif
-    IMPORTED EntomologistVaultboy.gif: 90 frame(s) @ 0.040s, loop 3.60s, backdrop #333333 removed, box (0, 68, 550, 318), still 2 (tinted)
+    IMPORTED EntomologistVaultboy.gif: 67 frame(s) @ 0.040s, loop 2.70s, backdrop #333333 removed, box (0, 68, 550, 318), still 2 (tinted)
     SLOT app.find-items: EntomologistVaultboy.gif
     IMPORTED Vaultboybetrayingbackstabbingfriend.gif: 22 frame(s) @ 0.082s, loop 1.80s, backdrop #333333 removed, box (172, 100, 381, 316), still 0 (tinted)
     SLOT app.find-people: Vaultboybetrayingbackstabbingfriend.gif
     SLOT app.heart-rate: StageFrightVaultBoy.gif
-    IMPORTED Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation.gif: 78 frame(s) @ 0.040s, loop 3.12s, backdrop #333333 removed, box (86, 68, 465, 361), still 0 (tinted)
+    IMPORTED Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation.gif: 58 frame(s) @ 0.040s, loop 2.34s, backdrop #333333 removed, box (86, 68, 465, 361), still 0 (tinted)
     SLOT app.home: Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation.gif
     SLOT app.mail: CalendarListofthingsVaultboy.gif
     SLOT app.maps: MapsVaultboy.gif
     SLOT app.medications: StageFrightVaultBoy.gif
-    IMPORTED GHoulBoyVaultBoy.gif: 96 frame(s) @ 0.040s, loop 3.84s, backdrop #333333 removed, box (172, 91, 330, 313), still 0 (tinted)
+    IMPORTED GHoulBoyVaultBoy.gif: 90 frame(s) @ 0.040s, loop 3.60s, backdrop #333333 removed, box (172, 91, 330, 313), still 0 (tinted)
     IMPORTED GhoulBoyTransformVaultBoy.gif: 96 frame(s) @ 0.056s, loop 5.40s, backdrop #333333 removed, box (59, 16, 490, 384), still 63 (tinted)
     SLOT app.memoji: GHoulBoyVaultBoy.gif | GhoulBoyTransformVaultBoy.gif
-    IMPORTED NewsAlertVaultboy.gif: 96 frame(s) @ 0.040s, loop 3.84s, backdrop #333333 removed, box (12, 38, 529, 495), still 0 (tinted)
+    IMPORTED NewsAlertVaultboy.gif: 77 frame(s) @ 0.040s, loop 3.09s, backdrop #333333 removed, box (12, 38, 529, 495), still 0 (tinted)
     SLOT app.messages: NewsAlertVaultboy.gif
     SLOT app.mindfulness: RadiantGhoulMeditationVaultboy.gif
     SLOT app.music: Comeflywithmemoonvaultboy.gif
@@ -82,7 +85,7 @@
     SLOT app.shortcuts: SmartVaultboy.gif
     SLOT app.siren: Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation.gif
     SLOT app.sleep: Vaultboyemergingfromvaultsleepy.gif
-    IMPORTED Vaultboydrunkanddrinkingonpileoftrash.gif: 44 frame(s) @ 0.040s, loop 1.76s, backdrop #333333 removed, box (138, 17, 409, 308), still 34 (tinted)
+    IMPORTED Vaultboydrunkanddrinkingonpileoftrash.gif: 42 frame(s) @ 0.041s, loop 1.71s, backdrop #333333 removed, box (138, 17, 409, 308), still 32 (tinted)
     SLOT app.stocks: Vaultboydrunkanddrinkingonpileoftrash.gif
     SLOT app.stopwatch: MorningRiserVaultboy.gif
     SLOT app.tides: MirelurkEcologyProfessorVaultBoy.gif
@@ -90,7 +93,7 @@
     SLOT app.tips: SmartVaultboy.gif
     SLOT app.translate: SmartVaultboy.gif
     SLOT app.vitals: StageFrightVaultBoy.gif
-    IMPORTED SubDermalArmorImperviousVautboy.gif: 60 frame(s) @ 0.040s, loop 2.40s, backdrop #333333 removed, box (12, 8, 541, 333), still 0 (tinted)
+    IMPORTED SubDermalArmorImperviousVautboy.gif: 45 frame(s) @ 0.040s, loop 1.80s, backdrop #333333 removed, box (25, 8, 537, 333), still 0 (tinted)
     SLOT app.voice-memos: SubDermalArmorImperviousVautboy.gif
     SLOT app.walkie-talkie: Vaultboybetrayingbackstabbingfriend.gif
     SLOT app.wallet: CHampionTrophyVaultboy.gif | LuckyVaultboy.gif
@@ -102,7 +105,7 @@
     SLOT cycling: EnduranceVault.gif
     SLOT exerciseRingClosed: EnduranceVault.gif
     SLOT idleRotation: CowboyVaultboy.gif | GhoulEcologyVaultBoyPRofessor.gif | MirelurkEcologyProfessorVaultBoy.gif | GHoulBoyVaultBoy.gif | EntomologistVaultboy.gif | Eyeforaneyeanimation.gif
-    IMPORTED Feralghoulvaultboy.gif: 90 frame(s) @ 0.040s, loop 3.60s, backdrop #333333 removed, box (198, 89, 364, 321), still 0 (tinted)
+    IMPORTED Feralghoulvaultboy.gif: 67 frame(s) @ 0.040s, loop 2.70s, backdrop #333333 removed, box (198, 89, 364, 321), still 0 (tinted)
     SLOT lowBatteryWarning: GhoulBoyTransformVaultBoy.gif | GHoulBoyVaultBoy.gif | Feralghoulvaultboy.gif
     SLOT mapReading: MapsVaultboy.gif
     SLOT medical: StageFrightVaultBoy.gif
@@ -112,7 +115,7 @@
     SLOT noteRecorded: SmartVaultboy.gif
     SLOT perkEarned: CHampionTrophyVaultboy.gif | LuckyVaultboy.gif
     SLOT powerOff: Comeflywithmemoonvaultboy.gif
-    IMPORTED Enclavestartinglogoanimation.gif: 90 frame(s) @ 0.040s, loop 3.60s, backdrop #333333 removed, box (87, 11, 467, 388), still 61 (tinted)
+    IMPORTED Enclavestartinglogoanimation.gif: 67 frame(s) @ 0.040s, loop 2.70s, backdrop #333333 removed, box (87, 11, 467, 388), still 45 (tinted)
     IMPORTED EnclavePowersuitboy.gif: 96 frame(s) @ 0.056s, loop 5.40s, backdrop #333333 removed, box (42, 19, 516, 363), still 10 (tinted)
     SLOT powerOn: Enclavestartinglogoanimation.gif | EnclavePowersuitboy.gif | Vaultboyemergingfromvaultsleepy.gif
     SLOT quest.category.errands: LuckyVaultboy.gif | Vaultboydrunkanddrinkingonpileoftrash.gif
@@ -141,9 +144,10 @@
     SLOT stat.strength: FeralStrengthGhoulFitnessWorkoutVaultboy.gif
     SLOT statIncreased: CHampionTrophyVaultboy.gif
     SLOT strengthTraining: FeralStrengthGhoulFitnessWorkoutVaultboy.gif
+    SLOT swimming: EnduranceVault.gif
     SLOT workshopCreated: EnclavePowersuitboy.gif
-    frames: 2314 images, 61.4 MB before asset compilation
-    manifest: 111 slot(s), 151 variant(s)
+    frames: 2046 images, 54.8 MB before asset compilation
+    manifest: 112 slot(s), 152 variant(s)
 - PASS · Walk report (numeric, no images) (0s) · walk-report.log
     walk: 8 frames @ 150 ms = 1.20 s per cycle; 2 cycles = 2.40 s
     union of frame bounds (23, 0, 137, 237) inside crop box (23, 0, 138, 238): OK
@@ -158,75 +162,84 @@
     frame 7: feet 68-101 (span 33 px = 16.1 pt, gap 1 px)  arms 28-127 (48.3 pt)  ground y 225
     consecutive alpha change: 28.9 25.1 26.8 27.0 26.7 31.3 24.5 32.2
     loop transition 7->0 change 32.2 vs mean of others 27.2: SMOOTH
-- PASS · XcodeGen default project (0s) · xcodegen.log
-- PASS · Build PIP-GO (watchOS Simulator, unsigned) (35s) · build-sim.log
-- PASS · Build PIP-GO (watchOS device arm64, Release, unsigned) (43s) · build-device.log
+- PASS · XcodeGen default project (1s) · xcodegen.log
+- PASS · Build PIP-GO (watchOS Simulator, unsigned) (135s) · build-sim.log
+- PASS · Build PIP-GO (watchOS device arm64, Release, unsigned) (110s) · build-device.log
 - PASS · XcodeGen health variant (0s) · xcodegen-health.log
-- PASS · Build health variant (Simulator, unsigned) (40s) · build-health.log
-- PASS · XcodeGen weather variant (0s) · xcodegen-weather.log
-- PASS · Build weather variant (Simulator, unsigned) (32s) · build-weather.log
-- PASS · Generate companion specs (0s) · companion-spec.log
+- PASS · Build health variant (Simulator, unsigned) (94s) · build-health.log
+- PASS · XcodeGen weather variant (1s) · xcodegen-weather.log
+- PASS · Build weather variant (Simulator, unsigned) (86s) · build-weather.log
+- PASS · Generate companion specs (1s) · companion-spec.log
 - PASS · XcodeGen companion (default) (0s) · xcodegen-companion-default.log
-- PASS · Build companion default (iOS device + embedded watchOS app, Release) (45s) · build-companion-default.log
-- PASS · Check PIP-GO-unsigned.ipa structure (1s) · check-ipa-default.log
-    sha256 31c588a3a75a7ac92a98957d5256c9d5555c5966d81c00a1b9c90289291b3591  ci-out/PIP-GO-unsigned.ipa
-    size PIP-GO-unsigned.ipa:  39M · watch app  49M
+- PASS · Build companion default (iOS device + embedded watchOS app, Release) (114s) · build-companion-default.log
+- PASS · Check PIP-GO-unsigned.ipa structure (0s) · check-ipa-default.log
+    sha256 2bc7c075e9aa95390bb19569779beabf5223df70f0a8c326a1fee386153f5458  ci-out/PIP-GO-unsigned.ipa
+    size PIP-GO-unsigned.ipa:  36M · watch app  45M
 - PASS · XcodeGen companion (health) (0s) · xcodegen-companion-health.log
-- PASS · Build companion health (iOS device + embedded watchOS app, Release) (40s) · build-companion-health.log
-- PASS · Check PIP-GO-health-unsigned.ipa structure (1s) · check-ipa-health.log
+- PASS · Build companion health (iOS device + embedded watchOS app, Release) (98s) · build-companion-health.log
+- PASS · Check PIP-GO-health-unsigned.ipa structure (0s) · check-ipa-health.log
     PASS HealthKit entitlement embedded in watch app
-    sha256 167780f9c0072e9258a3a006234538d07cdfa56de46a874c4e03f3035f9dde39  ci-out/PIP-GO-health-unsigned.ipa
-    size PIP-GO-health-unsigned.ipa:  40M · watch app  49M
-- PASS · Clip trace (2s) · trace.log
+    sha256 55ffbb248cb8527f75abf55258f74eb4cb1342265ab51326381395730819e1f5  ci-out/PIP-GO-health-unsigned.ipa
+    size PIP-GO-health-unsigned.ipa:  36M · watch app  46M
+- PASS · Clip trace (4s) · trace.log
 - PASS · Event preview HTML (0s) · preview.log
 - PASS · module-registry.json bundled
     embedded: PIP-GOComplication.appex
 - Simulator runtime: com.apple.CoreSimulator.SimRuntime.watchOS-26-5 · device type: com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-40mm-2nd-generation
-- PASS · Install on SE 40mm simulator (4s) · install.log
-- PASS · Cold launch (1s) · launch-1.log
+- PASS · Install on SE 40mm simulator (20s) · install.log
+- PASS · Cold launch (4s) · launch-1.log
     screenshot: screens/01-cold-launch.png
 - FAIL(115) · simctl openurl pipgo://open?tab=inv&section=APPS (0s) · openurl-inv.log
 - PASS · Launch with -pipgo-open pipgo://open?tab=inv&section=APPS (1s) · link-inv.log
     screenshot: screens/02-link-inv-APPS.png
 - FAIL(115) · simctl openurl pipgo://open?tab=map&section=WORLD (0s) · openurl-map.log
-- PASS · Launch with -pipgo-open pipgo://open?tab=map&section=WORLD (0s) · link-map.log
+- PASS · Launch with -pipgo-open pipgo://open?tab=map&section=WORLD (1s) · link-map.log
     screenshot: screens/02-link-map-WORLD.png
 - FAIL(115) · simctl openurl pipgo://open?tab=radio&section=NOW%20PLAYING (0s) · openurl-radio.log
-- PASS · Launch with -pipgo-open pipgo://open?tab=radio&section=NOW%20PLAYING (0s) · link-radio.log
+- PASS · Launch with -pipgo-open pipgo://open?tab=radio&section=NOW%20PLAYING (1s) · link-radio.log
     screenshot: screens/02-link-radio-NOWPLAYING.png
-- FAIL(115) · simctl openurl pipgo://open?tab=data&section=LOGS (1s) · openurl-data.log
+- FAIL(115) · simctl openurl pipgo://open?tab=data&section=LOGS (0s) · openurl-data.log
 - PASS · Launch with -pipgo-open pipgo://open?tab=data&section=LOGS (0s) · link-data.log
     screenshot: screens/02-link-data-LOGS.png
 - Left PIP-GO for: com.apple.NanoSettings
     screenshot: screens/03-other-app.png
 - PASS · Return to PIP-GO (warm resume) (0s) · launch-2.log
     screenshot: screens/04-warm-resume.png
-- PASS · Relaunch after terminate (0s) · launch-3.log
+- PASS · Relaunch after terminate (1s) · launch-3.log
     screenshot: screens/05-cold-restore.png
-- FAIL(65) · UI tests on SE 40mm simulator (366s) · uitest.log
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:307: error: -[PipGoUITests.PipGoUITests test16_AnimationPassRecording] : Failed to tap "pipgo.quest.row" Button: No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate '"pipgo.quest.row" IN identifiers'`, given input App element pid: 32389
-    Test Case '-[PipGoUITests.PipGoUITests test16_AnimationPassRecording]' failed (35.245 seconds).
+- FAIL(65) · UI tests on SE 40mm simulator (609s) · uitest.log
+    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:223: error: -[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName] : XCTAssertGreaterThanOrEqual failed: ("85.0") is less than ("90.0") - figure at least 90 pt tall at the default text size
+    Test Case '-[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName]' failed (5.917 seconds).
+    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:261: error: -[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration] : XCTAssertTrue failed - QUEST opens the tracked objective
+    Test Case '-[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration]' failed (13.681 seconds).
+    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:331: error: -[PipGoUITests.PipGoUITests test16_AnimationPassRecording] : Failed to tap "pipgo.quest.row" Button: No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate '"pipgo.quest.row" IN identifiers'`, given input App element pid: 57013
+    Test Case '-[PipGoUITests.PipGoUITests test16_AnimationPassRecording]' failed (44.226 seconds).
     ** TEST FAILED **
-    Test Case '-[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders]' passed (125.496 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test11_StopwatchRunsFromInventory]' passed (23.012 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test12_AchievementCelebrationAndPerksList]' passed (9.556 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName]' passed (5.374 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration]' passed (13.737 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test15_RecordingScenario]' passed (28.450 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test16_AnimationPassRecording]' failed (35.245 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test1_ClockShowsCurrentTimeOnLaunch]' passed (4.803 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (8.219 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.383 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (12.130 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (10.079 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (9.194 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test7_RingCelebrationShowsOnStatus]' passed (4.716 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test8_MeditationTimerByTouch]' passed (13.462 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test9_PowerOnSplashPlaysAndCanBeSkipped]' passed (5.973 seconds).
-- FAIL(65) · Recorded scenario (stand-in figure) (49s) · uitest-recording.log
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:307: error: -[PipGoUITests.PipGoUITests test16_AnimationPassRecording] : Failed to tap "pipgo.quest.row" Button: No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate '"pipgo.quest.row" IN identifiers'`, given input App element pid: 39991
-    Test Case '-[PipGoUITests.PipGoUITests test16_AnimationPassRecording]' failed (35.388 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders]' passed (145.377 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test11_StopwatchRunsFromInventory]' passed (27.209 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test12_AchievementCelebrationAndPerksList]' passed (11.998 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName]' failed (5.917 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration]' failed (13.681 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test15_RecordingScenario]' passed (29.199 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test16_AnimationPassRecording]' failed (44.226 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test17_QuestAndFitnessShortcutsAndRingValues]' passed (31.319 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test18_EveryClipFrameLoads]' passed (6.678 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test19_ReviewTour]' passed (71.238 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test1_FreshLaunchShowsStatusWithTime]' passed (6.665 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (13.230 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (6.850 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (15.751 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (16.204 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (13.346 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test7_RingCelebrationShowsOnStatus]' passed (5.884 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test8_MeditationTimerByTouch]' passed (16.120 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test9_PowerOnSplashPlaysAndCanBeSkipped]' passed (7.601 seconds).
+- FAIL(65) · Recorded scenario (stand-in figure) (92s) · uitest-recording.log
+    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:331: error: -[PipGoUITests.PipGoUITests test16_AnimationPassRecording] : Failed to tap "pipgo.quest.row" Button: No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate '"pipgo.quest.row" IN identifiers'`, given input App element pid: 69459
+    Test Case '-[PipGoUITests.PipGoUITests test16_AnimationPassRecording]' failed (47.436 seconds).
     ** TEST FAILED **
-    recording: status-recording.mp4 (896K)
+    recording: status-recording.mp4 (2.0M)
+- PASS · Recorded review tour (stand-in figure) (84s) · uitest-tour.log
+    recording: tour-recording.mp4 (2.0M)
 
 Overall: FAIL

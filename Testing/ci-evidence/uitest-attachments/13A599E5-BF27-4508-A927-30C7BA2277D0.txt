@@ -1,0 +1,4 @@
+Query chain:
+ →Find: Target Application 'com.ninthformstudios.pipgo.watchapp'
+  ↪︎Find: Descendants matching type Any
+    ↪︎Find: Elements matching predicate '"pipgo.sheet.quest" IN identifiers'
