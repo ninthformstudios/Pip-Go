@@ -9,6 +9,8 @@ MINUTES=${MINUTES:-60}
 OUT=${OUT:-remote-out}; mkdir -p "$OUT"
 SUMMARY=${GITHUB_STEP_SUMMARY:-$OUT/summary.md}
 say() { echo "$*"; echo "$*" >> "$SUMMARY"; }
+# Runs a command for at most N seconds (macOS has no timeout(1)); a stuck step can never hold a session again.
+limit() { local n=$1; shift; "$@" & local pid=$!; ( sleep "$n"; kill -9 "$pid" 2>/dev/null ) & local w=$!; wait "$pid"; local rc=$?; kill "$w" 2>/dev/null; return $rc; }
 die() { say "FAIL · $*"; exit 1; }
 PW=${REMOTE_VNC_PASSWORD:-}
 [ -n "$PW" ] || die "add a repository secret REMOTE_VNC_PASSWORD (Settings › Secrets and variables › Actions); 6–8 characters"
@@ -43,7 +45,7 @@ say "- Built $(basename "$APP") from $(git rev-parse HEAD)"
 ME=$(whoami)
 say "- Desktop user before: $(stat -f%Su /dev/console)"
 if [ "$(stat -f%Su /dev/console)" != "$ME" ]; then
-  DESK=$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 16)
+  DESK=$(openssl rand -hex 12)
   echo "::add-mask::$DESK"
   sudo sysadminctl -resetPasswordFor "$ME" -newPassword "$DESK" > "$OUT/desktop.log" 2>&1 \
     || sudo dscl . -passwd "/Users/$ME" "$DESK" >> "$OUT/desktop.log" 2>&1
@@ -128,16 +130,18 @@ sudo killall tccd > /dev/null 2>&1
 # 2b. Unlock the desktop. Session 8 showed the runner's session logged in but LOCKED (the lock screen asks for an
 # account password nobody has). Set a random password (never printed), type it at the lock screen through System
 # Events (read from the environment, not the command line), then turn screen locking off for this session.
-pip3 -q install --break-system-packages pyobjc-framework-Quartz > /dev/null 2>&1 || pip3 -q install pyobjc-framework-Quartz > /dev/null 2>&1
+limit 240 pip3 -q install --break-system-packages pyobjc-framework-Quartz > /dev/null 2>&1
 session() { python3 -c 'import Quartz; d = Quartz.CGSessionCopyCurrentDictionary() or {}; print("user=%s locked=%s" % (d.get("kCGSSessionUserNameKey", "?"), "yes" if d.get("CGSSessionScreenIsLocked") else "no"))' 2>/dev/null || echo "unknown"; }
 say "- Desktop session: $(session)"
-DESK=$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 16); echo "::add-mask::$DESK"
-if sudo sysadminctl -resetPasswordFor "$ME" -newPassword "$DESK" >> "$OUT/desktop.log" 2>&1; then say "- Account password set for unlocking"; else say "- WARN · could not set the account password (desktop.log)"; fi
+say "- Accounts: $(dscl . list /Users UniqueID | awk '$2 >= 500 {printf "%s(%s) ", $1, $2}')· console: $(stat -f%Su /dev/console) · loginwindow runs as: $(ps -axo user=,comm= | awk '/loginwindow$/ {print $1}' | sort -u | tr '\n' ' ')"
+DESK=$(openssl rand -hex 12); echo "::add-mask::$DESK"
+if limit 30 sudo sysadminctl -resetPasswordFor "$ME" -newPassword "$DESK" >> "$OUT/desktop.log" 2>&1; then say "- Account password set for unlocking"; else say "- WARN · could not set the account password (desktop.log)"; fi
 caffeinate -u -t 2 > /dev/null 2>&1
-DESK="$DESK" osascript -e 'tell application "System Events" to keystroke (system attribute "DESK")' -e 'delay 0.4' \
+export DESK
+limit 20 osascript -e 'tell application "System Events" to keystroke (system attribute "DESK")' -e 'delay 0.4' \
   -e 'tell application "System Events" to key code 36' >> "$OUT/desktop.log" 2>&1
 sleep 4
-sysadminctl -screenLock off -password "$DESK" >> "$OUT/desktop.log" 2>&1
+limit 20 sysadminctl -screenLock off -password "$DESK" >> "$OUT/desktop.log" 2>&1
 defaults write com.apple.screensaver askForPassword -int 0 > /dev/null 2>&1
 unset DESK
 say "- Desktop session after unlock: $(session)"
@@ -181,6 +185,9 @@ if vncdo -s 127.0.0.1::5901 -p "$PW" -t 30 pause 0.2 > "$OUT/vnc-check.log" 2>&1
   screencapture -x /tmp/console-check.png > /dev/null 2>&1; CONSOLE=$(lit /tmp/console-check.png)
   vncdo -s 127.0.0.1::5901 -p "$PW" -t 30 capture /tmp/stream-check.png > /dev/null 2>&1; STREAM=$(lit /tmp/stream-check.png)
   say "- Lit share: Mac screen ${CONSOLE:-?} %, Screen Sharing stream ${STREAM:-?} %"
+  # Same desktop on both? A big gap means the viewer gets a different screen (lock or login window).
+  GAP=$(python3 -c "print(abs(float('${CONSOLE:-0}') - float('${STREAM:-0}')))" 2>/dev/null || echo "?")
+  say "- Stream vs desktop gap: ${GAP} points (small = the viewer sees the runner's desktop)"
   if [ "${STREAM%.*}" = "0" ] && [ "${CONSOLE%.*}" != "0" ]; then
     # Restart the Screen Sharing processes so they pick up the new permission, then measure again.
     sudo killall screensharingd ScreensharingAgent > /dev/null 2>&1
