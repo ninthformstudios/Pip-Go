@@ -395,4 +395,46 @@ final class PipGoUITests: XCTestCase {
         XCTAssertTrue(check.waitForExistence(timeout: 15))
         XCTAssertTrue(check.label.hasPrefix("ART OK"), "\(check.label) missing: \(check.value as? String ?? "")")
     }
+
+    /// Review tour for the owner: real screenshots of the current build, step by step (stand-in figure for the
+    /// character). Exported by CI to Testing/ci-evidence/tour with an index page. Never fails on looks; it records.
+    func test19_ReviewTour() {
+        continueAfterFailure = true
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-test-figure", "-pipgo-seed-quests",
+                               "-pipgo-demo-rings", "0.62,0.4,1.0"]
+        app.launch()
+        let figure = app.descendants(matching: .any)["pipgo.vaultboy"]
+        _ = figure.waitForExistence(timeout: 10)
+        sleep(2); shot("tour-01-status")
+        let quest = app.buttons["pipgo.shortcut.quest"], rings = app.buttons["pipgo.shortcut.rings"]
+        if quest.waitForExistence(timeout: 5) { quest.tap() }
+        sleep(2); shot("tour-02-quest-picker")
+        let row = app.buttons["pipgo.questpicker.row"].firstMatch
+        if row.waitForExistence(timeout: 5) { row.tap() }
+        sleep(2); shot("tour-03-quest-open")
+        app.swipeDown(); sleep(2)
+        if !quest.isHittable { app.swipeDown(); sleep(1) }
+        shot("tour-04-status-tracked")
+        if rings.waitForExistence(timeout: 5) { rings.tap() }
+        sleep(2); shot("tour-05-activity-rings")
+        app.swipeDown(); sleep(2)
+        tab("DATA").tap(); sleep(2); shot("tour-06-data-quests")
+        XCUIDevice.shared.rotateDigitalCrown(delta: 0.4); sleep(2); shot("tour-07-data-quests-crown")
+        tab("INV").tap(); sleep(2); shot("tour-08-inv-apps")
+        XCUIDevice.shared.rotateDigitalCrown(delta: 0.8); sleep(2); shot("tour-09-inv-apps-crown")
+        tab("STAT").tap(); sleep(1)
+        let special = app.buttons["SPECIAL"].firstMatch
+        if !special.exists { tab("STAT").tap(); sleep(1) }          // tapping STAT again steps STATUS › SPECIAL
+        if special.exists { special.tap() }
+        sleep(2); shot("tour-10-special")
+        if app.buttons["PERKS"].firstMatch.exists { app.buttons["PERKS"].firstMatch.tap() }
+        sleep(2); shot("tour-11-perks")
+        tab("MAP").tap(); sleep(2); shot("tour-12-map")
+        tab("RADIO").tap(); sleep(2); shot("tour-13-radio")
+        app.terminate()
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-test-figure", "-pipgo-open", "pipgo://clock"]
+        app.launch()
+        _ = app.buttons["pipgo.clock.enter"].waitForExistence(timeout: 10)
+        sleep(1); shot("tour-14-clock")
+    }
 }

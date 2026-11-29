@@ -179,6 +179,15 @@ if grep -q "PipGoUITests" project.yml; then
     -only-testing:PipGoUITests/PipGoUITests/test16_AnimationPassRecording
   kill -INT $REC 2>/dev/null; wait $REC 2>/dev/null
   [ -s "$OUT/status-recording.mp4" ] && note "    recording: status-recording.mp4 ($(du -h "$OUT/status-recording.mp4" | cut -f1))"
+  # The review tour on video as well (its screenshots come from the main UI-test run above).
+  xcrun simctl io "$UDID" recordVideo --codec h264 --force "$OUT/tour-recording.mp4" > "$OUT/record-tour.log" 2>&1 &
+  REC=$!
+  sleep 2
+  step "Recorded review tour (stand-in figure)" 0 uitest-tour.log -- xcodebuild test -project PipGo.xcodeproj -scheme PIP-GO \
+    -destination "platform=watchOS Simulator,id=$UDID" -derivedDataPath $DD CODE_SIGNING_ALLOWED=NO \
+    -only-testing:PipGoUITests/PipGoUITests/test19_ReviewTour
+  kill -INT $REC 2>/dev/null; wait $REC 2>/dev/null
+  [ -s "$OUT/tour-recording.mp4" ] && note "    recording: tour-recording.mp4 ($(du -h "$OUT/tour-recording.mp4" | cut -f1))"
 fi
 note ""
 note "Overall: $([ $FAILED = 0 ] && echo PASS || echo FAIL)"

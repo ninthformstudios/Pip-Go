@@ -25,7 +25,7 @@ jobs:
   watch:
     # GitHub-hosted macOS runner. Uses included Actions minutes only; no paid services.
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
@@ -43,7 +43,7 @@ jobs:
           path: ci-out
           retention-days: 14
       - name: Commit evidence summary and screenshots to the branch
-        if: always() && github.event_name == 'push'
+        if: always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         run: |
           set -x
           stage="$RUNNER_TEMP/evidence"
@@ -56,6 +56,11 @@ jobs:
             mkdir -p "$stage/uitest-attachments"
             xcrun xcresulttool export attachments --path ci-out/uitests.xcresult --output-path "$stage/uitest-attachments" >/dev/null 2>&1 || true
           fi
+          # Review tour: the tour-* screenshots under readable names, plus an index page that shows them in order.
+          if [ -f "$stage/uitest-attachments/manifest.json" ]; then
+            python3 tools/tour-index.py "$stage/uitest-attachments" "$stage/tour" "${GITHUB_SHA}" "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" || true
+          fi
+          cp ci-out/tour-recording.mp4 "$stage/tour/" 2>/dev/null || true
           cp ci-out/PIP-GO-watchos-device-unsigned.zip ci-out/PIP-GO-watchsimulator.zip ci-out/*.ipa ci-out/*.ipa.sha256 ci-out/check-ipa-*.log ci-out/adhoc-*.log "$stage/apps/" 2>/dev/null || true
           git config user.name "pipgo-ci"
           git config user.email "pipgo-ci@users.noreply.github.com"
