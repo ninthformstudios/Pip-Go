@@ -16,8 +16,9 @@ struct PipGoJournalEvent: Equatable, Sendable {
             events.append(.init(animation: .questCompleted, slot: PipGoAnimationID.questCompleted.rawValue, title: title))
         }
         let oldIDs = Set(old.quests.map(\.id))
-        // A repeating quest's next occurrence is created by completing it; that is not a new quest.
-        if newDone == oldDone, let added = new.quests.first(where: { !oldIDs.contains($0.id) }) {
+        // A repeating quest's next occurrence is created by completing it; that is not a new quest. Nor are
+        // today's calendar events arriving as quests (they appear quietly, however many there are).
+        if newDone == oldDone, let added = new.quests.first(where: { !oldIDs.contains($0.id) && !$0.fromCalendar }) {
             events.append(.init(animation: .questAdded, slot: PipGoAnimationID.questAdded.rawValue, title: "New quest · " + added.title))
         }
         if new.entries.filter({ $0.kind == .note }).count > old.entries.filter({ $0.kind == .note }).count {

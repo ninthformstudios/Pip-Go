@@ -2,6 +2,25 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.8.0 · calendar quests, level and XP
+
+- Calendar quests (DATA › QUESTS › "Calendar quests", off until turned on; asks for Calendar access once): today's
+  calendar events become today's quests, due at their start time and listed with it (a 6 PM workout shows as
+  "Workout · 6:00 PM"). Titles and times follow Calendar until a quest is done; deleting an event removes its open
+  quest; a repeating event gives a fresh quest each day; yesterday's are tidied away (completions stay in the log).
+  Imports arrive quietly (no "new quest" clip); completing one plays the quest-complete clip like any quest. Birthdays,
+  cancelled events and subscribed all-day entries (public holidays) are skipped. A calendar quest removed on the watch
+  stays removed for the day. Calendar quests stay on the watch with the rest of the journal.
+- Level and XP on STATUS: "LVL n" left of the name and an XP bar right of it, on the name's own line (the figure keeps
+  its size). XP: quest completed 100, field note 20, perk 200, fitness achievement 250. Each level needs 150 XP more
+  than the last (200 for LVL 2, 550 for LVL 3, 1,050 for LVL 4). XP only grows: removing a quest never takes it away.
+- A new level celebrates once (achievement clips; owner slot `levelUp` if mapped), after the clip of the action that
+  earned it; LVL blinks and the bar fills while it plays. Existing records set the starting level without a burst.
+- Tapping LVL opens the LEVEL sheet: progress, XP to the next level and where the XP came from.
+- Tests: calendar sync (dedupe, updates, deletion, next day, removed stays removed, old journals decode), the level
+  curve and XP sources (unit); level bar, LEVEL sheet and level up, and calendar quests end to end (UI, with a test
+  calendar). The review tour adds the level bar, the LEVEL sheet and calendar quests.
+
 ## 0.7.0 · jump rope in the randomizers, 40 mm fit
 
 - Jump rope is no longer a stopwatch mode: the "Jump-rope session" toggle and STATUS's "Activity timer" row are gone

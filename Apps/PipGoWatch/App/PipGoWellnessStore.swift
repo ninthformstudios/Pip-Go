@@ -20,6 +20,10 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     nonisolated static let timerKey = "pipgo.meditation.timer.v1"
     nonisolated static let achievementsKey = "pipgo.achievements.v1"
     nonisolated static let surpriseKey = "pipgo.surprise.v1"
+    /// The highest level already shown, so a level up celebrates once (absent until the first reading).
+    nonisolated static let levelKey = "pipgo.level.shown"
+    /// Art slot for level ups; until the owner maps one, the achievement clips play.
+    nonisolated static let levelUpSlot = "levelUp"
 
     @Published private(set) var rings: PipGoRingSnapshot?
     @Published private(set) var ringStatus = ""
@@ -29,6 +33,9 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     /// Whether Health credited the current hour as a stand hour (nil = unknown, e.g. default build).
     @Published private(set) var stoodThisHour: Bool?
     @Published private(set) var achievements = PipGoAchievementTracker()
+    /// XP from quests, notes, perks and achievements (STATUS level bar and LEVEL sheet).
+    @Published private(set) var xp = PipGoXP()
+    private var journalXPKnown = false
     /// The surprise clip playing now: played once from `start`, then STATUS returns to the walk.
     @Published private(set) var surpriseClip: (variant: PipGoOwnerArt.Variant, start: Date, simulated: Bool)?
     private var surprise = PipGoSurprise()
@@ -65,6 +72,7 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         localSessions = defaults.data(forKey: Self.sessionsKey).flatMap { try? JSONDecoder().decode([PipGoMindfulness.Session].self, from: $0) } ?? []
         meditation = defaults.data(forKey: Self.timerKey).flatMap { try? JSONDecoder().decode(PipGoMeditationTimer.self, from: $0) }
         super.init()
+        xp.update(achievements: achievements)
         rebuildMindfulness()
         checkMeditation()
         if let meditation { scheduleEnd(meditation) }
@@ -86,6 +94,12 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         }
         if let i = args.firstIndex(of: "-pipgo-meditate"), i + 1 < args.count, let seconds = Double(args[i + 1]) {
             startMeditation(seconds: seconds)
+        }
+        if let i = args.firstIndex(of: "-pipgo-demo-xp"), i + 1 < args.count, let bonus = Int(args[i + 1]) {
+            xp.bonus = bonus        // e.g. 375 = LVL 2, half way to LVL 3
+        }
+        if let i = args.firstIndex(of: "-pipgo-level-shown"), i + 1 < args.count, let shown = Int(args[i + 1]) {
+            defaults.set(shown, forKey: Self.levelKey)   // with -pipgo-demo-xp: a level up on launch, for tests
         }
         #endif
     }
@@ -244,6 +258,36 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         Self.log.notice("journal \(events.map(\.slot).joined(separator: ","), privacy: .public)")
     }
 
+    // MARK: XP and level
+
+    /// Called with the journal on launch and after every change (after `celebrateJournal`).
+    func updateXP(journal: FieldJournal) {
+        var next = xp
+        next.update(journal: journal)
+        journalXPKnown = true
+        if next != xp { xp = next }
+        checkLevel()
+    }
+
+    /// The level up shown now, if one is playing (STATUS blinks the LVL label meanwhile).
+    func levelUp(at date: Date) -> Bool { queue.currentItem(at: date)?.slot == Self.levelUpSlot }
+
+    /// Celebrates each new level once. The first reading (new install, or the update that added levels) only
+    /// records the level, and nothing is decided until both the journal and, in the Health build, the fitness
+    /// history are known, so an existing record never shows up as a burst of level ups.
+    private func checkLevel(now: Date = .now) {
+        guard journalXPKnown, historyReady else { return }
+        let level = xp.level.level
+        let shown = defaults.integer(forKey: Self.levelKey)       // 0 = never recorded
+        guard level > shown else { return }
+        defaults.set(level, forKey: Self.levelKey)
+        guard shown > 0 else { return }
+        queue.prune(at: now)
+        queue.enqueue(.achievementEarned, slot: Self.levelUpSlot, title: "Level up · LVL \(level)", at: now)
+        Self.log.notice("level up \(level, privacy: .public)")
+        if defaults.bool(forKey: "pipgo.haptics") { WKInterfaceDevice.current().play(.success) }
+    }
+
     /// Runs the achievement rules on the latest history (rings, workouts, meditation) and queues new ones.
     func evaluateAchievements(at date: Date = .now) {
         guard historyReady else { return }
@@ -255,6 +299,10 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         }
         let fresh = achievements.evaluate(h, at: date)
         if let data = try? JSONEncoder().encode(achievements) { defaults.set(data, forKey: Self.achievementsKey) }
+        var next = xp
+        next.update(achievements: achievements)
+        if next != xp { xp = next }
+        defer { checkLevel() }                  // after the achievement's own clip
         guard !fresh.isEmpty else { return }
         Self.log.notice("achievements \(fresh.map(\.rawValue).joined(separator: ","), privacy: .public)")
         queue.prune(at: .now)

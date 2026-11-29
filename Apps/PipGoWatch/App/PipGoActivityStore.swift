@@ -12,10 +12,19 @@ import HealthKit
 ///   real `HKWorkoutSession`, which keeps PIP-GO frontmost during the workout and saves it to Health.
 ///   watchOS does not let a third-party app observe a session started in Apple's Workout app.
 /// * Calendar: opt-in. Reads today's events with EventKit and classifies the current/next one on-device.
+///   With "Calendar quests" on, today's events also become today's quests (`FieldJournal.syncCalendar`).
 @MainActor
 final class PipGoActivityStore: ObservableObject {
     nonisolated static let workoutKey = "pipgo.workout.session.v1"
     nonisolated static let calendarOptInKey = "pipgo.calendar.animations"
+    nonisolated static let calendarQuestsKey = "pipgo.calendar.quests"
+
+    /// Today's events for calendar quests. `nil` = not known (access off or not asked): leave quests as they are.
+    struct CalendarQuestSnapshot: Equatable {
+        var day: Date
+        var dayKey: String
+        var events: [CalendarQuestEvent]
+    }
     private static let log = Logger(subsystem: "pipgo", category: "activity")
 
     @Published private(set) var workout: PipGoWorkoutSession?
@@ -29,11 +38,20 @@ final class PipGoActivityStore: ObservableObject {
             Task { await refreshCalendar(requesting: calendarEnabled) }
         }
     }
+    @Published private(set) var calendarQuests: CalendarQuestSnapshot?
+    @Published var calendarQuestsEnabled: Bool {
+        didSet {
+            defaults.set(calendarQuestsEnabled, forKey: Self.calendarQuestsKey)
+            Task { await refreshCalendar(requesting: calendarQuestsEnabled) }
+        }
+    }
 
     private let defaults: UserDefaults
     private let eventStore = EKEventStore()
     private let classifier = PipGoCalendarClassifier()
     private var calendarObserver: NSObjectProtocol?
+    /// Test builds: `-pipgo-demo-calendar "Workout@18:00;Team standup@09:30"` stands in for today's calendar.
+    private var demoEvents: [CalendarQuestEvent]?
     #if PIPGO_HEALTH
     private let healthStore = HKHealthStore()
     private var healthSession: HKWorkoutSession?
@@ -43,6 +61,21 @@ final class PipGoActivityStore: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         self.calendarEnabled = defaults.bool(forKey: Self.calendarOptInKey)
+        self.calendarQuestsEnabled = defaults.bool(forKey: Self.calendarQuestsKey)
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-pipgo-demo-calendar"), i + 1 < args.count {
+            let today = Calendar.current.startOfDay(for: .now)
+            demoEvents = args[i + 1].split(separator: ";").enumerated().compactMap { index, item in
+                let parts = item.split(separator: "@")
+                let time = parts.count > 1 ? parts[1].split(separator: ":").compactMap { Int($0) } : []
+                guard let title = parts.first, time.count == 2,
+                      let start = Calendar.current.date(bySettingHour: time[0], minute: time[1], second: 0, of: today) else { return nil }
+                return CalendarQuestEvent(id: "demo-\(index)", title: String(title), start: start, isAllDay: false)
+            }
+            self.calendarQuestsEnabled = true
+        }
+        #endif
         if let data = defaults.data(forKey: Self.workoutKey) {
             let saved = try? JSONDecoder().decode(PipGoWorkoutSession.self, from: data)
             if let saved, saved.isStale(at: .now) {
@@ -104,7 +137,21 @@ final class PipGoActivityStore: ObservableObject {
     }
 
     func refreshCalendar(requesting: Bool) async {
-        guard calendarEnabled else {
+        let now = Date.now
+        if let demoEvents, calendarQuestsEnabled {
+            let snapshot = CalendarQuestSnapshot(day: now, dayKey: FieldJournal.calendarDayKey(now), events: demoEvents)
+            if snapshot.events != calendarQuests?.events || snapshot.dayKey != calendarQuests?.dayKey { calendarQuests = snapshot }
+            calendarStatus = ""
+            return
+        }
+        if !calendarQuestsEnabled {
+            // Turned off: today's open calendar quests leave the list (completions stay in the log).
+            let key = FieldJournal.calendarDayKey(now)
+            if calendarQuests?.events.isEmpty != true || calendarQuests?.dayKey != key {
+                calendarQuests = CalendarQuestSnapshot(day: now, dayKey: key, events: [])
+            }
+        }
+        guard calendarEnabled || calendarQuestsEnabled else {
             calendarCategory = nil; calendarEventTitle = nil; calendarStatus = ""
             return
         }
@@ -118,10 +165,29 @@ final class PipGoActivityStore: ObservableObject {
             calendarStatus = status == .notDetermined ? "Calendar access not requested" : "Calendar access off in Settings"
             return
         }
-        let now = Date.now
         let start = Calendar.current.startOfDay(for: now)
         let end = Calendar.current.date(byAdding: .day, value: 1, to: start) ?? now.addingTimeInterval(86_400)
-        let events = eventStore.events(matching: eventStore.predicateForEvents(withStart: start, end: end, calendars: nil))
+        let found = eventStore.events(matching: eventStore.predicateForEvents(withStart: start, end: end, calendars: nil))
+            .filter { $0.status != .canceled }
+        if calendarQuestsEnabled {
+            // Birthdays and subscribed all-day entries (public holidays) are not things to do.
+            // A timed event that began yesterday (running past midnight) belongs to yesterday.
+            let todo = found.filter { event in
+                guard event.isAllDay || event.startDate >= start else { return false }
+                guard let type = event.calendar?.type else { return true }
+                return type != .birthday && !(type == .subscription && event.isAllDay)
+            }
+            .sorted { $0.startDate < $1.startDate }
+            // A repeating event keeps one identifier for every occurrence, so it is keyed by day as well.
+            let items = todo.prefix(16).map {
+                CalendarQuestEvent(id: $0.eventIdentifier ?? $0.calendarItemIdentifier, title: $0.title ?? "",
+                                   start: $0.startDate, isAllDay: $0.isAllDay)
+            }
+            let snapshot = CalendarQuestSnapshot(day: now, dayKey: FieldJournal.calendarDayKey(now), events: Array(items))
+            if snapshot.events != calendarQuests?.events || snapshot.dayKey != calendarQuests?.dayKey { calendarQuests = snapshot }
+        }
+        guard calendarEnabled else { calendarCategory = nil; calendarEventTitle = nil; calendarStatus = ""; return }
+        let events = found
             .map { PipGoCalendarClassifier.Event(title: $0.title ?? "", calendarTitle: $0.calendar?.title ?? "",
                                                  start: $0.startDate, end: $0.endDate, isAllDay: $0.isAllDay) }
         if let match = classifier.current(from: events, at: now) {

@@ -446,5 +446,108 @@ final class PipGoUITests: XCTestCase {
         app.launch()
         _ = app.buttons["pipgo.clock.enter"].waitForExistence(timeout: 10)
         sleep(1); shot("tour-14-clock")
+        // Level and XP: 375 test XP on top of the journal's own.
+        app.terminate()
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-test-figure", "-pipgo-demo-xp", "375",
+                               "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        let level = app.buttons["pipgo.level"]
+        _ = level.waitForExistence(timeout: 10)
+        sleep(2); shot("tour-15-status-level")
+        if level.exists { level.tap() }
+        sleep(2); shot("tour-16-level-sheet")
+        closeSheet()
+        // Today's calendar as quests (test calendar: a 6 PM workout and a 9:30 standup).
+        app.terminate()
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-test-figure",
+                               "-pipgo-demo-calendar", "Workout@18:00;Team standup@09:30",
+                               "-pipgo-open", "pipgo://open?tab=data&section=QUESTS"]
+        app.launch()
+        _ = app.buttons["pipgo.quest.selected"].waitForExistence(timeout: 10)
+        sleep(2); shot("tour-17-calendar-quests")
+        XCUIDevice.shared.rotateDigitalCrown(delta: 0.4); sleep(2); shot("tour-18-calendar-quests-crown")
+        let selected = app.buttons["pipgo.quest.selected"]
+        if selected.exists { selected.tap() }
+        sleep(2); shot("tour-19-calendar-quest-open")
+        closeSheet()
+    }
+
+    private func element(containing text: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    private func waitForLabel(_ element: XCUIElement, containing text: String, timeout: TimeInterval) -> Bool {
+        let done = expectation(for: NSPredicate(format: "label CONTAINS %@", text), evaluatedWith: element)
+        return XCTWaiter().wait(for: [done], timeout: timeout) == .completed
+    }
+
+    /// STATUS: LVL and the XP bar share the name's line (the figure keeps its size), LVL opens the LEVEL sheet, and
+    /// a new level celebrates once.
+    func test20_LevelBarSheetAndLevelUp() {
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-mask-figure", "-pipgo-demo-xp", "375",
+                               "-pipgo-level-shown", "1", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        let level = app.buttons["pipgo.level"]
+        XCTAssertTrue(level.waitForExistence(timeout: 10), "LVL on STATUS")
+        let n = Int(level.label.replacingOccurrences(of: "Level ", with: "")) ?? 0
+        XCTAssertGreaterThanOrEqual(n, 2, "375 test XP is at least level 2: \(level.label)")
+        let value = level.value as? String ?? ""
+        XCTAssertNotNil(value.range(of: #"^\d+ of \d+ XP$"#, options: .regularExpression), "XP value: \(value)")
+        let boy = app.descendants(matching: .any)["pipgo.vaultboy"]
+        XCTAssertTrue(waitForLabel(boy, containing: "Level up · LVL \(n)", timeout: 6), "level up celebrates: \(boy.label)")
+        let name = app.staticTexts["pipgo.operator.name"]
+        XCTAssertEqual(name.label, "Go Decker")
+        XCTAssertEqual(level.frame.midY, name.frame.midY, accuracy: 3, "LVL on the name line, no extra height")
+        XCTAssertLessThan(level.frame.minX, name.frame.minX, "LVL left of the name")
+        XCTAssertGreaterThanOrEqual(boy.frame.height, 90, "the figure keeps its size")
+        shot("status-level-up")
+        level.tap()
+        let title = app.staticTexts["pipgo.level.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5), "LVL opens the LEVEL sheet")
+        XCTAssertEqual(title.label, "LEVEL \(n)")
+        shot("level-sheet")
+        closeSheet()
+        // Relaunch: the level already shown does not celebrate again.
+        app.terminate()
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-mask-figure", "-pipgo-demo-xp", "375",
+                               "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        XCTAssertTrue(level.waitForExistence(timeout: 10))
+        sleep(2)
+        XCTAssertFalse(boy.label.contains("Level up"), "no repeat level up: \(boy.label)")
+    }
+
+    /// Today's calendar events show as today's quests at their times, arrive without a celebration, and completing
+    /// one plays the quest-complete clip and earns XP.
+    func test21_CalendarEventsBecomeTodaysQuests() {
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-mask-figure",
+                               "-pipgo-demo-calendar", "Workout@18:00;Team standup@09:30",
+                               "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        let level = app.buttons["pipgo.level"]
+        XCTAssertTrue(level.waitForExistence(timeout: 10))
+        let before = level.label + " " + (level.value as? String ?? "")
+        let boy = app.descendants(matching: .any)["pipgo.vaultboy"]
+        sleep(1)
+        XCTAssertFalse(boy.label.contains("New quest"), "calendar imports do not celebrate: \(boy.label)")
+        tab("DATA").tap()
+        let selected = app.buttons["pipgo.quest.selected"]
+        XCTAssertTrue(selected.waitForExistence(timeout: 5))
+        hierarchy("hierarchy-calendar-quests")
+        XCTAssertTrue(selected.label.contains("Team standup"), "earliest event first: \(selected.label)")
+        XCTAssertTrue(element(containing: "Workout").exists, "the 6 PM workout is a quest")
+        XCTAssertTrue(element(containing: "6:00").exists, "shown at its time")
+        shot("calendar-quests")
+        selected.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["pipgo.quest.calendar"].waitForExistence(timeout: 5), "marked as from Calendar")
+        let complete = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Mark complete'")).firstMatch
+        for _ in 0..<8 where !(complete.exists && complete.isHittable) { app.swipeUp() }
+        complete.tap()
+        sleep(1)
+        tab("STAT").tap()
+        XCTAssertTrue(waitForLabel(boy, containing: "Team standup", timeout: 6), "completion plays the quest clip: \(boy.label)")
+        let after = level.label + " " + (level.value as? String ?? "")
+        XCTAssertNotEqual(before, after, "completing a calendar quest earns XP")
+        shot("calendar-quest-complete")
     }
 }

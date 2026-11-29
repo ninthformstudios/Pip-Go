@@ -27,6 +27,11 @@ CAPTIONS = {
     "tour-12-map": "MAP",
     "tour-13-radio": "RADIO",
     "tour-14-clock": "Clock screen with Power on",
+    "tour-15-status-level": "STATUS with LVL (left of the name) and the XP bar (right), test XP 375 on top of the journal's",
+    "tour-16-level-sheet": "Tapping LVL: the LEVEL sheet with progress and where the XP came from",
+    "tour-17-calendar-quests": "DATA › QUESTS with today's calendar (test events: Team standup 9:30, Workout 6 PM) as quests",
+    "tour-18-calendar-quests-crown": "One Crown step: the next calendar quest selected",
+    "tour-19-calendar-quest-open": "A calendar quest open: FROM CALENDAR with its time; title and time follow Calendar",
 }
 
 manifest = json.loads((src / "manifest.json").read_text())

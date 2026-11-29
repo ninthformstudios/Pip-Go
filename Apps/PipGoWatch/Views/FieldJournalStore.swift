@@ -50,6 +50,14 @@ final class FieldJournalStore: ObservableObject {
         } catch { issue = "Journal could not open. Unlock the watch and try again." }
     }
 
+    /// Keeps today's calendar quests in step with Calendar. Saves only when something changed.
+    func syncCalendar(_ events: [CalendarQuestEvent], day: Date) {
+        guard loaded else { return }
+        var next = journal
+        guard next.syncCalendar(events, day: day) else { return }
+        update { $0 = next }
+    }
+
     @discardableResult
     func update(_ apply: (inout FieldJournal) -> Void) -> Bool {
         guard loaded else { return false }

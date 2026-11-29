@@ -17,6 +17,7 @@ struct FieldDataView: View {
     @AppStorage("pipgo.fieldNote") private var quickNote = ""
     let section: String
     @EnvironmentObject private var store: FieldJournalStore
+    @EnvironmentObject private var activity: PipGoActivityStore
     @State private var page: FieldRecordPage?
     @State private var showFinished = false
     @State private var selectedID: UUID?
@@ -98,6 +99,14 @@ struct FieldDataView: View {
             showFinished.toggle()
         }
         PipGoDivider()
+        // Today's calendar events as today's quests: a 6 PM workout shows up here, due at 6 PM, and earns XP when done.
+        Toggle("Calendar quests", isOn: $activity.calendarQuestsEnabled)
+            .font(TerminalRole.label.font)
+            .accessibilityIdentifier("pipgo.calendar.quests")
+        if activity.calendarQuestsEnabled {
+            Text(calendarQuestStatus).font(.system(size: 9)).foregroundStyle(PipGoDesignSystem.phosphorDim)
+                .lineLimit(2)
+        }
         PipGoSelectionRow(title: "Calendar", value: "7d") { page = .agenda }
         PipGoSelectionRow(title: "Apple Reminders", value: "›") { page = .reminders }
     }
@@ -105,7 +114,14 @@ struct FieldDataView: View {
     private func rowValue(_ item: FieldQuest) -> String {
         if item.completed != nil { return "✓" }
         if item.id.uuidString == trackedQuest { return "◆" }
+        if item.fromCalendar, let due = item.due { return due.formatted(.dateTime.hour().minute()) }   // today: the time
         return item.due?.formatted(.dateTime.month(.abbreviated).day()) ?? ""
+    }
+
+    private var calendarQuestStatus: String {
+        if !activity.calendarStatus.isEmpty, activity.calendarQuests == nil { return activity.calendarStatus }
+        let count = store.journal.quests.filter { $0.fromCalendar && $0.completed == nil }.count
+        return count == 0 ? "No open calendar events today" : "\(count) from today's calendar"
     }
 
     @ViewBuilder private var workshops: some View {
@@ -163,6 +179,7 @@ private struct SelectedQuestRow: View {
 
     private var objective: String {
         if let text = quest.objective, !text.isEmpty { return text }
+        if quest.fromCalendar, let due = quest.due { return "Today " + due.formatted(.dateTime.hour().minute()) + " · Calendar" }
         if let due = quest.due { return "Due " + due.formatted(.dateTime.month(.abbreviated).day()) }
         return "No objective set"
     }

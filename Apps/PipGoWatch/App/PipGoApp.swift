@@ -37,8 +37,14 @@ struct PipGoApp: App {
                 .onOpenURL { navigator.handle($0) }
                 .onChange(of: journal.journal) { old, new in
                     wellness.celebrateJournal(PipGoJournalEvent.detect(from: old, to: new))
+                    wellness.updateXP(journal: new)          // after the action's clip, so a level up plays next
+                }
+                .onChange(of: activity.calendarQuests, initial: true) { _, snapshot in
+                    // Today's calendar events as today's quests (quietly: imports never celebrate).
+                    if let snapshot { journal.syncCalendar(snapshot.events, day: snapshot.day) }
                 }
                 .task {
+                    wellness.updateXP(journal: journal.journal)   // first reading sets the level without a level-up
                     // Same path as a complication tap; used by simulator tests where `simctl openurl` is unsupported.
                     let args = ProcessInfo.processInfo.arguments
                     if let i = args.firstIndex(of: "-pipgo-open"), i + 1 < args.count, let url = URL(string: args[i + 1]) {

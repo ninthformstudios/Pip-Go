@@ -19,7 +19,15 @@ struct QuestEditor: View {
                 let active = draft.completed == nil
                 Text(saved ? (active ? "ACTIVE QUEST" : "COMPLETED QUEST") : "NEW QUEST").bold()
                 if active {
-                    TextField("Quest title", text: $draft.title)
+                    if draft.fromCalendar {
+                        // Title and time follow the calendar event; change them in Calendar.
+                        Text(draft.title).bold()
+                        Text("FROM CALENDAR · TODAY " + (draft.due?.formatted(.dateTime.hour().minute()) ?? ""))
+                            .font(.system(size: 9)).foregroundStyle(PipGoDesignSystem.phosphorDim)
+                            .accessibilityIdentifier("pipgo.quest.calendar")
+                    } else {
+                        TextField("Quest title", text: $draft.title)
+                    }
                     TextField("Objective (optional)", text: Binding(get: { draft.objective ?? "" },
                                                                     set: { draft.objective = $0 }))
                     if !store.journal.projects.isEmpty {
@@ -28,15 +36,17 @@ struct QuestEditor: View {
                             ForEach(store.journal.projects) { Text($0.title).tag(Optional($0.id)) }
                         }
                     }
-                    Toggle("Set due date", isOn: Binding(get: { draft.due != nil }, set: {
-                        draft.due = $0 ? Calendar.current.startOfDay(for: .now) : nil
-                    }))
-                    if draft.due != nil {
-                        DatePicker("Due", selection: Binding(get: { draft.due ?? .now },
-                                                              set: { draft.due = $0 }), displayedComponents: .date)
-                    }
-                    Picker("Repeat", selection: $draft.cadence) {
-                        ForEach(QuestRepeat.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
+                    if !draft.fromCalendar {
+                        Toggle("Set due date", isOn: Binding(get: { draft.due != nil }, set: {
+                            draft.due = $0 ? Calendar.current.startOfDay(for: .now) : nil
+                        }))
+                        if draft.due != nil {
+                            DatePicker("Due", selection: Binding(get: { draft.due ?? .now },
+                                                                  set: { draft.due = $0 }), displayedComponents: .date)
+                        }
+                        Picker("Repeat", selection: $draft.cadence) {
+                            ForEach(QuestRepeat.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
+                        }
                     }
                     if saved {
                         Toggle("Track this quest", isOn: Binding(get: { trackedQuest == draft.id.uuidString },

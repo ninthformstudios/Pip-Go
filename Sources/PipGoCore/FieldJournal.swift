@@ -14,9 +14,14 @@ struct FieldQuest: Identifiable, Codable, Equatable {
     var completed: Date?
     /// Animation assignment: "clip:<file>" (explicit), "quest.category.<name>" or "quest.neutral". Set once.
     var art: String?
+    /// Where the quest came from: nil = written on the watch; "calendar:<yyyy-MM-dd>:<event id>" = one of
+    /// today's calendar events (kept in step with Calendar by `syncCalendar`).
+    var source: String?
+
+    var fromCalendar: Bool { source?.hasPrefix(FieldJournal.calendarPrefix) == true }
 
     init(id: UUID = UUID(), title: String = "", objective: String? = nil, projectID: UUID? = nil,
-         due: Date? = nil, cadence: QuestRepeat = .once, completed: Date? = nil, art: String? = nil) {
+         due: Date? = nil, cadence: QuestRepeat = .once, completed: Date? = nil, art: String? = nil, source: String? = nil) {
         self.id = id
         self.title = title
         self.objective = objective
@@ -25,6 +30,7 @@ struct FieldQuest: Identifiable, Codable, Equatable {
         self.cadence = cadence
         self.completed = completed
         self.art = art
+        self.source = source
     }
 }
 
@@ -60,11 +66,75 @@ struct JournalPerk: Identifiable {
     var id: String { name }
 }
 
-/// Private, device-local records. Calendar/reminder titles never enter this model.
+/// One of today's calendar events, as `syncCalendar` needs it.
+struct CalendarQuestEvent: Equatable, Sendable {
+    var id: String
+    var title: String
+    var start: Date
+    var isAllDay: Bool
+}
+
+/// Private, device-local records. Calendar event titles enter it only when the wearer turns on
+/// "Calendar quests" (today's events become today's quests); they stay on the watch.
 struct FieldJournal: Codable, Equatable {
     private(set) var quests: [FieldQuest] = []
     private(set) var projects: [Workshop] = []
     private(set) var entries: [JournalEntry] = []
+    /// Calendar quests the wearer removed today, so the next sync does not bring them back. Optional so
+    /// journals saved before calendar quests still decode.
+    private(set) var hiddenCalendarQuests: [String]?
+
+    static let calendarPrefix = "calendar:"
+
+    static func calendarDayKey(_ day: Date, calendar: Calendar = .current) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: day)
+        func padded(_ value: Int?, _ width: Int) -> String {
+            let digits = String(value ?? 0)
+            return String(repeating: "0", count: max(0, width - digits.count)) + digits
+        }
+        return padded(c.year, 4) + "-" + padded(c.month, 2) + "-" + padded(c.day, 2)
+    }
+
+    /// Makes today's calendar events today's quests: one quest per event (a repeating event gives a new quest
+    /// each day), due at the event's start. Titles and times follow later changes in Calendar until the quest is
+    /// completed. Open calendar quests from earlier days, and ones whose event was deleted, are removed; completed
+    /// ones from earlier days are tidied away too (their completions stay in the log, so XP and stats keep them).
+    /// Nothing is logged and no celebration plays for imports. Returns true if anything changed.
+    @discardableResult
+    mutating func syncCalendar(_ events: [CalendarQuestEvent], day: Date = .now, calendar: Calendar = .current) -> Bool {
+        let key = Self.calendarPrefix + Self.calendarDayKey(day, calendar: calendar) + ":"
+        let before = self
+        let hidden = (hiddenCalendarQuests ?? []).filter { $0.hasPrefix(key) }
+        hiddenCalendarQuests = hidden.isEmpty ? nil : hidden
+        var wanted: [String: CalendarQuestEvent] = [:]
+        for event in events {
+            let title = clean(event.title)
+            guard !title.isEmpty else { continue }
+            let source = key + event.id
+            guard !hidden.contains(source), wanted[source] == nil else { continue }
+            var e = event
+            e.title = title
+            e.start = event.isAllDay ? calendar.startOfDay(for: day) : event.start
+            wanted[source] = e
+        }
+        quests.removeAll { quest in
+            guard let source = quest.source, quest.fromCalendar else { return false }
+            if !source.hasPrefix(key) { return true }                       // an earlier day
+            return quest.completed == nil && wanted[source] == nil           // event deleted or moved off today
+        }
+        for i in quests.indices {
+            guard let source = quests[i].source, let e = wanted.removeValue(forKey: source) else { continue }
+            if quests[i].completed == nil {
+                quests[i].title = e.title
+                quests[i].due = e.start
+            }
+        }
+        for (source, e) in wanted.sorted(by: { $0.value.start < $1.value.start }) {
+            quests.append(FieldQuest(title: e.title, due: e.start, cadence: .once,
+                                     art: PipGoQuestArt.automaticSlot(title: e.title, objective: nil), source: source))
+        }
+        return self != before
+    }
 
     private func clean(_ text: String, limit: Int = 120) -> String {
         String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(limit))
@@ -75,7 +145,10 @@ struct FieldJournal: Codable, Equatable {
         quest.title = clean(quest.title)
         quest.objective = quest.objective.map { clean($0, limit: 500) }
         guard !quest.title.isEmpty else { return }
-        if let existing = quests.first(where: { $0.id == quest.id }), quest.art == nil { quest.art = existing.art }
+        if let existing = quests.first(where: { $0.id == quest.id }) {
+            if quest.art == nil { quest.art = existing.art }
+            if quest.source == nil { quest.source = existing.source }    // a calendar quest stays one when edited
+        }
         if quest.art == nil { quest.art = PipGoQuestArt.automaticSlot(title: quest.title, objective: quest.objective) }
         if !projects.contains(where: { $0.id == quest.projectID }) { quest.projectID = nil }
         if let index = quests.firstIndex(where: { $0.id == quest.id }) {
@@ -122,8 +195,12 @@ struct FieldJournal: Codable, Equatable {
 
     mutating func removeQuest(_ id: UUID, now: Date = .now) {
         guard let index = quests.firstIndex(where: { $0.id == id }) else { return }
-        let title = quests.remove(at: index).title
-        log(.quest, "Removed · " + title, now)
+        let quest = quests.remove(at: index)
+        if quest.fromCalendar, let source = quest.source {
+            hiddenCalendarQuests = (hiddenCalendarQuests ?? []) + [source]   // stays removed until tomorrow
+            return
+        }
+        log(.quest, "Removed · " + quest.title, now)
     }
 
     mutating func saveProject(_ draft: Workshop, now: Date = .now) {

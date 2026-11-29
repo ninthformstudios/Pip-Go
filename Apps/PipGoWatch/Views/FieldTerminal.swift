@@ -16,7 +16,7 @@ struct FieldTerminal: View {
     @AppStorage("pipgo.recentApp.until") private var recentAppUntil = 0.0
     @Environment(\.scenePhase) private var phase
     private enum Destination: String, Identifiable {
-        case motionOptions, quest, rings
+        case motionOptions, quest, rings, level
         var id: Self { self }
     }
     @EnvironmentObject private var journal: FieldJournalStore
@@ -90,13 +90,20 @@ struct FieldTerminal: View {
                                     Text("SIMULATED WRIST RAISE").font(.system(size: 7)).foregroundStyle(PipGoDesignSystem.phosphorDim)
                                         .frame(maxWidth: .infinity).accessibilityIdentifier("pipgo.simulated.raise")
                                 }
-                                Text(operatorName)
-                                    .font(.system(size: nameSize, weight: .regular))
-                                    .foregroundStyle(PipGoDesignSystem.phosphor)
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                                    .frame(height: nameLine)
-                                    .lineLimit(1)
-                                    .accessibilityIdentifier("pipgo.operator.name")
+                                // Name centred under the figure, the level to its left and the XP bar to its right
+                                // (equal widths, so the name stays centred). Costs no height: the figure keeps its size.
+                                HStack(spacing: 3) {
+                                    levelLabel(blink: wellness.levelUp(at: tick.date) && Int(tick.date.timeIntervalSince1970) % 2 == 0)
+                                    Text(operatorName)
+                                        .font(.system(size: nameSize, weight: .regular))
+                                        .foregroundStyle(PipGoDesignSystem.phosphor)
+                                        .frame(maxWidth: .infinity, alignment: .center)
+                                        .lineLimit(1).minimumScaleFactor(0.7)
+                                        .accessibilityIdentifier("pipgo.operator.name")
+                                    xpBar(full: wellness.levelUp(at: tick.date))
+                                }
+                                .padding(.horizontal, 4)
+                                .frame(height: nameLine)
                             }
                             .frame(width: space.size.width, height: space.size.height, alignment: .top)
                         }
@@ -163,6 +170,8 @@ struct FieldTerminal: View {
                 }
             case .rings:
                 TodayRingsView().accessibilityIdentifier("pipgo.sheet.rings")
+            case .level:
+                LevelSheet(xp: wellness.xp).accessibilityIdentifier("pipgo.sheet.level")
             case .motionOptions:
                 VStack {
                     Toggle("Use motion for Vault Boy", isOn: $motionEnabled)
@@ -171,6 +180,45 @@ struct FieldTerminal: View {
                 }
             }
         } }
+    }
+
+    /// Width of each side of the name line: the LVL label on the left, the XP bar on the right.
+    private var levelFlank: CGFloat { ceil(nameSize * 4.6) }
+
+    private func levelLabel(blink: Bool) -> some View {
+        let level = wellness.xp.level
+        return Button { sheet = .level } label: {
+            Text("LVL \(level.level)")
+                .font(.system(size: nameSize, weight: .bold).monospacedDigit())
+                .foregroundStyle(PipGoDesignSystem.phosphor)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .opacity(blink ? 0.25 : 1)
+                .frame(width: levelFlank, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Level \(level.level)")
+        .accessibilityValue("\(level.intoLevel) of \(level.span) XP")
+        .accessibilityHint("Shows how XP is earned")
+        .accessibilityIdentifier("pipgo.level")
+    }
+
+    /// Fallout-style experience bar: phosphor fill in a dim frame; full while a level up plays.
+    private func xpBar(full: Bool) -> some View {
+        let fraction = full ? 1 : wellness.xp.level.fraction
+        return ZStack(alignment: .leading) {
+            Rectangle().strokeBorder(PipGoDesignSystem.phosphorDim, lineWidth: 0.5)
+            GeometryReader { bar in
+                Rectangle().fill(PipGoDesignSystem.phosphor)
+                    .frame(width: max(0, (bar.size.width - 2) * fraction), height: max(0, bar.size.height - 2))
+                    .offset(x: 1, y: 1)
+            }
+        }
+        .frame(width: levelFlank, height: max(4, ceil(nameSize * 0.55)))
+        .animation(.easeOut(duration: 0.6), value: fraction)
+        .contentShape(Rectangle())
+        .onTapGesture { sheet = .level }
+        .accessibilityHidden(true)
     }
 
     /// The quest the wearer chose to track (QuestEditor's toggle or the picker), if it is still active.

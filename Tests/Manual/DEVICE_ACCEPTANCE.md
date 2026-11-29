@@ -27,3 +27,5 @@ A simulator pass covers UI and packaging only. Actual services, movement, batter
 | Crown | SCR mode scroll lists; TAB mode rotate through all 14 stops | Detent haptic per stop; no stuck focus; long-press rail toggles mode | pending |
 | Workout | Start Run, check Vault Boy; pause, resume, end; relaunch during a workout | Running animation; paused shows stationary; elapsed time survives relaunch; Health build saves workout | pending |
 | Calendar animations | Enable, grant Calendar, create "Dentist" event starting in 10 min | STATUS shows medical animation and the event title; deny access shows "Calendar access off" | pending |
+| Calendar quests | DATA › QUESTS › turn on Calendar quests, grant Calendar; have a "Workout" event at 6 PM today | "Workout" listed with 6:00 PM, no celebration on import; change its time in Calendar and the quest follows; complete it: quest clip plays and LVL/XP rise | pending |
+| Level up | Complete quests until the XP bar fills | Quest clip, then the level-up clip once; LVL blinks and shows the new level; tapping LVL shows the XP breakdown | pending |
