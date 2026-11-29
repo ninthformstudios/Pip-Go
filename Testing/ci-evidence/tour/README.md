@@ -1,6 +1,6 @@
-# PIP-GO review tour · commit 9a52e01
+# PIP-GO review tour · commit 8d17ff8
 
-Real screenshots of the app built from commit `9a52e01ccec75e19b75cfb83b93cb2c1e42a22a9`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/46299151053).
+Real screenshots of the app built from commit `8d17ff8e749936fbe0cddbce1970b4a458e4e83c`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/46303246837).
 The character is the original stand-in figure (the app's test mode); everything else is the app as built.
 
 Recording of the same walk-through: [tour-recording.mp4](tour-recording.mp4)
@@ -73,11 +73,11 @@ Recording of the same walk-through: [tour-recording.mp4](tour-recording.mp4)
 
 <img src="tour-17-calendar-quests.png" width="216" alt="tour-17-calendar-quests">
 
-### One Crown step: the next calendar quest selected
-
-<img src="tour-18-calendar-quests-crown.png" width="216" alt="tour-18-calendar-quests-crown">
-
 ### A calendar quest open: FROM CALENDAR with its time; title and time follow Calendar
 
-<img src="tour-19-calendar-quest-open.png" width="216" alt="tour-19-calendar-quest-open">
+<img src="tour-18-calendar-quest-open.png" width="216" alt="tour-18-calendar-quest-open">
+
+### Crown down to the 6 PM workout: a calendar quest with the fitness clip
+
+<img src="tour-19-calendar-workout.png" width="216" alt="tour-19-calendar-workout">
 
