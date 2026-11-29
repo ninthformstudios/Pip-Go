@@ -165,11 +165,19 @@ pinggy() {
   for _ in $(seq 1 30); do URL=$(grep -ao 'https://[a-z0-9.-]*\.pinggy\.link' "$OUT/pinggy.log" | head -1); [ -n "$URL" ] && return 0; sleep 2; done
   return 1
 }
+# Whether a public link answers, looked up through a public DNS resolver: a brand-new trycloudflare.com name does not
+# resolve for its first minute or so, and the runner's own resolver then remembers "not found", which made every
+# Cloudflare link fail this check and the session fall back to localhost.run links that drop after a few minutes.
+answers() {
+  [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 --doh-url https://1.1.1.1/dns-query "$1" 2>/dev/null)" = 200 ] \
+    || [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$1")" = 200 ]
+}
+export -f answers
 URL=""; VIA=""
 for t in cloudflare cloudflare pinggy localhostrun; do
   if $t; then
     answered=""
-    for _ in $(seq 1 24); do [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$URL/")" = 200 ] && { answered=1; break; }; sleep 5; done
+    for _ in $(seq 1 36); do answers "$URL/" && { answered=1; break; }; sleep 5; done
     if [ -n "$answered" ]; then VIA=$t; break; fi
     say "- $t gave $URL but it did not answer yet; trying the next tunnel"; URL=""
   else
