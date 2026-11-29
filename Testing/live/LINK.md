@@ -1,11 +1,11 @@
 # PIP-GO live simulator
 
-## [Open the live watch simulator](https://upgrading-blocked-educational-alarm.trycloudflare.com/)
+## [Open the live watch simulator](https://pairs-appointment-oaks-commodity.trycloudflare.com/)
 
-https://upgrading-blocked-educational-alarm.trycloudflare.com/
+https://pairs-appointment-oaks-commodity.trycloudflare.com/
 
-Open now (new link: the previous one stopped), until 21:24 UTC.
+Open now (new link: the previous one stopped), until 22:59 UTC.
 
 Password: your `REMOTE_VNC_PASSWORD` secret. Click = tap, drag = swipe, mouse wheel or ▲/▼ = Digital Crown.
 
-Run: https://github.com/ninthformstudios/Pip-Go/actions/runs/46299176269 · updated 2026-11-29 19:42 UTC
+Run: https://github.com/ninthformstudios/Pip-Go/actions/runs/46308151878 · updated 2026-11-29 21:04 UTC
