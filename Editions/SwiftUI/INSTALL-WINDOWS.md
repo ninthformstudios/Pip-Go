@@ -1,14 +1,49 @@
 # Install PIP-GO on your watch from Windows (no Mac, $0)
 
-**Status:** the package is built and checked on macOS CI. Signing it and installing it on your watch has not been tested; you'll be the first. Each step below says whether it is verified or still unverified.
+**Status:** the package is built and checked on macOS CI. Installing it on your watch has not been verified yet. Start with WatchBridge below.
 
-## How it works
+## Recommended now (29 Nov 2026): WatchBridge
+
+The iloader routes below are stuck: the Watch-capable iloader fork (Sep 2026) predates Apple's 20 Nov sign-in change
+(HTTP 503), and the iloader release with the sign-in rollback (2.4.2) has no Watch support. **WatchBridge**
+([AdminZachary/WatchBridge](https://github.com/AdminZachary/WatchBridge), v0.1.8, 24 Nov 2026) is a Windows app made for
+exactly this: it re-signs an `.ipa` that holds an iPhone app plus a Watch app, installs it on the iPhone, then on the
+paired watch. It signs in with the "Mac OS X" client identity that users report gets past the 503. **Unverified with
+PIP-GO**: you will be the first; note any error text in `Tests/Manual/DEVICE_ACCEPTANCE.md`.
+
+**What you need:** Windows 10 22H2 or 11 (x64); Apple Mobile Device Service (iTunes from apple.com, or the Apple Devices
+app from the Microsoft Store); a USB cable; your iPhone paired with the SE; a free Apple Account for signing (a separate
+one just for this is safer: the tool asks for its password and 2FA code).
+
+1. **Get PIP-GO.** Open `Testing/ci-evidence/summary.md` on the branch and check the commit is the one you want, then
+   download `Testing/ci-evidence/apps/PIP-GO-health-unsigned.ipa` (rings and workouts from Health) with **Download raw
+   file**. If signing fails on the Health entitlement, use `PIP-GO-unsigned.ipa` instead (no Health data).
+2. **Get WatchBridge.** Releases › latest › `watchbridge-windows.zip`. Check it against `SHA256SUMS.txt`
+   (PowerShell `Get-FileHash`), extract, run `WatchBridge.exe` (unsigned: SmartScreen › More info › Run anyway).
+3. **Connect.** iPhone by USB, unlocked, tap **Trust**. Watch unlocked and nearby; confirm trust on the watch.
+4. **Developer Mode on the watch** when WatchBridge asks: Watch › Settings › Privacy & Security › Developer Mode › on ›
+   restart › confirm, then **Check again** in WatchBridge. (The iPhone may ask for Developer Mode too: same place.)
+5. **Sign in** with the signing Apple Account (2FA by trusted device or SMS), **pick the IPA**, **sign and install**.
+6. iPhone **Settings › General › VPN & Device Management** › the signing account › **Trust**. Open PIP-GO on the watch.
+7. Daily use: add the PIP-GO complication; **Settings › General › Return to Clock › PIP-GO › Return to App**.
+
+**Every 7 days** (Apple's limit for free accounts; no tool avoids it): open WatchBridge, pick the same IPA, sign and
+install again. Over the existing install your quests, XP and level stay. WatchBridge renews iPhone-only apps by itself,
+but not Watch apps (its docs: "automatic Watch renewal is not supported"), so this is a manual 2-minute step.
+
+**To stop re-installing:** the Apple Developer Program ($99/year). Signing with a paid account gives roughly a year
+instead of 7 days (expected, not yet tried with WatchBridge), or use TestFlight (builds last 90 days, updates arrive
+in the TestFlight app; the repository can build and upload them from GitHub's Mac machines).
+
+## Older route: iloader
+
+### How it works
 
 1. **[VERIFIED, CI]** A free GitHub macOS runner builds an unsigned **`PIP-GO-unsigned.ipa`**. It is an iPhone container app holding the PIP-GO watch app and its complication. CI checks the structure with `tools/check-ipa.py`: bundle-ID nesting, companion keys, and `arm64_32` code for the SE 2's S8 chip.
 2. **[UNVERIFIED, community report]** On Windows, a free-account signing tool signs that `.ipa` with your Apple Account. It installs the iPhone container on your iPhone and the watch app on the paired watch. The only reported Windows route that handles Watch apps is the **Windows fork of iloader** ([AndreySemjonov/iloader](https://github.com/AndreySemjonov/iloader)). Its README says apps that contain a Watch app "are installed on the paired Apple Watch too, over USB or Wi-Fi". A user describes installing a watch app this way, on Windows only, with a free account ([HermesEnabler #54](https://github.com/pookjw/HermesEnabler/issues/54)).
 3. Reported as **not** working for Watch apps with free accounts: Sideloadly (one version strips the Watch app), SideStore (the watch UDID is left out of the profile, error `0xe8008015`) and AltStore on PC (sign-in fails). These are user reports, not tested here.
 
-## What you need
+### What you need (iloader)
 
 - A Windows PC, your iPhone (paired with the SE 2) and a USB cable.
 - **iTunes for Windows from apple.com (not the Microsoft Store version)**, plus iCloud from apple.com. These provide Apple Mobile Device Service, the USB connection to the iPhone.
@@ -16,10 +51,9 @@
 
 ## Which file to install
 
-| File | Built from | Contains this pre-install polish? |
-|---|---|---|
-| `Testing/ci-evidence/apps/PIP-GO-health-unsigned.ipa` (40 MB) | commit 43771e8, version 0.5.0 (7), CI run 46028216599 | **No.** It predates the Crown dial menus, STATUS-first launch, QUEST picker, rocket rings and surprise gating. |
-| Next CI build | the current branch, version 0.7.0 (9) | Yes, once built. |
+Use the IPA CI committed to `Testing/ci-evidence/apps/` for the commit named at the top of
+`Testing/ci-evidence/summary.md` (version 0.7.0 (9) or later). `PIP-GO-health-unsigned.ipa` reads rings and workouts
+from Health; `PIP-GO-unsigned.ipa` has no entitlements. Each has a `.sha256` beside it.
 
 Identifiers stay the same for re-signing: iPhone `com.ninthformstudios.pipgo`, watch `com.ninthformstudios.pipgo.watchkitapp`,
 complication `com.ninthformstudios.pipgo.watchkitapp.complication`; one entitlement (HealthKit) in the Health build.
@@ -33,7 +67,7 @@ to `Testing/ci-evidence/` with `[skip ci]`. Check `Testing/ci-evidence/summary.m
 With a Mac instead (the same script CI runs; needs Xcode and `brew install xcodegen`): `OUT=ci-out bash tools/ci-watch.sh`.
 The IPA lands in `ci-out/PIP-GO-health-unsigned.ipa`.
 
-## Steps
+### Steps (iloader)
 
 1. **Download the package.** On GitHub, open this branch: `Testing/ci-evidence/apps/PIP-GO-unsigned.ipa` › **Download raw file**. Compare its SHA-256 with `PIP-GO-unsigned.ipa.sha256` in the same folder. In PowerShell: `Get-FileHash .\PIP-GO-unsigned.ipa`.
 2. **Prepare the devices.**
@@ -51,7 +85,7 @@ The IPA lands in `ci-out/PIP-GO-health-unsigned.ipa`.
    - **Settings › General › Return to Clock › PIP-GO › Return to App.**
 8. **Every 7 days**, repeat step 4 with the same `.ipa`. The free signing expires and PIP-GO stops opening until you re-sign. Your navigation and journal stay on the watch when you re-sign over the existing install.
 
-## Known errors and fixes (from real attempts)
+### Known iloader errors and fixes (from real attempts)
 
 | Error | Meaning | Fix |
 |---|---|---|
