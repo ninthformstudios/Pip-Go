@@ -75,4 +75,21 @@ final class PipGoOwnerArtTests: XCTestCase {
         XCTAssertEqual(rope.frameName(at: Date(timeIntervalSinceReferenceDate: 1.05), playing: true), "Rope1")
         XCTAssertEqual(PipGoOwnerArt.Variant(prefix: "art_", frames: 3, interval: 0.1).imageName(2), "art_2", "imported clips unchanged")
     }
+
+    /// Clips scaled by Vault Boy are wider than whole-scene ones; a narrow preview crops around him at full height.
+    func testPreviewCropKeepsVaultBoyInView() throws {
+        let scene = PipGoOwnerArt.Variant(prefix: "a", frames: 1, interval: 0.1)
+        XCTAssertEqual(scene.canvasAspect, 240.0 / 372.0, accuracy: 0.0001, "older manifests: 240 x 372")
+        XCTAssertEqual(scene.cropOffset(width: 40, height: 50), (40 - 50 * 240.0 / 372.0) / 2, accuracy: 0.001, "fits: centred")
+        let left = PipGoOwnerArt.Variant(prefix: "b", frames: 1, interval: 0.1, aspect: 1.45, figureX: 0.2)
+        XCTAssertEqual(left.cropOffset(width: 40, height: 50), 0, accuracy: 0.001, "near the left edge: no empty margin")
+        let right = PipGoOwnerArt.Variant(prefix: "c", frames: 1, interval: 0.1, aspect: 1.45, figureX: 0.8)
+        XCTAssertEqual(right.cropOffset(width: 40, height: 50), 40 - 72.5, accuracy: 0.001, "near the right edge")
+        let middle = PipGoOwnerArt.Variant(prefix: "d", frames: 1, interval: 0.1, aspect: 1.45, figureX: 0.5)
+        XCTAssertEqual(middle.cropOffset(width: 40, height: 50), 20 - 36.25, accuracy: 0.001, "centred on him")
+        let json = #"{"slots":{"x":[{"prefix":"artX_","frames":2,"interval":0.05,"source":"X.gif","still":0,"aspect":1.2,"figureX":0.3,"figure":0.92}]}}"#
+        let art = try JSONDecoder().decode(PipGoOwnerArt.self, from: Data(json.utf8))
+        XCTAssertEqual(art.slots["x"]?.first?.aspect, 1.2)
+        XCTAssertEqual(art.slots["x"]?.first?.figureX, 0.3)
+    }
 }

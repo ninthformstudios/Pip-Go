@@ -4,9 +4,16 @@ Put images in Design/SlotArt/ named after a slot, e.g.  allRingsClosed.png  medi
 (several numbered images, or one animated GIF/WEBP, play in order as frames; video files are not read). Valid slot names are the PipGoAnimationID cases in
 Sources/PipGoCore/PipGoAnimationEngine.swift plus "jumpRope". Unknown names are reported and skipped.
 
-Each image is processed mechanically, never redrawn: near-white backgrounds become transparent, the image is
-cropped to its content, fitted inside 240x372 px (2x for the 40 mm screen), up to 96 frames per file and, unless Design/SlotArt/tint.txt
-says "none", mapped to the phosphor-green screen palette. Output: Apps/PipGoWatch/OwnerArt.xcassets (generated).
+Each image is processed mechanically, never redrawn: near-white backgrounds become transparent, up to 96 frames per
+file and, unless Design/SlotArt/tint.txt says "none", mapped to the phosphor-green screen palette.
+
+Size: a file listed in slots.json "_figure" is scaled by Vault Boy himself, so he is the same size as in the walk
+whatever else is in the scene: "height" is his height in the file's pixels if he stood up straight (hair to feet),
+"box" [x0, y0, x1, y1] the part of the scene to show (his feet at its bottom; props outside it are cropped) and
+"centerX" where he stands (small previews centre on him). If the box is taller than he is (a trophy held up, a
+companion standing behind him), he is scaled down just enough to keep it; the log prints his size as a percentage of
+the walk's. Other files, and every file on the full-screen boot/power slots, are cropped to their content and fitted
+inside 240x372 px as a whole scene. Output: Apps/PipGoWatch/OwnerArt.xcassets (generated).
 Usage: python3 -I tools/import-slot-art.py   (needs Pillow; CI installs it)
 """
 import json, os, re, shutil, sys
@@ -20,6 +27,14 @@ EXTRA_SLOTS = ({"boot", "jumpRope", "powerOn", "powerOff", "idleRotation", "ques
                | {"stat." + s for s in ("strength", "perception", "endurance", "charisma", "intelligence", "agility", "luck")}
                | {"quest.category." + c for c in ("fitness", "health", "study", "work", "errands", "travel", "home", "social")})
 W, H = 240, 372          # sharp on the 40 mm SE (324x394 px) for STATUS and full-screen power animations
+# Figure-scaled clips only play in the STATUS figure area (~91-116 pt tall) and smaller previews, never full screen,
+# so their canvas is FH px tall (2x for up to 124 pt). Vault Boy in the walk frames fills the walk's crop box (hair to
+# feet, 234 of its 238 px), and STATUS draws that box and every clip's canvas at the same height, so a figure-scaled
+# clip makes him FIGURE px tall on its canvas.
+FH = 248
+FIGURE = FH * 234 / 238
+MAX_W = round(FH * 1.45)  # widest canvas STATUS still draws at full height on the 40 mm screen (figure area ~134x91 pt)
+SCENE_SLOTS = {"boot", "powerOn", "powerOff"}   # full-screen clips keep the whole scene
 MAX_FRAMES = int(os.environ.get("PIPGO_MAX_FRAMES", "96"))
 
 def slots():
@@ -103,21 +118,42 @@ def still_index(images):
         if span > best: best, best_i = span, i
     return best_i
 
-def process(img, tint, box):
+def tinted(img):
+    """Same look as the built-in walk frames (white-and-black art drawn with colorMultiply(#00E700)): light fills
+    -> full #00E700, dark line art -> near black. The figure reads as a solid green body with dark outlines."""
     from PIL import Image, ImageOps
+    alpha = img.getchannel("A")
+    lum = ImageOps.grayscale(img.convert("RGB"))
+    g = lum.point(lambda v: int(round(0xE7 * v / 255)))
+    zero = lum.point(lambda v: 0)
+    return Image.merge("RGBA", (zero, g, zero, alpha))
+
+def process(img, tint, box):
+    """Whole scene: cropped to the content of every frame and fitted inside W x H."""
+    from PIL import Image
     if box: img = img.crop(box)
     scale = min(W / img.width, H / img.height)
     img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
-    if tint:
-        # Same look as the built-in walk frames (white-and-black art drawn with colorMultiply(#00E700)): light fills
-        # -> full #00E700, dark line art -> near black. The figure reads as a solid green body with dark outlines.
-        alpha = img.getchannel("A")
-        lum = ImageOps.grayscale(img.convert("RGB"))
-        g = lum.point(lambda v: int(round(0xE7 * v / 255)))
-        zero = lum.point(lambda v: 0)
-        img = Image.merge("RGBA", (zero, g, zero, alpha))
+    if tint: img = tinted(img)
     canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     canvas.paste(img, ((W - img.width) // 2, H - img.height), img)   # one bottom-centre anchor for every frame
+    return canvas
+
+def figure_layout(spec):
+    """(scale, canvas width, Vault Boy's height as a fraction of the walk's) for a "_figure" entry."""
+    x0, y0, x1, y1 = spec["box"]
+    k = min(FIGURE / spec["height"], FH / (y1 - y0), MAX_W / (x1 - x0))
+    return k, max(1, round((x1 - x0) * k)), k * spec["height"] / FIGURE
+
+def process_figure(img, tint, spec, k, width):
+    """Vault Boy at the walk's size: the box (feet at its bottom) scaled by k onto a width x FH canvas, bottom-aligned."""
+    from PIL import Image
+    x0, y0, x1, y1 = spec["box"]
+    img = img.crop((x0, y0, x1, y1))           # parts of the box outside the file come back transparent
+    img = img.resize((width, max(1, round((y1 - y0) * k))), Image.LANCZOS)
+    if tint: img = tinted(img)
+    canvas = Image.new("RGBA", (width, FH), (0, 0, 0, 0))
+    canvas.paste(img, (0, FH - img.height), img)
     return canvas
 
 def main():
@@ -134,8 +170,13 @@ def main():
     plan = {}
     mapping_file = SRC / "slots.json"
     mapped = set()
+    figures = {}
     if mapping_file.exists():
-        for slot, names in json.loads(mapping_file.read_text()).items():
+        mapping = json.loads(mapping_file.read_text())
+        figures = {k: v for k, v in mapping.get("_figure", {}).items() if not k.startswith("_")}
+        for stem in figures:
+            if stem not in files: print(f"MISSING _figure: no uploaded file named {stem}")
+        for slot, names in mapping.items():
             if slot.startswith("_"): continue
             if slot not in valid:
                 print(f"SKIP mapping '{slot}': unknown slot"); continue
@@ -159,13 +200,16 @@ def main():
             import PIL  # noqa: F401
         except ImportError:
             print("import-slot-art: Pillow is required (pip install pillow)"); return 1
-    imported = {}   # source stem(s) -> variant entry; each file is imported once and shared by every slot using it
+    imported = {}   # (source stem(s), size mode) -> variant entry; each is imported once and shared by every slot using it
+    sizes = {}
     for slot, variants in sorted(plan.items()):
         out = []
         for group in variants:
-            key = "+".join(f.stem for f in group)
+            stems = "+".join(f.stem for f in group)
+            spec = figures.get(stems) if slot not in SCENE_SLOTS else None
+            key = stems + ("" if spec or stems not in figures else "#scene")
             if key not in imported:
-                prefix = "art" + re.sub(r"[^A-Za-z0-9]", "", key) + "_"
+                prefix = "art" + re.sub(r"[^A-Za-z0-9]", "", stems) + ("Full_" if key.endswith("#scene") else "_")
                 images, interval = [], 0.5
                 for f in group:
                     seq, interval = frames(f)
@@ -174,20 +218,36 @@ def main():
                 images = [clear_background(im, backdrop) for im in images[:MAX_FRAMES]]
                 box = union_box(images)
                 still = still_index(images)
+                if spec:
+                    k, width, size = figure_layout(spec)
+                    height = FH
+                    x0, _, x1, _ = spec["box"]
+                    centre = min(1, max(0, (spec.get("centerX", (x0 + x1) / 2) - x0) / (x1 - x0)))
+                else:
+                    width, height, size, centre = W, H, None, 0.5
                 for index, im in enumerate(images):
                     name = f"{prefix}{index}"
                     folder = OUT / f"{name}.imageset"; folder.mkdir()
-                    process(im, tint, box).save(folder / f"{name}.png", optimize=True)
+                    frame = process_figure(im, tint, spec, k, width) if spec else process(im, tint, box)
+                    frame.save(folder / f"{name}.png", optimize=True)
                     (folder / "Contents.json").write_text(json.dumps({"images": [{"filename": f"{name}.png", "idiom": "universal", "scale": "2x"}],
                                                                       "info": {"author": "xcode", "version": 1}}))
                 imported[key] = {"prefix": prefix, "frames": len(images), "interval": round(interval, 4), "still": still,
-                                 "source": ", ".join(f.name for f in group)}
+                                 "source": ", ".join(f.name for f in group), "aspect": round(width / height, 4),
+                                 "figureX": round(centre, 3)}
+                if size is not None:
+                    imported[key]["figure"] = round(size, 2)
+                    sizes[stems] = size
                 print(f"IMPORTED {', '.join(f.name for f in group)}: {len(images)} frame(s) @ {interval:.3f}s, "
                       f"loop {len(images) * interval:.2f}s, backdrop {('#%02X%02X%02X' % backdrop) if backdrop else 'none'} removed, "
-                      f"box {box}, still {still}{' (tinted)' if tint else ''}")
+                      + (f"Vault Boy {size:.0%} of the walk's height, canvas {width}x{height}" if spec else f"whole scene {box} fitted in {W}x{H}")
+                      + f", still {still}{' (tinted)' if tint else ''}")
             out.append(imported[key])
         manifest["slots"][slot] = out
         print(f"SLOT {slot}: " + " | ".join(v["source"] for v in out))
+    if sizes:
+        print("FIGURE SIZE (Vault Boy's height vs the walk, figure-scaled clips): "
+              + ", ".join(f"{s} {v:.0%}" for s, v in sorted(sizes.items(), key=lambda kv: kv[1])))
     total = sum(1 for _ in OUT.glob("*.imageset"))
     size = sum(p.stat().st_size for p in OUT.rglob("*.png"))
     print(f"frames: {total} images, {size / 1e6:.1f} MB before asset compilation")

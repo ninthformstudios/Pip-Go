@@ -17,6 +17,7 @@ Upload images to this folder on GitHub (**Add file › Upload files**). Name eac
 - **More than one image** for a slot plays as frames in order: `running_1.png`, `running_2.png`, … (up to 24).
 - A **single image** shows still, and PIP-GO animates around it: bob, prop icon, ring burst, confetti, breathing halo or pulse.
 - White or near-white backgrounds become transparent. Images are cropped, fitted to the screen size and tinted phosphor green. To keep the original colours, add a file `tint.txt` containing `none`.
+- Vault Boy is the same size in every clip: each file listed under `_figure` in `slots.json` is scaled by Vault Boy himself to match the walk, not by the whole scene. `height` is his height in that file's pixels if he stood up straight (hair to feet), `box` is the part of the scene to show (`[x0, y0, x1, y1]`, his feet at the bottom; props outside it are cropped) and `centerX` is where he stands. If something must stay in view above him (a trophy held up, someone standing behind him), make the box taller and he is scaled down only as much as needed. The build log line `FIGURE SIZE` lists his size per clip as a percentage of the walk. Files without an entry, and the boot and power on/off screens, show their whole scene.
 - An **animated GIF or WEBP** plays all its frames (evenly sampled to 24). Video (MP4, `.gifv`) is not read.
 - PNG, JPG, WEBP or GIF. Files with names that don't match a slot are listed as skipped in the build summary.
 

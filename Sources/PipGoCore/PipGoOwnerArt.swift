@@ -13,9 +13,26 @@ public struct PipGoOwnerArt: Codable, Equatable, Sendable {
         public var still: Int?
         /// For a short built-in loop played as a longer clip: image n is `prefix + (n % repeatEvery)`.
         public var repeatEvery: Int?
-        public init(prefix: String, frames: Int, interval: Double, source: String = "", still: Int? = nil, repeatEvery: Int? = nil) {
+        /// Canvas width / height. Clips scaled by Vault Boy (so he matches the walk) are wider than whole-scene ones;
+        /// older manifests have none (240 x 372).
+        public var aspect: Double?
+        /// Where Vault Boy stands, as a fraction of the canvas width, so small previews can crop around him.
+        public var figureX: Double?
+        public init(prefix: String, frames: Int, interval: Double, source: String = "", still: Int? = nil, repeatEvery: Int? = nil,
+                    aspect: Double? = nil, figureX: Double? = nil) {
             self.prefix = prefix; self.frames = frames; self.interval = interval; self.source = source; self.still = still
-            self.repeatEvery = repeatEvery
+            self.repeatEvery = repeatEvery; self.aspect = aspect; self.figureX = figureX
+        }
+        public static let sceneAspect = 240.0 / 372.0
+        public var canvasAspect: Double { aspect.map { max(0.2, min($0, 3)) } ?? Self.sceneAspect }
+
+        /// Horizontal offset that shows this clip `height` tall in a `width`-wide window: centred when it fits,
+        /// otherwise Vault Boy is kept as near the middle as the canvas allows (no empty edge is shown).
+        public func cropOffset(width: Double, height: Double) -> Double {
+            let full = height * canvasAspect
+            guard full > width else { return (width - full) / 2 }
+            let centre = full * min(max(figureX ?? 0.5, 0), 1)
+            return min(0, max(width - full, width / 2 - centre))
         }
         public var duration: Double { Double(frames) * interval }
         /// Asset name of frame `index`.

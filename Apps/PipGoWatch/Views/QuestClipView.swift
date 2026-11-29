@@ -31,7 +31,8 @@ struct QuestClipView: View {
                     TestDummyFigure(phase: reduced ? 0.5 : Double(Int(frame.date.timeIntervalSinceReferenceDate / interval) % frames) / Double(frames),
                                     celebrating: true, label: (v?.source ?? "neutral").replacingOccurrences(of: ".gif", with: ""))
                 } else if let v {
-                    Image(v.frameName(at: frame.date, playing: !reduced)).resizable().interpolation(.high).scaledToFit()
+                    OwnerClipFrame(name: v.frameName(at: frame.date, playing: !reduced), variant: v,
+                                   width: height * 0.8, height: height)
                 } else {
                     Image(systemName: "figure.walk").resizable().scaledToFit().padding(10)
                 }
@@ -40,5 +41,22 @@ struct QuestClipView: View {
         }
         .accessibilityHidden(true)
         .accessibilityIdentifier("pipgo.quest.clip")
+    }
+}
+
+/// One frame of an owner clip at full `height`, cropped to `width` around Vault Boy, so he is the same size in a
+/// narrow preview as on STATUS instead of the whole scene shrinking to fit.
+struct OwnerClipFrame: View {
+    let name: String
+    let variant: PipGoOwnerArt.Variant
+    let width: CGFloat
+    let height: CGFloat
+
+    var body: some View {
+        Image(name).resizable().interpolation(.high).antialiased(true)
+            .frame(width: height * CGFloat(variant.canvasAspect), height: height)
+            .offset(x: CGFloat(variant.cropOffset(width: Double(width), height: Double(height))))
+            .frame(width: width, height: height, alignment: .leading)
+            .clipped()
     }
 }

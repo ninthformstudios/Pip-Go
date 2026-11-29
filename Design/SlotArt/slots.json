@@ -1,5 +1,33 @@
 {
   "_about": "Maps your uploaded files (by name, without extension) to PIP-GO animation slots. Several files on one slot rotate. Edit on GitHub; the next build re-imports. Slot kinds: moments (see README.md), powerOn, powerOff, idleRotation, achievementEarned and achievement.<id> (fitness achievements), app.<id> (each of the 52 watch apps).",
+  "_figure": {
+    "_about": "Vault Boy's size per file, so he matches the walk in every clip. height: his height in this file's pixels if he stood straight (hair to feet). box: [x0, y0, x1, y1] of the file to show, his feet at the bottom; anything outside is cropped. centerX: where he stands (small previews centre on him). The build log lists his resulting size per clip. Files not listed (and the boot/power screens) show their whole scene.",
+    "CHampionTrophyVaultboy": {"height": 227, "box": [90, 56, 483, 327], "centerX": 280},
+    "CalendarListofthingsVaultboy": {"height": 200, "box": [70, 140, 379, 353], "centerX": 120},
+    "CowboyVaultboy": {"height": 300, "box": [99, 36, 405, 361], "centerX": 281},
+    "EnclavePowersuitboy": {"height": 264, "box": [67, 75, 489, 366], "centerX": 128},
+    "EnduranceVault": {"height": 238, "box": [100, 50, 470, 312], "centerX": 285},
+    "EntomologistVaultboy": {"height": 225, "box": [110, 64, 442, 283], "centerX": 276},
+    "Eyeforaneyeanimation": {"height": 280, "box": [104, 46, 446, 376], "centerX": 190},
+    "FeralStrengthGhoulFitnessWorkoutVaultboy": {"height": 224, "box": [150, 80, 400, 336], "centerX": 300},
+    "Feralghoulvaultboy": {"height": 262, "box": [88, 86, 474, 324], "centerX": 281},
+    "GHoulBoyVaultBoy": {"height": 219, "box": [103, 90, 431, 316], "centerX": 267},
+    "GhoulBoyTransformVaultBoy": {"height": 248, "box": [70, 60, 481, 343], "centerX": 275},
+    "GhoulEcologyVaultBoyPRofessor": {"height": 217, "box": [105, 75, 462, 321], "centerX": 200},
+    "LuckyVaultboy": {"height": 258, "box": [57, 101, 444, 371], "centerX": 245},
+    "MapsVaultboy": {"height": 219, "box": [20, 115, 398, 377], "centerX": 105},
+    "MirelurkEcologyProfessorVaultBoy": {"height": 210, "box": [93, 61, 457, 312], "centerX": 145},
+    "MorningRiserVaultboy": {"height": 298, "box": [40, 117, 490, 432], "centerX": 265},
+    "NewsAlertVaultboy": {"height": 300, "box": [14, 144, 457, 448], "centerX": 225},
+    "RadiantGhoulMeditationVaultboy": {"height": 225, "box": [100, 66, 430, 338], "centerX": 265},
+    "SmartVaultboy": {"height": 226, "box": [78, 85, 463, 350], "centerX": 270},
+    "StageFrightVaultBoy": {"height": 265, "box": [40, 98, 482, 403], "centerX": 265},
+    "SubDermalArmorImperviousVautboy": {"height": 260, "box": [71, 66, 461, 335], "centerX": 266},
+    "Vaultboybetrayingbackstabbingfriend": {"height": 158, "box": [140, 97, 410, 295], "centerX": 300},
+    "Vaultboydrunkanddrinkingonpileoftrash": {"height": 170, "box": [125, 105, 420, 315], "centerX": 330},
+    "Vaultboyemergingfromvaultsleepy": {"height": 230, "box": [84, 95, 476, 365], "centerX": 280},
+    "Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation": {"height": 200, "box": [86, 63, 470, 352], "centerX": 400}
+  },
   "boot": [
     "Enclavestartinglogoanimation"
   ],

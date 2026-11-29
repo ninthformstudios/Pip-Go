@@ -69,7 +69,7 @@ struct VaultBoyStatus: View {
             } else if v.isBuiltIn {
                 BuiltInFrames(variant: v, name: v.imageName(index))      // jump rope as a surprise
             } else {
-                Image(v.imageName(index)).resizable().interpolation(.high).antialiased(true).scaledToFit()
+                OwnerFigure(name: v.imageName(index), variant: v, height: height)
             }
         } else if masked {
             // Layout capture without the character artwork.
@@ -87,9 +87,8 @@ struct VaultBoyStatus: View {
             // Built-in loop in a randomizer (jump rope in the exercise rotation): same crop box and tint as the walk.
             BuiltInFrames(variant: owner, name: owner.frameName(at: date, playing: live))
         } else if let owner = currentVariant(at: date) {
-            // Imported frames are already cropped to one shared box per animation and bottom-anchored.
-            Image(owner.frameName(at: date, playing: live))
-                .resizable().interpolation(.high).antialiased(true).scaledToFit()
+            // Imported frames share one box per animation, bottom-anchored, scaled so Vault Boy is the walk's size.
+            OwnerFigure(name: owner.frameName(at: date, playing: live), variant: owner, height: height)
         } else {
             // The idle walk is phased at boot so STATUS appears mid-stride (PipGoWalkPhase).
             BuiltInFrames(variant: builtIn, name: builtIn.frameName(at: idle ? date.addingTimeInterval(PipGoWalkPhase.offset) : date, playing: live))
@@ -99,6 +98,20 @@ struct VaultBoyStatus: View {
     private var builtIn: PipGoOwnerArt.Variant {
         if idle { return PipGoOwnerArt.builtInWalk }
         return .init(prefix: art.framePrefix, frames: art.frameCount, interval: art.interval, still: art.framePrefix == "Walk" ? 4 : 0)
+    }
+}
+
+/// An imported clip frame at the full figure height, like the walk, so Vault Boy keeps one size across clips. Wide
+/// scenes use the width beside him; on a narrower screen the scene's edges are cropped rather than him shrinking.
+private struct OwnerFigure: View {
+    let name: String
+    let variant: PipGoOwnerArt.Variant
+    let height: CGFloat
+    var body: some View {
+        GeometryReader { space in
+            OwnerClipFrame(name: name, variant: variant, width: space.size.width, height: space.size.height)
+        }
+        .frame(maxWidth: height * CGFloat(variant.canvasAspect))   // as wide as the clip, so the CRT hole fits it
     }
 }
 
