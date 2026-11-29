@@ -1,0 +1,64 @@
+Optional(Attributes: Application, 0x1040b1400, pid: 66696, label: 'PIP-GO'
+Element subtree:
+ →Application, 0x1040b1400, pid: 66696, label: 'PIP-GO'
+    Window, 0x1040b3e80, {{0.0, 0.0}, {162.0, 197.0}}
+      Other, 0x1040b2440, {{0.0, 0.0}, {162.0, 197.0}}
+        Other, 0x1040b2d00, {{0.0, 0.0}, {162.0, 197.0}}
+          Other, 0x1040b1e00, {{0.0, 0.0}, {162.0, 197.0}}
+            Other, 0x1040b1680, {{5.0, 40.0}, {152.0, 25.0}}, identifier: 'pipgo.rail'
+              Button, 0x1040b3c00, {{5.0, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.STAT', label: 'Status'
+              Button, 0x1040b3ac0, {{35.5, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.INV', label: 'Watch app inventory'
+              Button, 0x1040b1a40, {{66.0, 40.0}, {30.0, 25.0}}, identifier: 'pipgo.tab.DATA', label: 'Quests and journal', Selected
+              Button, 0x1040b3980, {{96.0, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.MAP', label: 'Map and navigation'
+              Button, 0x1040b3480, {{126.5, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.RADIO', label: 'Media and radio'
+            ScrollView, 0x1040b35c0, {{5.0, 67.0}, {152.0, 16.0}}
+              Other, 0x1040d97c0, {{5.0, 67.0}, {782.0, 16.0}}
+                Button, 0x1040db700, {{8.0, 67.0}, {41.0, 16.0}}, label: 'QUESTS', Selected
+                Button, 0x1040db840, {{56.0, 67.0}, {28.0, 16.0}}, label: 'APPS'
+                Button, 0x1040d9400, {{91.0, 67.0}, {67.5, 16.0}}, label: 'WORKSHOPS'
+                Button, 0x1040da440, {{165.5, 67.0}, {32.0, 16.0}}, label: 'STATS'
+                Button, 0x1040dbc00, {{204.5, 67.0}, {27.5, 16.0}}, label: 'LOGS'
+                Button, 0x1040da300, {{239.0, 67.0}, {55.0, 16.0}}, label: 'SCHEDULE'
+                Button, 0x1040d8a00, {{301.0, 67.0}, {34.0, 16.0}}, label: 'NOTES'
+                Button, 0x1040d92c0, {{342.0, 67.0}, {40.5, 16.0}}, label: 'COMMS'
+                Button, 0x1040d8780, {{389.5, 67.0}, {26.5, 16.0}}, label: 'MAIL'
+                Button, 0x1040dae40, {{423.0, 67.0}, {62.0, 16.0}}, label: 'PERSONNEL'
+                Button, 0x1040d9cc0, {{492.0, 67.0}, {74.0, 16.0}}, label: 'TRANSMITTER'
+                Button, 0x1040bcc80, {{573.0, 67.0}, {67.5, 16.0}}, label: 'RECORDINGS'
+                Button, 0x1040d4780, {{647.5, 67.0}, {73.0, 16.0}}, label: 'MARKET DATA'
+                Button, 0x1040d4000, {{727.5, 67.0}, {56.5, 16.0}}, label: 'BULLETINS'
+            ScrollView, 0x1040d4140, {{5.0, 85.0}, {152.0, 62.0}}
+              Other, 0x1040d43c0, {{5.0, 85.0}, {152.0, 1123.0}}
+                Other, 0x1040d4640, {{5.0, 85.0}, {152.0, 155.5}}
+                  Button, 0x1040d4280, {{5.0, 85.0}, {152.0, 59.5}}, identifier: 'pipgo.quest.selected', label: 'Team standup, Today 9:30 AM · Calendar'
+                    StaticText, 0x1040d4500, {{8.0, 89.0}, {91.0, 16.0}}, label: 'Team standup'
+                    Image, 0x1040cf480, {{112.0, 87.0}, {58.0, 40.0}}, identifier: 'pipgo.quest.clip', label: 'artGHoulBoyVaultBoy_29'
+                    StaticText, 0x1040ce1c0, {{5.0, 129.0}, {133.5, 13.5}}, identifier: 'pipgo.quest.objective', label: 'Today 9:30 AM · Calendar'
+                  Button, 0x1040ce940, {{5.0, 146.5}, {152.0, 30.0}}, identifier: 'pipgo.quest.row', label: 'Workout, 6:00 PM'
+                    StaticText, 0x1040cc780, {{9.0, 153.5}, {46.5, 16.0}}, label: 'Workout'
+                    StaticText, 0x1040cfe80, {{112.0, 153.0}, {41.0, 17.0}}, label: '6:00 PM'
+                  Button, 0x1040ced00, {{5.0, 178.5}, {152.0, 30.0}}, identifier: 'pipgo.quest.row', label: 'Morning run'
+                    StaticText, 0x1040cfd40, {{5.0, 178.5}, {152.0, 30.0}}, label: 'Morning run'
+                    StaticText, 0x1040cfac0, {{0.0, 0.0}, {0.0, 0.0}}
+                  Button, 0x1040cf340, {{5.0, 210.5}, {152.0, 30.0}}, identifier: 'pipgo.quest.row', label: 'Read the field manual'
+                    StaticText, 0x1040cf0c0, {{5.0, 210.5}, {152.0, 30.0}}, label: 'Read the field manual'
+                    StaticText, 0x1040cc500, {{0.0, 0.0}, {0.0, 0.0}}
+            Button, 0x1040ccdc0, {{7.0, 156.5}, {57.0, 17.0}}, identifier: 'pipgo.footer.clock', label: 'Open PIP-GO clock'
+            Button, 0x1040ce6c0, {{81.5, 159.1}, {35.2, 12.0}}, identifier: 'pipgo.footer.crown', label: 'Digital Crown scrolls'
+              Image, 0x1040cef80, {{81.5, 160.0}, {11.5, 10.0}}, identifier: 'digitalcrown.arrow.clockwise', label: 'digitalcrown.arrow.clockwise'
+              StaticText, 0x1040cdb80, {{81.5, 159.1}, {35.2, 12.0}}, label: 'SCR'
+            Button, 0x1040cd540, {{139.0, 161.5}, {10.0, 7.5}}, identifier: 'list.bullet', label: 'Choose section using Digital Crown'
+            Other, 0x1040ccc80, {{5.0, 40.0}, {152.0, 138.0}}
+    Window (Main), 0x1040ce800, {{154.0, 33.5}, {6.0, 32.0}}
+    Window, 0x1040cc280, {{0.0, 0.0}, {162.0, 197.0}}
+      StatusBar, 0x1040ce080, {{0.0, 0.0}, {162.0, 28.0}}
+        Other, 0x1040cc8c0, {{0.0, 0.0}, {162.0, 28.0}}
+        Other, 0x1040cc640, {{0.0, 0.0}, {162.0, 28.0}}
+Path to element:
+ →Application, 0x1040b1400, pid: 66696, label: 'PIP-GO'
+Query chain:
+ →Find: Target Application 'com.ninthformstudios.pipgo.watchapp'
+  Output: {
+    Application, 0x1040b48c0, pid: 66696, label: 'PIP-GO'
+  }
+)
