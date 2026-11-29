@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Interactive PIP-GO on an Apple Watch SE (40 mm) simulator, reachable from any browser.
 # Runs on a GitHub-hosted macOS runner (free for public repositories): builds the current watch app, boots the
-# simulator, launches PIP-GO, turns on Screen Sharing with the password from the REMOTE_VNC_PASSWORD secret, serves
-# it through noVNC and opens a Cloudflare quick tunnel. The browser link goes to the job summary; the password is
-# never printed. Mouse = touch, scroll wheel = Digital Crown. Ends after MINUTES, or cancel the run.
+# simulator, launches PIP-GO and serves tools/sim-web.py (live watch frames + mouse input) through a Cloudflare
+# quick tunnel, protected by the REMOTE_VNC_PASSWORD secret. The link goes to the log; the password is never printed.
+# Click = tap, drag = swipe, scroll wheel = Digital Crown. Ends after MINUTES, or cancel the run.
+# (Screen Sharing was tried in sessions 1–10: on these runners it shows the VM's login screen, not this session.)
 set -uo pipefail
 MINUTES=${MINUTES:-60}
 OUT=${OUT:-remote-out}; mkdir -p "$OUT"
@@ -14,7 +15,6 @@ limit() { local n=$1; shift; "$@" & local pid=$!; ( sleep "$n"; kill -9 "$pid" 2
 die() { say "FAIL · $*"; exit 1; }
 PW=${REMOTE_VNC_PASSWORD:-}
 [ -n "$PW" ] || die "add a repository secret REMOTE_VNC_PASSWORD (Settings › Secrets and variables › Actions); 6–8 characters"
-[ ${#PW} -le 8 ] || die "REMOTE_VNC_PASSWORD must be at most 8 characters (macOS VNC password limit)"
 echo "::add-mask::$PW"
 # The log files are uploaded from a public repository: remove the password from every one of them on exit.
 scrub() { PW="$PW" python3 - "$OUT" <<'PY'
@@ -79,7 +79,9 @@ print(m[0]["identifier"] if m else "")')
 [ -n "$RUNTIME" ] && [ -n "$DEVTYPE" ] || die "watchOS runtime or SE 40mm device type unavailable"
 UDID=$(xcrun simctl create "PIP-GO SE 40mm" "$DEVTYPE" "$RUNTIME")
 xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > "$OUT/boot.log" 2>&1
-# Open the Simulator window inside the logged-in desktop session.
+# Open the Simulator window inside the logged-in desktop session, without the device frame, so the window's
+# content is exactly the watch screen (the viewer maps browser clicks onto it).
+defaults write com.apple.iphonesimulator ShowChrome -bool false > /dev/null 2>&1
 sudo launchctl asuser "$(id -u)" sudo -u "$ME" open -a Simulator --args -CurrentDeviceUDID "$UDID" \
   || open -a Simulator --args -CurrentDeviceUDID "$UDID"
 sleep 8
@@ -95,134 +97,67 @@ defaults -currentHost write com.apple.screensaver idleTime 0 > /dev/null 2>&1
 caffeinate -dimsu > /dev/null 2>&1 &
 caffeinate -u -t 3 > /dev/null 2>&1
 
-# Lit share of a screen image (0–100), measured and deleted at once; the image is never kept or viewed.
-lit() { .venv-art/bin/python -c 'import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert("L");h=im.histogram();print(round(100*sum(h[24:])/sum(h),1))' "$1" 2>/dev/null; rm -f "$1"; }
-
-# Screen Sharing's service has no Screen Recording permission on these runners, so it streams black (run 6:
-# Mac screen 13.5 % lit, stream 0.0 %). GitHub's images grant their own permissions the same way: add rows to the
-# system TCC database when it is writable (SIP off), then restart the services.
+# 3. Permissions for the viewer: post mouse events and read window positions (SIP is off on these runners, so the
+# system TCC database can be written the way GitHub's own images do it).
 say "- SIP: $(csrutil status 2>/dev/null | sed 's/System Integrity Protection status: //')"
+limit 300 pip3 -q install --break-system-packages pillow pyobjc-framework-Quartz > "$OUT/pip.log" 2>&1
+PY=$(python3 -c 'import os, sys; print(os.path.realpath(sys.executable))')
 TCCDB="/Library/Application Support/com.apple.TCC/TCC.db"
 grant() {  # service, client, client_type (0 = bundle id, 1 = path)
-  sudo sqlite3 "$TCCDB" "INSERT OR REPLACE INTO access (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier, flags, last_modified) VALUES ('$1', '$2', $3, 2, 4, 1, 'UNUSED', 0, $(date +%s));" 2>&1
+  sudo sqlite3 "$TCCDB" "INSERT OR REPLACE INTO access (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier, flags, last_modified) VALUES ('$1', '$2', $3, 2, 4, 1, 'UNUSED', 0, $(date +%s));" > /dev/null 2>&1
 }
-GRANTED=0
-for svc in kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAccessibility; do
-  for c in com.apple.screensharing.agent com.apple.screensharing com.apple.RemoteDesktopAgent com.apple.RemoteManagementAgent; do
-    out=$(grant "$svc" "$c" 0) && GRANTED=$((GRANTED + 1)) || echo "    tcc $svc $c: $out"
-  done
-  for c in /System/Library/CoreServices/RemoteManagement/screensharingd.bundle/Contents/MacOS/screensharingd \
-           /System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/MacOS/ScreensharingAgent \
-           /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/MacOS/ARDAgent; do
-    [ -e "$c" ] || continue
-    out=$(grant "$svc" "$c" 1) && GRANTED=$((GRANTED + 1)) || echo "    tcc $svc $c: $out"
-  done
+for svc in kTCCServicePostEvent kTCCServiceAccessibility kTCCServiceScreenCapture; do
+  for c in "$PY" /bin/bash /usr/bin/osascript; do grant "$svc" "$c" 1; done
 done
-say "- Screen Recording / input permissions written for Screen Sharing: $GRANTED rows"
-# System Events types the unlock password below; let it (and osascript) post keystrokes.
-for svc in kTCCServiceAccessibility kTCCServicePostEvent; do
-  grant "$svc" com.apple.systemevents 0 > /dev/null; grant "$svc" /usr/bin/osascript 1 > /dev/null
-  grant "$svc" /System/Library/CoreServices/System\ Events.app/Contents/MacOS/System\ Events 1 > /dev/null
-done
-grant kTCCServiceAppleEvents /usr/bin/osascript 1 > /dev/null
-sudo killall tccd > /dev/null 2>&1
+grant kTCCServiceAppleEvents "$PY" 1; grant kTCCServiceAppleEvents /usr/bin/osascript 1
+sudo killall tccd > /dev/null 2>&1; sleep 2
+say "- Input permission (macOS check): post events $(python3 -c 'import Quartz; print("yes" if Quartz.CGPreflightPostEventAccess() else "no")' 2>/dev/null || echo "?")"
 
-# 2b. Unlock the desktop. Session 8 showed the runner's session logged in but LOCKED (the lock screen asks for an
-# account password nobody has). Set a random password (never printed), type it at the lock screen through System
-# Events (read from the environment, not the command line), then turn screen locking off for this session.
-limit 240 pip3 -q install --break-system-packages pyobjc-framework-Quartz > /dev/null 2>&1
-session() { python3 -c 'import Quartz; d = Quartz.CGSessionCopyCurrentDictionary() or {}; print("user=%s locked=%s" % (d.get("kCGSSessionUserNameKey", "?"), "yes" if d.get("CGSSessionScreenIsLocked") else "no"))' 2>/dev/null || echo "unknown"; }
-say "- Desktop session: $(session)"
-say "- Accounts: $(dscl . list /Users UniqueID | awk '$2 >= 500 {printf "%s(%s) ", $1, $2}')· console: $(stat -f%Su /dev/console) · loginwindow runs as: $(ps -axo user=,comm= | awk '/loginwindow$/ {print $1}' | sort -u | tr '\n' ' ')"
-DESK=$(openssl rand -hex 12); echo "::add-mask::$DESK"
-if limit 30 sudo sysadminctl -resetPasswordFor "$ME" -newPassword "$DESK" >> "$OUT/desktop.log" 2>&1; then say "- Account password set for unlocking"; else say "- WARN · could not set the account password (desktop.log)"; fi
-caffeinate -u -t 2 > /dev/null 2>&1
-export DESK
-limit 20 osascript -e 'tell application "System Events" to keystroke (system attribute "DESK")' -e 'delay 0.4' \
-  -e 'tell application "System Events" to key code 36' >> "$OUT/desktop.log" 2>&1
-sleep 4
-limit 20 sysadminctl -screenLock off -password "$DESK" >> "$OUT/desktop.log" 2>&1
-defaults write com.apple.screensaver askForPassword -int 0 > /dev/null 2>&1
-unset DESK
-say "- Desktop session after unlock: $(session)"
+# 4. The viewer, then a self-test with numbers only: tap Current Quest, measure how much the watch screen changed,
+# close the sheet, and relaunch PIP-GO so the session starts at the boot sequence.
+PW="$PW" python3 tools/sim-web.py "$UDID" "$BUNDLE" 6080 > "$OUT/sim-web.log" 2>&1 &
+for _ in $(seq 1 20); do [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:6080/)" = 200 ] && break; sleep 1; done
+FRAME=$(curl -s -o /dev/null -w '%{http_code}/%{size_download}' -H "X-Pass: $PW" http://127.0.0.1:6080/frame.jpg)
+say "- Viewer frame: HTTP ${FRAME%/*}, ${FRAME#*/} bytes"
+[ "${FRAME%/*}" = 200 ] || die "the viewer could not read the simulator screen; no link posted"
+CHANGE=$(PW="$PW" python3 - <<'PY' 2>> "$OUT/sim-web.log"
+import io, json, os, time, urllib.request
+from PIL import Image, ImageChops, ImageStat
+H = {"X-Pass": os.environ["PW"], "Content-Type": "application/json"}
+def shot():
+    time.sleep(0.4)
+    return Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:6080/frame.jpg?%f" % time.time(), headers=H)).read())).convert("L")
+def post(path, body):
+    return urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:6080" + path, json.dumps(body).encode(), H)).read().decode()
+before = shot()
+r = post("/tap", {"x": 0.2, "y": 0.95})          # Current Quest, left half of the bottom strip
+time.sleep(2.5)
+after = shot()
+print(round(ImageStat.Stat(ImageChops.difference(before, after)).mean[0], 1), r)
+post("/tap", {"x": 0.13, "y": 0.09})             # the sheet's close button
+PY
+)
+say "- Self-test: tap on Current Quest changed the screen by ${CHANGE:-?} (0 = input not reaching the simulator)"
+sleep 2; xcrun simctl terminate "$UDID" "$BUNDLE" > /dev/null 2>&1; xcrun simctl launch "$UDID" "$BUNDLE" > /dev/null 2>&1
 
-# 3. Screen Sharing with a VNC password (the runner's GUI session is already logged in). kickstart's -setvncpw and dscl do not take effect on GitHub's macOS 26
-# runners (run 2), so write the VNC password file directly (the documented obfuscated format), allow VNC-password
-# sign-ins, and restart the service. The browser viewer then asks for the password only.
-KICK=/System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart
-sudo "$KICK" -configure -allowAccessFor -allUsers -privs -all > "$OUT/kickstart.log" 2>&1
-sudo "$KICK" -activate -configure -access -on -restart -agent -console >> "$OUT/kickstart.log" 2>&1
-PW="$PW" python3 -c '
-import os
-key = bytes.fromhex("1734516E8BA8C5E2FF1C39567390ADCA")
-pw = os.environ["PW"].encode()[:8].ljust(16, b"\0")
-print(bytes(a ^ b for a, b in zip(pw, key)).hex().upper())' | sudo tee /Library/Preferences/com.apple.VNCSettings.txt > /dev/null
-sudo chmod 600 /Library/Preferences/com.apple.VNCSettings.txt
-sudo defaults write /Library/Preferences/com.apple.RemoteManagement VNCLegacyConnectionsEnabled -bool true
-sudo defaults write /Library/Preferences/com.apple.RemoteManagement ScreenSharingReqPermEnabled -bool false
-sudo launchctl enable system/com.apple.screensharing >/dev/null 2>&1
-sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.screensharing.plist >/dev/null 2>&1
-sudo launchctl kickstart -k system/com.apple.screensharing >/dev/null 2>&1
-for _ in $(seq 1 30); do nc -z localhost 5900 2>/dev/null && break; sleep 2; done
-TYPES=$(python3 -c '
-import socket
-s = socket.create_connection(("127.0.0.1", 5900), 10)
-s.recv(12); s.sendall(b"RFB 003.008\n")
-n = s.recv(1)[0]; print(" ".join(str(t) for t in s.recv(n)))' 2>&1)
-say "- Screen Sharing offers sign-in types: ${TYPES:-none} (2 = VNC password)"
-case " $TYPES " in *" 2 "*) ;; *) die "Screen Sharing does not offer VNC-password sign-in on this runner (types: $TYPES)";; esac
-
-# Screen Sharing lists Apple's username sign-ins before the VNC password, and viewers take the first one they
-# support. A small relay on 5901 offers only the VNC password (tools/rfb-vnc-only.py); everything goes through it.
-python3 tools/rfb-vnc-only.py 5901 5900 > "$OUT/relay.log" 2>&1 &
-for _ in $(seq 1 15); do nc -z localhost 5901 2>/dev/null && break; sleep 1; done
-
-# Prove the password signs in through the relay: connect and authenticate only (no screen capture).
-pip3 -q install --break-system-packages vncdotool websockify >/dev/null 2>&1 || pip3 -q install vncdotool websockify >/dev/null 2>&1
-if vncdo -s 127.0.0.1::5901 -p "$PW" -t 30 pause 0.2 > "$OUT/vnc-check.log" 2>&1; then
-  say "- VNC password accepted by Screen Sharing"
-  # Is the Mac's own screen lit, and does the stream carry it? (numbers only)
-  screencapture -x /tmp/console-check.png > /dev/null 2>&1; CONSOLE=$(lit /tmp/console-check.png)
-  vncdo -s 127.0.0.1::5901 -p "$PW" -t 30 capture /tmp/stream-check.png > /dev/null 2>&1; STREAM=$(lit /tmp/stream-check.png)
-  say "- Lit share: Mac screen ${CONSOLE:-?} %, Screen Sharing stream ${STREAM:-?} %"
-  # Same desktop on both? A big gap means the viewer gets a different screen (lock or login window).
-  GAP=$(python3 -c "print(abs(float('${CONSOLE:-0}') - float('${STREAM:-0}')))" 2>/dev/null || echo "?")
-  say "- Stream vs desktop gap: ${GAP} points (small = the viewer sees the runner's desktop)"
-  if [ "${STREAM%.*}" = "0" ] && [ "${CONSOLE%.*}" != "0" ]; then
-    # Restart the Screen Sharing processes so they pick up the new permission, then measure again.
-    sudo killall screensharingd ScreensharingAgent > /dev/null 2>&1
-    sudo launchctl kickstart -k system/com.apple.screensharing > /dev/null 2>&1
-    for _ in $(seq 1 20); do nc -z localhost 5900 2>/dev/null && break; sleep 2; done; sleep 3
-    vncdo -s 127.0.0.1::5901 -p "$PW" -t 30 capture /tmp/stream-check.png > /dev/null 2>&1; STREAM=$(lit /tmp/stream-check.png)
-    say "- After restarting Screen Sharing: stream ${STREAM:-?} %"
-  fi
-  [ "${STREAM%.*}" = "0" ] && die "Screen Sharing still streams black on this runner (no Screen Recording permission); no link posted"
-else
-  scrub; tail -8 "$OUT/vnc-check.log"
-  die "the VNC password was not accepted by Screen Sharing (log above); no link posted"
-fi
-
-# 4. noVNC in the browser + Cloudflare quick tunnel (no account).
-git clone -q --depth 1 --branch v1.5.0 https://github.com/novnc/noVNC.git noVNC 2>/dev/null || git clone -q --depth 1 https://github.com/novnc/noVNC.git noVNC
-websockify --web noVNC 6080 127.0.0.1:5901 > "$OUT/websockify.log" 2>&1 &
+# 5. Cloudflare quick tunnel (no account) and the link.
 brew install -q cloudflared > "$OUT/brew.log" 2>&1
 cloudflared tunnel --no-autoupdate --url http://127.0.0.1:6080 > "$OUT/cloudflared.log" 2>&1 &
 URL=""
 for _ in $(seq 1 45); do URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$OUT/cloudflared.log" | head -1); [ -n "$URL" ] && break; sleep 2; done
 [ -n "$URL" ] || die "tunnel did not start (see cloudflared.log)"
-LINK="$URL/vnc.html?autoconnect=1&resize=scale&reconnect=1"
-for _ in $(seq 1 30); do [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL/vnc.html")" = 200 ] && break; sleep 3; done
+for _ in $(seq 1 30); do [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL/")" = 200 ] && break; sleep 3; done
 say ""
-say "### Open on your laptop: $LINK"
+say "### Open on your laptop or phone: $URL/"
 say ""
-say "Enter your REMOTE_VNC_PASSWORD (password only, no username). Click = tap, scroll wheel = Digital Crown (hover the watch), drag = swipe."
-say "In the Simulator menu: Device › Home for the watch face; Features › Toggle Appearance not needed."
+say "Enter your REMOTE_VNC_PASSWORD. Click = tap, drag = swipe, mouse wheel over the watch (or ▲/▼) = Digital Crown."
+say "'Restart app (boot)' relaunches PIP-GO from its boot sequence."
 say "Session ends at $(date -u -v+${MINUTES}M '+%H:%M UTC') or when you cancel this run."
 
-# 5. Keep the session alive; relaunch nothing (your taps drive the app).
+# 6. Keep the session alive.
 END=$(( $(date +%s) + MINUTES * 60 ))
 while [ "$(date +%s)" -lt "$END" ]; do
-  sleep 60; caffeinate -u -t 1 > /dev/null 2>&1      # keep the display awake
+  sleep 60; caffeinate -u -t 1 > /dev/null 2>&1
   echo "alive · $(( (END - $(date +%s)) / 60 )) min left"
 done
 say "- Session ended after $MINUTES minutes"

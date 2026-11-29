@@ -1,8 +1,9 @@
 name: Remote watch simulator (interactive)
 
 # Started by hand only: Actions › Remote watch simulator › Run workflow. Builds the current branch, runs PIP-GO on an
-# Apple Watch SE (40 mm) simulator and puts a browser link (noVNC over a Cloudflare quick tunnel) in the run summary.
-# Needs the repository secret REMOTE_VNC_PASSWORD (6–8 characters). Free on GitHub-hosted runners for public repos.
+# Apple Watch SE (40 mm) simulator and puts a browser link (tools/sim-web.py over a Cloudflare quick tunnel) in the
+# job log, about 10 minutes after starting. Needs the repository secret REMOTE_VNC_PASSWORD (the viewer's password).
+# Free on GitHub-hosted runners for public repositories.
 on:
   workflow_dispatch:
     inputs:
