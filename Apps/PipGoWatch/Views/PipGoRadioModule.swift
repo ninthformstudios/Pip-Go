@@ -132,7 +132,7 @@ struct PipGoRadioModule: View {
         }
         .onChange(of: phase) { _, next in if next != .active { audio.pause() } }
         .onDisappear { if audio.selected != nil { audio.stop() } }
-        .fullScreenCover(isPresented: $showingSystemPlayer) { NowPlayingView() }
+        .fullScreenCover(isPresented: $showingSystemPlayer) { PipGoSheet { NowPlayingView() } }
     }
 
     private var playbackLabel: String {

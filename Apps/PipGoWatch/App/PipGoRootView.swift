@@ -136,7 +136,7 @@ struct PipGoRootView: View {
                 }
             }
         }
-        .sheet(item: $sheet) { item in
+        .sheet(item: $sheet) { item in PipGoSheet {
             switch item {
             case .sections:
                 VStack {
@@ -166,7 +166,7 @@ struct PipGoRootView: View {
                 }
             case .diagnostics: PipGoDiagnosticsView().environmentObject(lifecycleRecorder)
             }
-        }
+        } }
     }
 
     private var splashAllowed: Bool {

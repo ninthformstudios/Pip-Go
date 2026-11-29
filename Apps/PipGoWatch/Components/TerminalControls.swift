@@ -138,3 +138,31 @@ struct PipGoFooter: View {
     }
 }
 
+
+/// Every sheet's frame: a visible close button (green ✕ on a dark disc) in the standard top-left place.
+/// Without it the system close button took the app's green tint and drew as a plain green disc with no ✕, and
+/// watchOS sheets do not close with a swipe, so a sheet could look impossible to leave (review tour, run 41).
+struct PipGoSheet<Content: View>: View {
+    @Environment(\.dismiss) private var dismiss
+    private let content: Content
+
+    init(@ViewBuilder content: () -> Content) { self.content = content() }
+
+    var body: some View {
+        NavigationStack {
+            content
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button { dismiss() } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 13, weight: .heavy))
+                                .foregroundStyle(PipGoDesignSystem.phosphor)
+                        }
+                        .tint(PipGoDesignSystem.panelRaised)
+                        .accessibilityLabel("Close")
+                        .accessibilityIdentifier("pipgo.sheet.close")
+                    }
+                }
+        }
+    }
+}

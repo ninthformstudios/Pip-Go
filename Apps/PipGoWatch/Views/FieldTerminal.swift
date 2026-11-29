@@ -152,7 +152,7 @@ struct FieldTerminal: View {
             if listen { motion.start() } else { motion.stop() }
         }
         .onDisappear { motion.stop() }
-        .sheet(item: $sheet) { item in
+        .sheet(item: $sheet) { item in PipGoSheet {
             switch item {
             case .quest:
                 // The tracked objective in one tap; with nothing tracked, the picker.
@@ -170,7 +170,7 @@ struct FieldTerminal: View {
                         .font(.caption2)
                 }
             }
-        }
+        } }
     }
 
     /// The quest the wearer chose to track (QuestEditor's toggle or the picker), if it is still active.
@@ -209,7 +209,7 @@ struct FieldTerminal: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("pipgo.shortcut.rings")
         }
-        .frame(height: 28)                                      // slim: ~87 pt left for the figure on 40 mm
+        .frame(height: 24)                                      // slim: ~91 pt left for the figure on 40 mm (run 41: 85 at 28 + 2)
         // Power off from STATUS: long-press the strip (a tap still opens the quest or the rings).
         .simultaneousGesture(LongPressGesture(minimumDuration: 0.8).onEnded { _ in
             stripLongPressed = true                            // the lift that ends this press is not a tap
@@ -228,7 +228,6 @@ struct FieldTerminal: View {
             }
             .allowsHitTesting(false)                            // both halves stay fully tappable
         }
-        .padding(.bottom, 2)
     }
 
     private func stripTap(_ destination: Destination) {

@@ -35,7 +35,7 @@ struct WellnessControls: View {
                     .accessibilityIdentifier("pipgo.meditate")
             }
         }
-        .sheet(isPresented: $choosing) {
+        .sheet(isPresented: $choosing) { PipGoSheet {
             ScrollView {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("MEDITATE").font(TerminalRole.header.font)
@@ -48,7 +48,7 @@ struct WellnessControls: View {
                     Text("Breathe in as the halo grows, out as it shrinks. A haptic marks the end.").font(.caption2)
                 }
             }
-        }
+        } }
     }
 
     #if PIPGO_HEALTH

@@ -26,7 +26,7 @@ struct WorkoutControls: View {
                     .font(.caption2).lineLimit(2).privacySensitive()
             }
         }
-        .sheet(isPresented: $choosing) {
+        .sheet(isPresented: $choosing) { PipGoSheet {
             ScrollView {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("START WORKOUT").font(TerminalRole.header.font)
@@ -41,6 +41,6 @@ struct WorkoutControls: View {
                     #endif
                 }
             }
-        }
+        } }
     }
 }

@@ -67,8 +67,8 @@ struct ModuleDirectory: View {
             }
         }
         }
-        .sheet(item: $presented) { ModuleDetail(module: $0) }
-        .sheet(isPresented: $personal) { WatchAppsInventory() }
+        .sheet(item: $presented) { module in PipGoSheet { ModuleDetail(module: module) } }
+        .sheet(isPresented: $personal) { PipGoSheet { WatchAppsInventory() } }
     }
 
     private func remember(_ id: String, saved: [String: String]) {
@@ -106,7 +106,7 @@ struct ModuleDetail: View {
                 case .ready(let route):
                     PipGoSelectionRow(title: module.operations.first ?? "Open", selected: true) { opened = true }
                         .accessibilityIdentifier("pipgo.module.action")
-                        .sheet(isPresented: $opened) { ModuleDestination(route: route) }
+                        .sheet(isPresented: $opened) { PipGoSheet { ModuleDestination(route: route) } }
                 case .unavailable(let reason):
                     if reason != module.explanation { Text(reason).font(TerminalRole.caption.font) }
                 }

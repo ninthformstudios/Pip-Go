@@ -155,8 +155,8 @@ struct PipGoMapModule: View {
         .onChange(of: location.fix?.timestamp) { _, _ in
             if let fix = location.fix { center(on: fix.coordinate) }
         }
-        .sheet(isPresented: $exploring) { appleMap(interactive: true) }
-        .sheet(isPresented: $searching) {
+        .sheet(isPresented: $exploring) { PipGoSheet { appleMap(interactive: true) } }
+        .sheet(isPresented: $searching) { PipGoSheet {
             AppleMapsDestination(onSelect: { item in
                 let selected = item.placemark.coordinate
                 latitude = selected.latitude
@@ -166,7 +166,7 @@ struct PipGoMapModule: View {
                 launchError = false
                 searching = false
             }, region: location.fix.map { region(around: $0.coordinate) })
-        }
+        } }
     }
 
     private var destination: some View {

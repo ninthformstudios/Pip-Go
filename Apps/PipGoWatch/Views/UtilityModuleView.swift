@@ -107,7 +107,7 @@ private struct FieldWorldTimeView: View {
                 }.accessibilityHint("Choose a time zone")
             }
         }
-        .sheet(isPresented: $chooseZone) {
+        .sheet(isPresented: $chooseZone) { PipGoSheet {
             ScrollView {
                 LazyVStack(alignment: .leading) {
                     TextField("Find city or zone", text: $filter)
@@ -121,6 +121,6 @@ private struct FieldWorldTimeView: View {
                     }
                 }
             }
-        }
+        } }
     }
 }

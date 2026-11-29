@@ -124,7 +124,7 @@ struct WorkshopEditor: View {
             }.frame(maxWidth: .infinity, alignment: .leading)
         }
         .journalSheet()
-        .sheet(item: $editQuest) { QuestEditor(draft: $0) }
+        .sheet(item: $editQuest) { quest in PipGoSheet { QuestEditor(draft: quest) } }
         .alert("Remove this workshop?", isPresented: $confirmRemoval) {
             Button("Remove", role: .destructive) {
                 if store.update({ $0.removeProject(draft.id) }) { dismiss() }

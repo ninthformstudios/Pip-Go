@@ -53,7 +53,7 @@ struct FieldDataView: View {
         }
         .font(.system(.caption2, design: .monospaced))
         .foregroundStyle(PipGoDesignSystem.phosphor)
-        .sheet(item: $page) { destination in
+        .sheet(item: $page) { destination in PipGoSheet {
             switch destination {
             case .quest(let draft): QuestEditor(draft: draft)
             case .workshop(let draft): WorkshopEditor(draft: draft)
@@ -61,7 +61,7 @@ struct FieldDataView: View {
             case .agenda: WatchAgenda(reminders: false).privacySensitive()
             case .reminders: WatchAgenda(reminders: true).privacySensitive()
             }
-        }
+        } }
         .privacySensitive()
     }
 

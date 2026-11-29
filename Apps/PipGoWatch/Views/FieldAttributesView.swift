@@ -57,17 +57,17 @@ struct FieldAttributesView: View {
         }
         .font(.system(.caption2, design: .monospaced))
         .foregroundStyle(PipGoDesignSystem.phosphor)
-        .sheet(item: $metric) { item in
+        .sheet(item: $metric) { item in PipGoSheet {
             JournalDetail(title: item.name, symbol: item.symbol,
                           reading: "\(item.value) \(item.unit)", detail: item.detail, history: history(for: item),
                           artSlot: "stat." + item.name.lowercased())
-        }
-        .sheet(item: $perk) { item in
+        } }
+        .sheet(item: $perk) { item in PipGoSheet {
             JournalDetail(title: item.name, symbol: item.symbol,
                           reading: item.earned ? "EARNED" : "\(item.count) / \(item.goal)",
                           detail: item.detail, history: nil, artSlot: PipGoAnimationID.perkEarned.rawValue)
-        }
-        .sheet(isPresented: $configure) {
+        } }
+        .sheet(isPresented: $configure) { PipGoSheet {
             ScrollView {
                 VStack(alignment: .leading) {
                     Text("JOURNAL METRICS").bold()
@@ -81,7 +81,7 @@ struct FieldAttributesView: View {
                     PipGoSelectionRow(title: "Done", selected: true) { configure = false }
                 }
             }.journalSheet()
-        }
+        } }
         .privacySensitive()
     }
 

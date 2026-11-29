@@ -32,7 +32,7 @@ struct WatchAppsInventory: View {
                 }
             }
         }
-        .sheet(isPresented: $editing) {
+        .sheet(isPresented: $editing) { PipGoSheet {
             ScrollView {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(selection == nil ? "ADD APP" : "EDIT APP").font(TerminalRole.header.font)
@@ -56,7 +56,7 @@ struct WatchAppsInventory: View {
                     Button("Cancel") { editing = false }
                 }
             }
-        }
+        } }
     }
 
     private func edit(_ name: String?) {

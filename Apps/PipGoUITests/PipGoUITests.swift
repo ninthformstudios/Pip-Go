@@ -21,6 +21,21 @@ final class PipGoUITests: XCTestCase {
         if enter.waitForExistence(timeout: 2) { enter.tap() }
     }
 
+    /// The screen's accessibility tree as a text attachment, to diagnose a missing element from CI evidence.
+    private func hierarchy(_ name: String) {
+        let attachment = XCTAttachment(string: app.debugDescription)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    /// Closes the frontmost sheet with its ✕ (watchOS sheets do not close with a swipe).
+    private func closeSheet() {
+        let close = app.buttons["pipgo.sheet.close"].firstMatch
+        if close.waitForExistence(timeout: 3) { close.tap() } else { hierarchy("hierarchy-no-close-button") }
+        sleep(1)
+    }
+
     private func shot(_ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
@@ -258,8 +273,9 @@ final class PipGoUITests: XCTestCase {
         XCTAssertTrue(figure.waitForExistence(timeout: 10))
         XCTAssertTrue(figure.label.lowercased().contains("move ring closed"), "celebration playing: \(figure.label)")
         app.buttons["pipgo.shortcut.quest"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["pipgo.sheet.quest"].waitForExistence(timeout: 5)
-                      || app.textFields.firstMatch.waitForExistence(timeout: 2), "QUEST opens the tracked objective")
+        XCTAssertTrue(app.descendants(matching: .any)["pipgo.sheet.questpicker"].waitForExistence(timeout: 5)
+                      || app.descendants(matching: .any)["pipgo.sheet.quest"].exists
+                      || app.textFields.firstMatch.exists, "Current Quest opens the picker (nothing tracked) during a celebration")
         app.terminate()
         app.launch()
         XCTAssertTrue(figure.waitForExistence(timeout: 10))
@@ -285,7 +301,7 @@ final class PipGoUITests: XCTestCase {
         sleep(1)
         app.buttons["pipgo.shortcut.quest"].tap()
         sleep(2)
-        if app.buttons["Close"].firstMatch.exists { app.buttons["Close"].firstMatch.tap() } else { app.swipeDown() }
+        closeSheet()
         sleep(1)
         if !app.buttons["pipgo.shortcut.rings"].isHittable { app.terminate(); app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-test-figure"]; app.launch(); sleep(2) }
         app.buttons["pipgo.shortcut.rings"].tap()
@@ -318,19 +334,15 @@ final class PipGoUITests: XCTestCase {
         let firstObjective = app.staticTexts["pipgo.quest.objective"].label
         shot("after-DATA-QUESTS-quest1-standin")
         sleep(3)
-        let other = app.buttons["pipgo.quest.row"].firstMatch
-        // Short drags kept inside the quest list (y 138 → 103 of 197 pt). A swipe that starts on, or ends over,
-        // the sub-tab strip above (y 67–83) taps a section button there (CI run at 43771e8 landed on APPS).
-        let window = app.windows.firstMatch
-        for _ in 0..<3 where !(other.exists && other.isHittable) {
-            let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.70))
-            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -35)))
-            sleep(1)
+        // Next quest with the Digital Crown (the dial itself); a tap on the other row only as a fallback.
+        XCUIDevice.shared.rotateDigitalCrown(delta: 0.5)
+        sleep(2)
+        if app.staticTexts["pipgo.quest.objective"].label == firstObjective {
+            let other = app.buttons["pipgo.quest.row"].firstMatch
+            if other.exists { other.tap(); sleep(1) } else { hierarchy("hierarchy-data-quests") }
         }
         XCTAssertTrue(app.buttons["pipgo.tab.DATA"].isSelected && app.buttons["QUESTS"].firstMatch.isSelected, "still on DATA › QUESTS")
-        other.tap()
-        sleep(1)
-        XCTAssertNotEqual(app.staticTexts["pipgo.quest.objective"].label, firstObjective, "tapping another quest updates title, clip and objective")
+        XCTAssertNotEqual(app.staticTexts["pipgo.quest.objective"].label, firstObjective, "the Crown (or a tap) updates title, clip and objective")
         shot("after-DATA-QUESTS-quest2-standin")
         sleep(3)
         XCUIDevice.shared.rotateDigitalCrown(delta: -0.6)
@@ -380,8 +392,7 @@ final class PipGoUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()                                            // a tap tracks it; browsing alone never does
         XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5), "the chosen quest opens")
-        app.swipeDown()
-        sleep(1)
+        closeSheet()
         XCTAssertFalse((quest.value as? String ?? "").contains("No tracked quest"), "QUEST now carries the tracked title")
     }
 
@@ -412,13 +423,12 @@ final class PipGoUITests: XCTestCase {
         let row = app.buttons["pipgo.questpicker.row"].firstMatch
         if row.waitForExistence(timeout: 5) { row.tap() }
         sleep(2); shot("tour-03-quest-open")
-        app.swipeDown(); sleep(2)
-        if !quest.isHittable { app.swipeDown(); sleep(1) }
+        closeSheet()
         shot("tour-04-status-tracked")
         if rings.waitForExistence(timeout: 5) { rings.tap() }
         sleep(2); shot("tour-05-activity-rings")
-        app.swipeDown(); sleep(2)
-        tab("DATA").tap(); sleep(2); shot("tour-06-data-quests")
+        closeSheet()
+        tab("DATA").tap(); sleep(2); shot("tour-06-data-quests"); hierarchy("hierarchy-tour-data-quests")
         XCUIDevice.shared.rotateDigitalCrown(delta: 0.4); sleep(2); shot("tour-07-data-quests-crown")
         tab("INV").tap(); sleep(2); shot("tour-08-inv-apps")
         XCUIDevice.shared.rotateDigitalCrown(delta: 0.8); sleep(2); shot("tour-09-inv-apps-crown")
