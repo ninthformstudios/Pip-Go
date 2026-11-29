@@ -140,13 +140,46 @@ PY
 say "- Self-test: tap on Current Quest changed the screen by ${CHANGE:-?} (0 = input not reaching the simulator)"
 sleep 2; xcrun simctl terminate "$UDID" "$BUNDLE" > /dev/null 2>&1; xcrun simctl launch "$UDID" "$BUNDLE" > /dev/null 2>&1
 
-# 5. Cloudflare quick tunnel (no account) and the link.
-brew install -q cloudflared > "$OUT/brew.log" 2>&1
-nohup cloudflared tunnel --no-autoupdate --url http://127.0.0.1:6080 > "$OUT/cloudflared.log" 2>&1 &
-URL=""
-for _ in $(seq 1 45); do URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$OUT/cloudflared.log" | head -1); [ -n "$URL" ] && break; sleep 2; done
-[ -n "$URL" ] || die "tunnel did not start (see cloudflared.log)"
-for _ in $(seq 1 30); do [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL/")" = 200 ] && break; sleep 3; done
+# 5. A public link. Cloudflare quick tunnels (no account) failed to start once (run 14), so try Cloudflare twice,
+# then localhost.run, then Pinggy; all are free and need no account. Each tunnel's log tail is shown on failure.
+cloudflare() {
+  if ! command -v cloudflared > /dev/null; then
+    limit 120 curl -sSL -o /tmp/cf.tgz https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-darwin-arm64.tgz \
+      && tar -xzf /tmp/cf.tgz -C /tmp && sudo install -m 755 /tmp/cloudflared /usr/local/bin/cloudflared \
+      || limit 300 brew install -q cloudflared > "$OUT/brew.log" 2>&1
+  fi
+  pkill -f "cloudflared tunnel" > /dev/null 2>&1
+  nohup cloudflared tunnel --no-autoupdate --url http://127.0.0.1:6080 > "$OUT/cloudflared.log" 2>&1 &
+  for _ in $(seq 1 45); do URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$OUT/cloudflared.log" | head -1); [ -n "$URL" ] && return 0; sleep 2; done
+  return 1
+}
+localhostrun() {
+  nohup ssh -T -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ServerAliveInterval=30 -o ExitOnForwardFailure=yes \
+    -R 80:127.0.0.1:6080 nokey@localhost.run > "$OUT/localhostrun.log" 2>&1 < /dev/null &
+  for _ in $(seq 1 30); do URL=$(grep -o 'https://[a-z0-9.-]*\.lhr\.life' "$OUT/localhostrun.log" | head -1); [ -n "$URL" ] && return 0; sleep 2; done
+  return 1
+}
+pinggy() {
+  nohup ssh -T -p 443 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ServerAliveInterval=30 \
+    -R0:127.0.0.1:6080 a.pinggy.io > "$OUT/pinggy.log" 2>&1 < /dev/null &
+  for _ in $(seq 1 30); do URL=$(grep -o 'https://[a-z0-9.-]*\.pinggy\.link' "$OUT/pinggy.log" | head -1); [ -n "$URL" ] && return 0; sleep 2; done
+  return 1
+}
+URL=""; VIA=""
+for t in cloudflare cloudflare localhostrun pinggy; do
+  if $t; then
+    if [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$URL/")" = 200 ] \
+       || { sleep 10; [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$URL/")" = 200 ]; }; then VIA=$t; break; fi
+    say "- $t gave $URL but it did not answer yet; trying the next tunnel"; URL=""
+  else
+    say "- $t tunnel did not start"
+  fi
+done
+if [ -z "$URL" ]; then
+  for f in cloudflared localhostrun pinggy brew; do [ -s "$OUT/$f.log" ] && { echo "--- $f.log (last lines)"; tail -6 "$OUT/$f.log"; }; done
+  die "no tunnel could be opened (logs above); the simulator itself was working"
+fi
+say "- Public link via $VIA"
 say ""
 say "### Open on your laptop or phone: $URL/"
 say ""

@@ -67,6 +67,11 @@ jobs:
           # Generated evidence always replaces older evidence: rebuild it on the newest branch tip, never rebase.
           for i in 1 2 3; do
             git fetch origin "${GITHUB_REF_NAME}" && git checkout -f -B evidence FETCH_HEAD || { sleep 5; continue; }
+            # A quick build has no simulator run: keep the last full run's tour, screenshots, recording and test
+            # attachments instead of deleting them (a quick build once wiped the tour page).
+            for keep in tour screens uitest-attachments status-recording.mp4; do
+              if [ ! -e "$stage/$keep" ] && [ -e "Testing/ci-evidence/$keep" ]; then cp -R "Testing/ci-evidence/$keep" "$stage/$keep"; fi
+            done
             rm -rf Testing/ci-evidence && mkdir -p Testing && cp -R "$stage" Testing/ci-evidence
             git add -A Testing/ci-evidence
             git commit -m "CI evidence for ${GITHUB_SHA::7} [skip ci]" || exit 0
