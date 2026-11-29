@@ -1,15 +1,19 @@
 getpwuid_r did not find a match for uid 501
 Timestamp               Ty Process[PID:TID]
-2026-11-29 05:54:25.772 Df PIP-GO[40557:19d03] [pipgo:navigation] restored tab=STAT section=STATUS clock=false
-2026-11-29 05:54:26.539 Df PIP-GO[40557:19d03] [pipgo:navigation] active policy=lastScreen clockForced=false tab=STAT
-2026-11-29 05:54:34.284 Df PIP-GO[40780:19f71] [pipgo:navigation] restored tab=STAT section=STATUS clock=false
-2026-11-29 05:54:34.567 Df PIP-GO[40780:19f71] [pipgo:navigation] deep link pipgo://open?tab=inv&section=APPS
-2026-11-29 05:54:42.029 Df PIP-GO[41075:1a272] [pipgo:navigation] restored tab=INV section=APPS clock=false
-2026-11-29 05:54:42.231 Df PIP-GO[41075:1a272] [pipgo:navigation] deep link pipgo://open?tab=map&section=WORLD
-2026-11-29 05:54:50.008 Df PIP-GO[41393:1a552] [pipgo:navigation] restored tab=MAP section=WORLD clock=false
-2026-11-29 05:54:50.356 Df PIP-GO[41393:1a552] [pipgo:navigation] deep link pipgo://open?tab=radio&section=NOW%20PLAYING
-2026-11-29 05:54:56.063 Df PIP-GO[41433:1a617] [pipgo:navigation] restored tab=RADIO section=NOW PLAYING clock=false
-2026-11-29 05:54:56.303 Df PIP-GO[41433:1a617] [pipgo:navigation] deep link pipgo://open?tab=data&section=LOGS
-2026-11-29 05:55:05.702 Df PIP-GO[41433:1a617] [pipgo:navigation] active policy=lastScreen clockForced=false tab=DATA
-2026-11-29 05:55:06.113 Df PIP-GO[41433:1a617] [pipgo:navigation] active policy=lastScreen clockForced=false tab=DATA
-2026-11-29 05:55:10.334 Df PIP-GO[42166:1ad0b] [pipgo:navigation] restored tab=DATA section=LOGS clock=false
+2026-11-29 06:29:07.125 Df PIP-GO[48832:1dfd6] [pipgo:navigation] restored tab=STAT section=STATUS clock=false
+2026-11-29 06:29:14.511 Df PIP-GO[49067:1e241] [pipgo:navigation] restored tab=STAT section=STATUS clock=false
+2026-11-29 06:29:14.681 Df PIP-GO[49067:1e241] [pipgo:navigation] deep link pipgo://open?tab=inv&section=APPS
+2026-11-29 06:29:14.872 Df PIP-GO[49067:1e241] [pipgo:navigation] active policy=lastScreen clockForced=false tab=INV
+2026-11-29 06:29:20.036 Df PIP-GO[49298:1e4f6] [pipgo:navigation] restored tab=INV section=APPS clock=false
+2026-11-29 06:29:20.198 Df PIP-GO[49298:1e4f6] [pipgo:navigation] deep link pipgo://open?tab=map&section=WORLD
+2026-11-29 06:29:20.945 Df PIP-GO[49298:1e4f6] [pipgo:navigation] active policy=lastScreen clockForced=false tab=MAP
+2026-11-29 06:29:26.001 Df PIP-GO[49693:1e892] [pipgo:navigation] restored tab=MAP section=WORLD clock=false
+2026-11-29 06:29:26.259 Df PIP-GO[49693:1e892] [pipgo:navigation] deep link pipgo://open?tab=radio&section=NOW%20PLAYING
+2026-11-29 06:29:26.373 Df PIP-GO[49693:1e892] [pipgo:navigation] active policy=lastScreen clockForced=false tab=RADIO
+2026-11-29 06:29:31.081 Df PIP-GO[49735:1e937] [pipgo:navigation] restored tab=RADIO section=NOW PLAYING clock=false
+2026-11-29 06:29:31.226 Df PIP-GO[49735:1e937] [pipgo:navigation] deep link pipgo://open?tab=data&section=LOGS
+2026-11-29 06:29:31.427 Df PIP-GO[49735:1e937] [pipgo:navigation] active policy=lastScreen clockForced=false tab=DATA
+2026-11-29 06:29:40.262 Df PIP-GO[49735:1e937] [pipgo:navigation] active policy=lastScreen clockForced=false tab=DATA
+2026-11-29 06:29:40.648 Df PIP-GO[49735:1e937] [pipgo:navigation] active policy=lastScreen clockForced=false tab=DATA
+2026-11-29 06:29:44.859 Df PIP-GO[50365:1eefd] [pipgo:navigation] restored tab=DATA section=LOGS clock=false
+2026-11-29 06:29:45.143 Df PIP-GO[50365:1eefd] [pipgo:navigation] active policy=lastScreen clockForced=false tab=DATA

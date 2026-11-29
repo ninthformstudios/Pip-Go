@@ -1,4 +1,0 @@
-Query chain:
- →Find: Target Application 'com.ninthformstudios.pipgo.watchapp'
-  ↪︎Find: Descendants matching type TextField
-    ↪︎Find: First Match

@@ -1,22 +1,19 @@
-Test Case '-[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders]' passed (145.377 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test11_StopwatchRunsFromInventory]' passed (27.209 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test12_AchievementCelebrationAndPerksList]' passed (11.998 seconds).
-/Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:223: error: -[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName] : XCTAssertGreaterThanOrEqual failed: ("85.0") is less than ("90.0") - figure at least 90 pt tall at the default text size
-Test Case '-[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName]' failed (5.917 seconds).
-/Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:261: error: -[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration] : XCTAssertTrue failed - QUEST opens the tracked objective
-Test Case '-[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration]' failed (13.681 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test15_RecordingScenario]' passed (29.199 seconds).
-/Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:331: error: -[PipGoUITests.PipGoUITests test16_AnimationPassRecording] : Failed to tap "pipgo.quest.row" Button: No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate '"pipgo.quest.row" IN identifiers'`, given input App element pid: 57013
-Test Case '-[PipGoUITests.PipGoUITests test16_AnimationPassRecording]' failed (44.226 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test17_QuestAndFitnessShortcutsAndRingValues]' passed (31.319 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test18_EveryClipFrameLoads]' passed (6.678 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test19_ReviewTour]' passed (71.238 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test1_FreshLaunchShowsStatusWithTime]' passed (6.665 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (13.230 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (6.850 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (15.751 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (16.204 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (13.346 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test7_RingCelebrationShowsOnStatus]' passed (5.884 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test8_MeditationTimerByTouch]' passed (16.120 seconds).
-Test Case '-[PipGoUITests.PipGoUITests test9_PowerOnSplashPlaysAndCanBeSkipped]' passed (7.601 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders]' passed (161.626 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test11_StopwatchRunsFromInventory]' passed (24.083 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test12_AchievementCelebrationAndPerksList]' passed (12.559 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName]' passed (6.890 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration]' passed (14.717 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test15_RecordingScenario]' passed (30.432 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test16_AnimationPassRecording]' passed (55.596 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test17_QuestAndFitnessShortcutsAndRingValues]' passed (27.193 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test18_EveryClipFrameLoads]' passed (5.847 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test19_ReviewTour]' passed (65.653 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test1_FreshLaunchShowsStatusWithTime]' passed (5.168 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (10.449 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.670 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (14.707 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (16.201 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (14.074 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test7_RingCelebrationShowsOnStatus]' passed (5.654 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test8_MeditationTimerByTouch]' passed (14.499 seconds).
+Test Case '-[PipGoUITests.PipGoUITests test9_PowerOnSplashPlaysAndCanBeSkipped]' passed (7.448 seconds).
