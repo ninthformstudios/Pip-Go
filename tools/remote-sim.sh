@@ -59,34 +59,43 @@ xcrun simctl launch "$UDID" "$BUNDLE" > "$OUT/launch.log" 2>&1 || die "launch"
 osascript -e 'tell application "Simulator" to activate' >/dev/null 2>&1 || true
 say "- Simulator: $(xcrun simctl list devices | grep "$UDID" | sed 's/^ *//') · PIP-GO launched"
 
-# 3. Screen Sharing with a VNC password (the runner's GUI session is already logged in).
-# The browser viewer prefers Apple's sign-in (username + account password) over the VNC-only password, so the
-# runner account's password is set to the same secret: sign in as "runner" with REMOTE_VNC_PASSWORD.
-sudo dscl . -passwd "/Users/$(whoami)" "$PW" > /dev/null 2>&1 || say "- WARN · could not set the $(whoami) account password"
+# 3. Screen Sharing with a VNC password (the runner's GUI session is already logged in). kickstart's -setvncpw and dscl do not take effect on GitHub's macOS 26
+# runners (run 2), so write the VNC password file directly (the documented obfuscated format), allow VNC-password
+# sign-ins, and restart the service. The browser viewer then asks for the password only.
 KICK=/System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart
 sudo "$KICK" -configure -allowAccessFor -allUsers -privs -all > "$OUT/kickstart.log" 2>&1
-sudo "$KICK" -configure -clientopts -setvnclegacy -vnclegacy yes -setvncpw -vncpw "$PW" >> "$OUT/kickstart.log" 2>&1
 sudo "$KICK" -activate -configure -access -on -restart -agent -console >> "$OUT/kickstart.log" 2>&1
-# Fallback for macOS versions where kickstart alone does not start the VNC listener.
+PW="$PW" python3 -c '
+import os
+key = bytes.fromhex("1734516E8BA8C5E2FF1C39567390ADCA")
+pw = os.environ["PW"].encode()[:8].ljust(16, b"\0")
+print(bytes(a ^ b for a, b in zip(pw, key)).hex().upper())' | sudo tee /Library/Preferences/com.apple.VNCSettings.txt > /dev/null
+sudo chmod 600 /Library/Preferences/com.apple.VNCSettings.txt
+sudo defaults write /Library/Preferences/com.apple.RemoteManagement VNCLegacyConnectionsEnabled -bool true
+sudo defaults write /Library/Preferences/com.apple.RemoteManagement ScreenSharingReqPermEnabled -bool false
 sudo launchctl enable system/com.apple.screensharing >/dev/null 2>&1
 sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.screensharing.plist >/dev/null 2>&1
-for _ in $(seq 1 20); do nc -z localhost 5900 2>/dev/null && break; sleep 2; done
-BANNER=$(python3 -c 'import socket;s=socket.create_connection(("127.0.0.1",5900),5);print(s.recv(12).decode().strip())' 2>/dev/null)
-case "$BANNER" in RFB*) say "- Screen Sharing listening ($BANNER)";; *) die "Screen Sharing did not start on port 5900 (see kickstart.log)";; esac
+sudo launchctl kickstart -k system/com.apple.screensharing >/dev/null 2>&1
+for _ in $(seq 1 30); do nc -z localhost 5900 2>/dev/null && break; sleep 2; done
+TYPES=$(python3 -c '
+import socket
+s = socket.create_connection(("127.0.0.1", 5900), 10)
+s.recv(12); s.sendall(b"RFB 003.008\n")
+n = s.recv(1)[0]; print(" ".join(str(t) for t in s.recv(n)))' 2>&1)
+say "- Screen Sharing offers sign-in types: ${TYPES:-none} (2 = VNC password)"
+case " $TYPES " in *" 2 "*) ;; *) die "Screen Sharing does not offer VNC-password sign-in on this runner (types: $TYPES)";; esac
 
-# Prove the password is accepted and the screen is not black, without saving or uploading any image.
+# Prove the password signs in: connect and authenticate only (no screen capture).
 pip3 -q install --break-system-packages vncdotool websockify >/dev/null 2>&1 || pip3 -q install vncdotool websockify >/dev/null 2>&1
-if vncdo -s 127.0.0.1::5900 -p "$PW" -t 30 capture /tmp/vnc-check.png > "$OUT/vnc-check.log" 2>&1; then
-  LIT=$(python3 -c 'from PIL import Image;im=Image.open("/tmp/vnc-check.png").convert("L");h=im.histogram();print(round(100*sum(h[24:])/sum(h),1))' 2>/dev/null \
-        || .venv-art/bin/python -c 'from PIL import Image;im=Image.open("/tmp/vnc-check.png").convert("L");h=im.histogram();print(round(100*sum(h[24:])/sum(h),1))')
-  rm -f /tmp/vnc-check.png
-  say "- VNC password accepted; screen ${LIT:-?} % lit (not black)"
+if vncdo -s 127.0.0.1::5900 -p "$PW" -t 30 pause 0.2 > "$OUT/vnc-check.log" 2>&1; then
+  say "- VNC password accepted by Screen Sharing"
 else
-  say "- WARN · VNC sign-in check failed (see vnc-check.log); the browser link may still work"
+  scrub; tail -8 "$OUT/vnc-check.log"
+  die "the VNC password was not accepted by Screen Sharing (log above); no link posted"
 fi
 
 # 4. noVNC in the browser + Cloudflare quick tunnel (no account).
-git clone -q --depth 1 --branch v1.5.0 https://github.com/novnc/noVNC.git noVNC
+git clone -q --depth 1 --branch v1.5.0 https://github.com/novnc/noVNC.git noVNC 2>/dev/null || git clone -q --depth 1 https://github.com/novnc/noVNC.git noVNC
 websockify --web noVNC 6080 127.0.0.1:5900 > "$OUT/websockify.log" 2>&1 &
 brew install -q cloudflared > "$OUT/brew.log" 2>&1
 cloudflared tunnel --no-autoupdate --url http://127.0.0.1:6080 > "$OUT/cloudflared.log" 2>&1 &
@@ -98,7 +107,7 @@ for _ in $(seq 1 30); do [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL/vnc.h
 say ""
 say "### Open on your laptop: $LINK"
 say ""
-say "Sign in with username **$(whoami)** and your REMOTE_VNC_PASSWORD (or just the password if only one box appears). Click = tap, scroll wheel = Digital Crown (hover the watch), drag = swipe."
+say "Enter your REMOTE_VNC_PASSWORD (password only, no username). Click = tap, scroll wheel = Digital Crown (hover the watch), drag = swipe."
 say "In the Simulator menu: Device › Home for the watch face; Features › Toggle Appearance not needed."
 say "Session ends at $(date -u -v+${MINUTES}M '+%H:%M UTC') or when you cancel this run."
 
