@@ -26,7 +26,7 @@ complication `com.ninthformstudios.pipgo.watchkitapp.complication`; one entitlem
 The older IPA passes every structure check (`python3 tools/check-ipa.py <ipa>`): companion delivery, arm64_32 for the S8,
 watchOS 10.0 minimum, one WidgetKit complication.
 
-**When Actions minutes return (one workflow, nothing else):** GitHub › Actions › *watchOS build and simulator evidence* ›
+**Build (the repository is public, so Actions minutes are free):** GitHub › Actions › *watchOS build and simulator evidence* ›
 Run workflow › branch `claude/gallant-cannon-o6rox5`, *full* ticked. It builds, runs the unit and UI tests (including
 the Crown/QUEST/ring tests and the in-app clip check), and commits the new `PIP-GO-health-unsigned.ipa` and evidence back
 to `Testing/ci-evidence/` with `[skip ci]`. Check `Testing/ci-evidence/summary.md` names the new commit before installing.

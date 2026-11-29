@@ -135,7 +135,7 @@ shot() { sleep "${2:-3}"; xcrun simctl io "$UDID" screenshot "$OUT/screens/$1.pn
 prefs() { local c; c=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data 2>/dev/null) && \
   plutil -p "$c/Library/Preferences/$BUNDLE.plist" > "$OUT/prefs-$1.txt" 2>&1; }
 
-step "Cold launch" 1 launch-1.log -- xcrun simctl launch "$UDID" "$BUNDLE" -pipgo-no-splash
+step "Cold launch" 1 launch-1.log -- xcrun simctl launch "$UDID" "$BUNDLE" -pipgo-no-splash -pipgo-test-figure
 shot 01-cold-launch 5
 # Deep links (same URLs the complication uses). `simctl openurl` is tried first; watchOS simulators may refuse
 # it (exit 115), so each link is also delivered through the app's -pipgo-open launch argument.
@@ -143,7 +143,7 @@ for target in "inv/APPS" "map/WORLD" "radio/NOW%20PLAYING" "data/LOGS"; do
   tab=${target%%/*}; sec=${target#*/}; url="pipgo://open?tab=$tab&section=$sec"
   step "simctl openurl $url" 0 openurl-$tab.log -- xcrun simctl openurl "$UDID" "$url"
   xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
-  step "Launch with -pipgo-open $url" 1 link-$tab.log -- xcrun simctl launch "$UDID" "$BUNDLE" -pipgo-no-splash -pipgo-open "$url"
+  step "Launch with -pipgo-open $url" 1 link-$tab.log -- xcrun simctl launch "$UDID" "$BUNDLE" -pipgo-no-splash -pipgo-test-figure -pipgo-open "$url"
   shot "02-link-${tab}-$(echo "$sec" | tr -cd 'A-Za-z')" 4
 done
 prefs before-leave
@@ -154,12 +154,12 @@ for other in com.apple.NanoAlarm com.apple.NanoWorldClock com.apple.NanoSettings
 done
 note "- Left PIP-GO for: ${LEFT:-no system app could be launched}"
 shot 03-other-app 3
-step "Return to PIP-GO (warm resume)" 1 launch-2.log -- xcrun simctl launch "$UDID" "$BUNDLE"
+step "Return to PIP-GO (warm resume)" 1 launch-2.log -- xcrun simctl launch "$UDID" "$BUNDLE" -pipgo-test-figure
 shot 04-warm-resume 3
 prefs after-return
 # Terminate and relaunch (cold restore of saved navigation)
 xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
-step "Relaunch after terminate" 1 launch-3.log -- xcrun simctl launch "$UDID" "$BUNDLE" -pipgo-no-splash
+step "Relaunch after terminate" 1 launch-3.log -- xcrun simctl launch "$UDID" "$BUNDLE" -pipgo-no-splash -pipgo-test-figure
 shot 05-cold-restore 5
 prefs after-relaunch
 xcrun simctl spawn "$UDID" log show --last 5m --predicate "subsystem == 'pipgo'" --style compact > "$OUT/app-log.txt" 2>&1 || true
