@@ -59,6 +59,15 @@ xcrun simctl launch "$UDID" "$BUNDLE" > "$OUT/launch.log" 2>&1 || die "launch"
 osascript -e 'tell application "Simulator" to activate' >/dev/null 2>&1 || true
 say "- Simulator: $(xcrun simctl list devices | grep "$UDID" | sed 's/^ *//') · PIP-GO launched"
 
+# Keep the runner's display awake: a sleeping display streams as a black screen.
+sudo pmset -a displaysleep 0 sleep 0 disksleep 0 > /dev/null 2>&1
+defaults -currentHost write com.apple.screensaver idleTime 0 > /dev/null 2>&1
+caffeinate -dimsu > /dev/null 2>&1 &
+caffeinate -u -t 3 > /dev/null 2>&1
+
+# Lit share of a screen image (0–100), measured and deleted at once; the image is never kept or viewed.
+lit() { .venv-art/bin/python -c 'import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert("L");h=im.histogram();print(round(100*sum(h[24:])/sum(h),1))' "$1" 2>/dev/null; rm -f "$1"; }
+
 # 3. Screen Sharing with a VNC password (the runner's GUI session is already logged in). kickstart's -setvncpw and dscl do not take effect on GitHub's macOS 26
 # runners (run 2), so write the VNC password file directly (the documented obfuscated format), allow VNC-password
 # sign-ins, and restart the service. The browser viewer then asks for the password only.
@@ -94,6 +103,10 @@ for _ in $(seq 1 15); do nc -z localhost 5901 2>/dev/null && break; sleep 1; don
 pip3 -q install --break-system-packages vncdotool websockify >/dev/null 2>&1 || pip3 -q install vncdotool websockify >/dev/null 2>&1
 if vncdo -s 127.0.0.1::5901 -p "$PW" -t 30 pause 0.2 > "$OUT/vnc-check.log" 2>&1; then
   say "- VNC password accepted by Screen Sharing"
+  # Is the Mac's own screen lit, and does the stream carry it? (numbers only)
+  screencapture -x /tmp/console-check.png > /dev/null 2>&1; CONSOLE=$(lit /tmp/console-check.png)
+  vncdo -s 127.0.0.1::5901 -p "$PW" -t 30 capture /tmp/stream-check.png > /dev/null 2>&1; STREAM=$(lit /tmp/stream-check.png)
+  say "- Lit share: Mac screen ${CONSOLE:-?} %, Screen Sharing stream ${STREAM:-?} %"
 else
   scrub; tail -8 "$OUT/vnc-check.log"
   die "the VNC password was not accepted by Screen Sharing (log above); no link posted"
@@ -118,5 +131,8 @@ say "Session ends at $(date -u -v+${MINUTES}M '+%H:%M UTC') or when you cancel t
 
 # 5. Keep the session alive; relaunch nothing (your taps drive the app).
 END=$(( $(date +%s) + MINUTES * 60 ))
-while [ "$(date +%s)" -lt "$END" ]; do sleep 60; echo "alive · $(( (END - $(date +%s)) / 60 )) min left"; done
+while [ "$(date +%s)" -lt "$END" ]; do
+  sleep 60; caffeinate -u -t 1 > /dev/null 2>&1      # keep the display awake
+  echo "alive · $(( (END - $(date +%s)) / 60 )) min left"
+done
 say "- Session ended after $MINUTES minutes"
