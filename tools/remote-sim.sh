@@ -37,6 +37,32 @@ APP=$(find DD/Build/Products -path '*watchsimulator*' -name 'PIP-GO.app' -type d
 [ -n "$APP" ] || die "PIP-GO.app not found"
 say "- Built $(basename "$APP") from $(git rev-parse HEAD)"
 
+# 1b. A logged-in desktop. GitHub's macOS 26 runners sit at the login window (run 7 streamed it), so the simulator
+# window had nowhere to appear. Give this account a random password (never printed), turn on automatic login for it
+# and restart the login window, so the desktop belongs to the account that runs the simulator.
+ME=$(whoami)
+say "- Desktop user before: $(stat -f%Su /dev/console)"
+if [ "$(stat -f%Su /dev/console)" != "$ME" ]; then
+  DESK=$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 16)
+  echo "::add-mask::$DESK"
+  sudo sysadminctl -resetPasswordFor "$ME" -newPassword "$DESK" > "$OUT/desktop.log" 2>&1 \
+    || sudo dscl . -passwd "/Users/$ME" "$DESK" >> "$OUT/desktop.log" 2>&1
+  DESK="$DESK" python3 -c '
+import os, sys
+key = [125, 137, 82, 35, 210, 188, 221, 234, 163, 185, 31]
+pw = list(os.environ["DESK"].encode())
+pw += [0] * (12 - len(pw) % 12)
+sys.stdout.buffer.write(bytes(b ^ key[i % len(key)] for i, b in enumerate(pw)))' | sudo tee /etc/kcpassword > /dev/null
+  sudo chmod 600 /etc/kcpassword
+  sudo defaults write /Library/Preferences/com.apple.loginwindow autoLoginUser "$ME"
+  sudo killall loginwindow > /dev/null 2>&1
+  for _ in $(seq 1 60); do [ "$(stat -f%Su /dev/console)" = "$ME" ] && break; sleep 2; done
+  unset DESK
+fi
+say "- Desktop user now: $(stat -f%Su /dev/console)"
+[ "$(stat -f%Su /dev/console)" = "$ME" ] || die "could not log the runner's desktop in, so the simulator would not be visible; no link posted"
+sleep 5
+
 # 2. Boot the SE 40 mm simulator and launch PIP-GO (fresh install: the boot sequence plays, then STATUS).
 RUNTIME=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys
 r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="watchOS" and x["isAvailable"]]
@@ -51,7 +77,9 @@ print(m[0]["identifier"] if m else "")')
 [ -n "$RUNTIME" ] && [ -n "$DEVTYPE" ] || die "watchOS runtime or SE 40mm device type unavailable"
 UDID=$(xcrun simctl create "PIP-GO SE 40mm" "$DEVTYPE" "$RUNTIME")
 xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > "$OUT/boot.log" 2>&1
-open -a Simulator --args -CurrentDeviceUDID "$UDID"
+# Open the Simulator window inside the logged-in desktop session.
+sudo launchctl asuser "$(id -u)" sudo -u "$ME" open -a Simulator --args -CurrentDeviceUDID "$UDID" \
+  || open -a Simulator --args -CurrentDeviceUDID "$UDID"
 sleep 8
 xcrun simctl install "$UDID" "$APP" || die "install"
 BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
