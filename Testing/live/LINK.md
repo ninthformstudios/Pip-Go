@@ -1,7 +1,11 @@
 # PIP-GO live simulator
 
-**Session ended** at 22:59 UTC. Start a new one from Actions › Remote watch simulator › Run workflow.
+## [Open the live watch simulator](https://gibson-tea-meaning-extends.trycloudflare.com/)
+
+https://gibson-tea-meaning-extends.trycloudflare.com/
+
+Open now, until 02:53 UTC. Built from commit 9aff983.
 
 Password: your `REMOTE_VNC_PASSWORD` secret. Click = tap, drag = swipe, mouse wheel or ▲/▼ = Digital Crown.
 
-Run: https://github.com/ninthformstudios/Pip-Go/actions/runs/46308151878 · updated 2026-11-29 22:59 UTC
+Run: https://github.com/ninthformstudios/Pip-Go/actions/runs/46339367834 · updated 2026-11-30 02:23 UTC
