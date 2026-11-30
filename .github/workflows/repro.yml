@@ -1,0 +1,30 @@
+name: Device-configuration crash repro
+
+# Started by hand: runs PIP-GO in the configuration the owner installs on the watch (Release, Health variant,
+# owner art) on an SE 40 mm simulator and opens each screen, recording crashes as text (tools/repro-device.sh).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repro:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Open every screen in the watch's configuration
+        run: bash tools/repro-device.sh
+      - name: Logs (text only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repro-logs
+          path: |
+            repro-out/*.log
+            repro-out/*.txt
+            repro-out/*.ips
+          retention-days: 7
