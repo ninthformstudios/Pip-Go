@@ -3,192 +3,156 @@
     "attachments" : [
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "7C4F1B1B-6F84-4351-85B0-71D260A38615.png",
+        "exportedFileName" : "E0257178-4958-40EF-8243-E7064A462271.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-radio-MUSIC_0_FF25F906-B376-4945-9942-D39E023F8EBD.png",
-        "timestamp" : 1795986443.534
+        "suggestedHumanReadableName" : "section-radio-APPS_0_ED83960E-DA40-4AD7-9EE5-A4A36DDAEB04.png",
+        "timestamp" : 1796011112.782
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "C764633B-66F0-4971-B1CC-5418986773AF.png",
+        "exportedFileName" : "78D580FC-9F97-4475-B9AA-2E26EF12313C.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-radio-APPS_0_D2E0F3E6-93DF-4ED2-B993-920FD86E5044.png",
-        "timestamp" : 1795986437.645
+        "suggestedHumanReadableName" : "section-radio-SIGNALS_0_1487C4D3-AA0A-46E2-A555-2514196F2274.png",
+        "timestamp" : 1796011106.023
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "663684DE-B848-4B4B-900E-A70DD9DF9C7D.png",
+        "exportedFileName" : "1B3A4D48-8718-44D4-B8A7-8602B0ED2F8E.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-radio-SIGNALS_0_16B94420-0C41-4DAB-A559-8008BCF620CC.png",
-        "timestamp" : 1795986431.382
+        "suggestedHumanReadableName" : "section-radio-LIBRARY_0_D518ECFE-0984-49FC-8436-24359A92527B.png",
+        "timestamp" : 1796011100.14
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "A62064F4-6ACD-4FC8-A369-278DE0FB7A6D.png",
+        "exportedFileName" : "AD734699-8885-4913-B4FB-522866235357.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-radio-LIBRARY_0_B5FFCA3A-792F-4683-BA0E-A8C1C6651B3E.png",
-        "timestamp" : 1795986425.441
+        "suggestedHumanReadableName" : "section-radio-NOW PLAYING_0_F8FE3A64-E32B-4C04-9E88-F97B14305BBF.png",
+        "timestamp" : 1796011094.428
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "E53A9974-E88D-4894-92B7-64E91B720005.png",
+        "exportedFileName" : "E4DCBA83-335A-432D-87A1-E67B93D1EAA8.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-radio-NOW PLAYING_0_44B94E07-3880-4AE6-B6FC-A929BFC973A7.png",
-        "timestamp" : 1795986419.323
+        "suggestedHumanReadableName" : "section-map-APPS_0_4875DB9D-2218-409E-9E6A-5318013DACDE.png",
+        "timestamp" : 1796011088.559
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "53EF870D-071E-41CC-873A-E20E17F3A460.png",
+        "exportedFileName" : "0A3882DC-D4A9-47AD-B826-57F870DA6444.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-map-ATMOSPHERE_0_CB691255-C2EB-4FAB-BA5B-B8919F37EDCA.png",
-        "timestamp" : 1795986413.095
+        "suggestedHumanReadableName" : "section-map-COMPASS_0_C08B94C2-1062-4F6E-BA07-48B59001F251.png",
+        "timestamp" : 1796011082.525
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "D63ACF08-9F48-43B3-8042-6D38EA205CDC.png",
+        "exportedFileName" : "6F0EDA2D-9CFA-4730-8430-518899069669.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-map-APPS_0_06DB4E59-56F0-437A-BC25-F1AA421464A5.png",
-        "timestamp" : 1795986407.072
+        "suggestedHumanReadableName" : "section-map-LOCAL_0_BC565344-4ED8-4603-9450-761AB270B974.png",
+        "timestamp" : 1796011076.63
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "D903B58C-C2B0-4FEB-9661-CDF636ED7D45.png",
+        "exportedFileName" : "B080560B-DA04-4500-AAD6-094168A04AC6.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-map-COMPASS_0_EEE09807-D30C-48CA-BDBE-A1C576C12C41.png",
-        "timestamp" : 1795986400.872
+        "suggestedHumanReadableName" : "section-map-WORLD_0_8FB83B90-53E3-4C12-8FAC-DE6B2B9FB057.png",
+        "timestamp" : 1796011070.42
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "E461C4B3-8136-46CE-A794-7348EC61297F.png",
+        "exportedFileName" : "13998F3B-6C24-44B3-874A-83E6552800D7.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-map-LOCAL_0_AF845364-9E2F-4ED0-A61D-C875983B538A.png",
-        "timestamp" : 1795986394.492
+        "suggestedHumanReadableName" : "section-data-APPS_0_3478AC60-5685-4749-9C4B-B899A214CD14.png",
+        "timestamp" : 1796011064.241
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "F5584AAB-8282-48D1-A555-AA04FCC35160.png",
+        "exportedFileName" : "4089F755-24FE-41BC-BA17-195E6E4017B1.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-map-WORLD_0_B0BC445C-F7D0-4127-A065-8CD3B14D3F71.png",
-        "timestamp" : 1795986387.519
+        "suggestedHumanReadableName" : "section-data-LOGS_0_8973F65B-40C7-46F6-9832-942E2A3CCF12.png",
+        "timestamp" : 1796011058.003
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "0C2001C6-B49C-4A81-98B3-A952BA6CC94E.png",
+        "exportedFileName" : "97C55D65-0CDF-4E99-87F3-75AA6B266B7E.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-data-COMMS_0_E2BD7CDC-8CC8-419C-BADE-EFA12E5AD846.png",
-        "timestamp" : 1795986380.54
+        "suggestedHumanReadableName" : "section-data-STATS_0_414F017E-2C7E-42E0-9116-9DCA0A9FA4F6.png",
+        "timestamp" : 1796011052.154
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "786F7268-15C7-43E0-891B-F827991B2EFE.png",
+        "exportedFileName" : "47B8FBB8-C00F-4B04-9477-5621AE22D87D.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-data-APPS_0_480A9B70-595E-4C80-9827-74955310DC30.png",
-        "timestamp" : 1795986374.578
+        "suggestedHumanReadableName" : "section-data-WORKSHOPS_0_8702DBE9-10DB-4248-8AB7-785305AB1008.png",
+        "timestamp" : 1796011046.258
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "37B5B6B3-3300-48EF-B42C-3503E735F911.png",
+        "exportedFileName" : "7127C4EB-B4E1-4F1A-BA24-638D2CDDDD21.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-data-LOGS_0_92EAEA38-C16E-416B-A93D-443921322209.png",
-        "timestamp" : 1795986368.21
+        "suggestedHumanReadableName" : "section-data-QUESTS_0_D08386A6-6721-4D42-A0E5-A493848F1C01.png",
+        "timestamp" : 1796011040.025
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "45A10C14-C548-40EA-9506-2E757FEF01D3.png",
+        "exportedFileName" : "1C5BD694-AF7B-4B52-84D7-348E793D5CEF.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-data-STATS_0_B0E6BD53-A94A-40EE-9C46-7B0CA79FC7C8.png",
-        "timestamp" : 1795986361.989
+        "suggestedHumanReadableName" : "section-inv-APPS_0_484E3877-EB38-4ADC-892D-1E9AF4A5E76D.png",
+        "timestamp" : 1796011033.928
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "233FC92D-C513-4E90-843B-348BC2D00480.png",
+        "exportedFileName" : "CB5421C8-9606-44F2-856D-EDB1F9600ED1.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-data-WORKSHOPS_0_4635B6DF-E42C-46CA-A062-24649D6533EC.png",
-        "timestamp" : 1795986355.927
+        "suggestedHumanReadableName" : "section-stat-APPS_0_5C6CFE6B-EBD1-42E7-9694-43C8713FBFB3.png",
+        "timestamp" : 1796011027.432
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "F641D87C-09A0-4BB7-BE7F-DEAA7BF8995B.png",
+        "exportedFileName" : "4FECE086-6425-4A17-ABDE-18CBF81129B3.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-data-QUESTS_0_D62EDB7D-6D6B-428E-A217-1B5E0E64786C.png",
-        "timestamp" : 1795986349.668
+        "suggestedHumanReadableName" : "section-stat-PERKS_0_8B8EBD6E-9FC2-4523-BA0C-3B3F8CD37514.png",
+        "timestamp" : 1796011020.665
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "DC34325B-C435-4FE5-B177-DB4591D33DC8.png",
+        "exportedFileName" : "BBCCE367-9946-4188-B629-2AEF694FB179.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-inv-APPS_0_79296C4D-DC93-4DE3-ACB0-75DADF9D0FAA.png",
-        "timestamp" : 1795986343.238
-      },
-      {
-        "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
-        "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "C05C166D-D933-48D8-90F0-AC9D44CC7345.png",
-        "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-stat-WORKOUT_0_A8880F65-71A3-4B97-9070-FFAA4BAB8C20.png",
-        "timestamp" : 1795986336.688
-      },
-      {
-        "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
-        "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "5571BEC7-EEC3-4141-B1D1-0CD167520BBD.png",
-        "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-stat-APPS_0_F73E9738-66D5-426D-9BE8-A359A91F64E5.png",
-        "timestamp" : 1795986330.361
-      },
-      {
-        "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
-        "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "19E43DE9-62CF-4E11-BB78-5D47D0A1DF61.png",
-        "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-stat-PERKS_0_742D72E3-5302-47F2-B440-11B66472F4F5.png",
-        "timestamp" : 1795986323.687
-      },
-      {
-        "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
-        "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "28C4DF3B-5739-4EA7-9D41-2A9485316A87.png",
-        "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "section-stat-SPECIAL_0_069E8A43-4189-4E1E-B693-DA9E63725335.png",
-        "timestamp" : 1795986316.575
+        "suggestedHumanReadableName" : "section-stat-SPECIAL_0_DF1FD013-36D4-4A55-AD54-CFCFE82000A1.png",
+        "timestamp" : 1796011014.72
       }
     ],
     "testIdentifier" : "PipGoUITests/test10_EverySectionOpensAndRenders()",
@@ -198,12 +162,12 @@
     "attachments" : [
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "80487208-E4D6-46FC-B2C0-2F2EC344270B.png",
+        "exportedFileName" : "CC92A27F-3ABA-4040-BEBC-ACD828F6B5BC.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "stopwatch_0_8BD6AC4B-A8DD-48DC-942D-40D360E782EC.png",
-        "timestamp" : 1795986468.388
+        "suggestedHumanReadableName" : "stopwatch_0_74AFDC8B-F9C4-41EB-B296-2AFC746DB4AD.png",
+        "timestamp" : 1796011140.249
       }
     ],
     "testIdentifier" : "PipGoUITests/test11_StopwatchRunsFromInventory()",
@@ -213,12 +177,12 @@
     "attachments" : [
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "7B85AFC9-6F06-40A4-89FE-3BA306BD61C9.png",
+        "exportedFileName" : "21B69C13-28E4-47B3-A1AA-F6D48A5A64A3.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "perks-fitness_0_5ECFB99D-83C8-4E96-BDD1-EB405ADF6305.png",
-        "timestamp" : 1795986478.666
+        "suggestedHumanReadableName" : "perks-fitness_0_C2365E56-29FC-45C5-B216-D0FC0758226C.png",
+        "timestamp" : 1796011152.631
       }
     ],
     "testIdentifier" : "PipGoUITests/test12_AchievementCelebrationAndPerksList()",
@@ -228,12 +192,12 @@
     "attachments" : [
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "92B22ED4-A55A-497B-BB78-9A0D3FE6B1C9.png",
+        "exportedFileName" : "01B38B14-9CAD-4FCD-84C2-E932B2BDCA08.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "status-layout-324x394-figure-masked_0_C00F315B-E628-4C4A-B74C-9BB10AC6C63E.png",
-        "timestamp" : 1795986484.275
+        "suggestedHumanReadableName" : "status-layout-324x394-figure-masked_0_93ED4D1C-FC56-4E57-8EF6-754DD5957BC4.png",
+        "timestamp" : 1796011158.507
       }
     ],
     "testIdentifier" : "PipGoUITests/test13_StatusLayoutFigureSizeAndName()",
@@ -243,30 +207,30 @@
     "attachments" : [
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "38CCE366-1E53-42DC-B4D6-6F165432A1B5.png",
+        "exportedFileName" : "454ED29B-9479-4B7A-8129-F4DDC9B74664.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "after-DATA-QUESTS-quest2-standin_0_D9B59B7D-EF2B-457E-850F-D3A85FB3FF7D.png",
-        "timestamp" : 1795986568.168
+        "suggestedHumanReadableName" : "after-DATA-QUESTS-quest2-standin_0_F842601A-063D-436C-A0A3-8111D9F1B95E.png",
+        "timestamp" : 1796011243.439
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "6B118B2E-2573-45FF-A7AC-5766F330B61F.png",
+        "exportedFileName" : "5CE9695E-C493-469E-A35D-B4818A5852CA.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "after-DATA-QUESTS-quest1-standin_0_D7685DFB-62A9-4FF1-8964-48A6EC89BD3B.png",
-        "timestamp" : 1795986557.165
+        "suggestedHumanReadableName" : "after-DATA-QUESTS-quest1-standin_0_6E947779-8E4E-444E-8C08-C2342E2C118F.png",
+        "timestamp" : 1796011232.459
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "4F7C3558-787F-45C3-9145-171E69502280.png",
+        "exportedFileName" : "52D319BA-DC02-4BB0-B714-51B67F11E77C.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "after-STATUS-walk-or-surprise-standin_0_5A6F3DB0-BADC-4C86-9275-07D3EA0751C5.png",
-        "timestamp" : 1795986555.658
+        "suggestedHumanReadableName" : "after-STATUS-walk-or-surprise-standin_0_1B8D6498-CF1B-41CB-B266-5E6A5C5ABD32.png",
+        "timestamp" : 1796011230.971
       }
     ],
     "testIdentifier" : "PipGoUITests/test16_AnimationPassRecording()",
@@ -276,12 +240,12 @@
     "attachments" : [
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "1F25797E-E3C2-40A8-999E-F3236545FA28.png",
+        "exportedFileName" : "10C57AEF-B8BE-45DB-BDB7-D7F4D901A79F.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "fitness-rings-25-50-150_0_D5669FD4-D2FF-4B44-B58D-6A34A41D163F.png",
-        "timestamp" : 1795986591.291
+        "suggestedHumanReadableName" : "fitness-rings-25-50-150_0_B3EF0C38-D7DD-43F1-AD33-71A7C337F209.png",
+        "timestamp" : 1796011267.39
       }
     ],
     "testIdentifier" : "PipGoUITests/test17_QuestAndFitnessShortcutsAndRingValues()",
@@ -291,183 +255,183 @@
     "attachments" : [
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "073F9823-1CDE-44C2-986E-FB66EDECE573.png",
+        "exportedFileName" : "83997A2F-CDE4-4881-AFB3-F6D7E788D0BC.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-19-calendar-workout_0_7993EC57-EF34-4973-97A4-B1CABFA2CE7C.png",
-        "timestamp" : 1795986732.842
+        "suggestedHumanReadableName" : "tour-19-calendar-workout_0_8D33B066-9EE4-4061-80DE-F7C63B4CE66B.png",
+        "timestamp" : 1796011412.82
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "3CDF827C-6475-4A35-86FE-611FCB7BF9A3.png",
+        "exportedFileName" : "300CD83B-644E-4953-830F-20C67335F3B1.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-18-calendar-quest-open_0_8CED5833-D087-4545-A2F0-A675B2CA73AB.png",
-        "timestamp" : 1795986702.6
+        "suggestedHumanReadableName" : "tour-18-calendar-quest-open_0_116B10A3-B7E2-464C-A56F-5F78428BED54.png",
+        "timestamp" : 1796011382.557
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "73F465BC-8A70-4A83-B0CB-8F6551F33961.png",
+        "exportedFileName" : "407006EA-A876-400F-8D26-E561A48EAA2F.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-17-calendar-quests_0_82B42BC4-6F89-4F3A-956F-BAD617B617EB.png",
-        "timestamp" : 1795986700.131
+        "suggestedHumanReadableName" : "tour-17-calendar-quests_0_250E1D6A-35C3-4A21-AE38-BF9285170A99.png",
+        "timestamp" : 1796011379.922
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "CC6EBBA0-F5DE-4151-B01B-8813AA35AB59.png",
+        "exportedFileName" : "2C047F4F-D0EF-43E7-B031-9E9A7C97A804.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-16-level-sheet_0_9A25D53F-375B-4144-A932-198C1A7BE4B8.png",
-        "timestamp" : 1795986689.718
+        "suggestedHumanReadableName" : "tour-16-level-sheet_0_03672987-EE2E-477A-876E-DD69AD3F4539.png",
+        "timestamp" : 1796011368.89
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "0384A584-79E0-40CB-A774-C829B59B8217.png",
+        "exportedFileName" : "2ABC8458-A789-4ACA-AA0C-872CBAE1A1A6.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-15-status-level_0_D394A1A6-7B77-4270-B2E4-955685F17002.png",
-        "timestamp" : 1795986686.598
+        "suggestedHumanReadableName" : "tour-15-status-level_0_6323CB80-DABE-4841-8836-64DC4F7B34A0.png",
+        "timestamp" : 1796011366.227
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "80A420F5-BF48-4A77-A6BF-FDA8A4C538CA.png",
+        "exportedFileName" : "395941EE-7D41-4B5E-BB11-AB029163C0FD.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-14-clock_0_01B8506F-2868-4BB4-A1CA-1C065D28FA52.png",
-        "timestamp" : 1795986679.672
+        "suggestedHumanReadableName" : "tour-14-clock_0_E75E2870-B58A-47AA-A78F-B96F2A22CE08.png",
+        "timestamp" : 1796011358.273
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "877770C6-94DB-4620-9033-AFAD5C56A9E9.png",
+        "exportedFileName" : "03A01A9C-3F44-44F3-9A5B-B45C7CEE9E33.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-13-radio_0_95E7669B-9562-46F4-8E43-315E4C8C3E8A.png",
-        "timestamp" : 1795986673.824
+        "suggestedHumanReadableName" : "tour-13-radio_0_6F07DACC-A547-4246-B0B1-A7C151AE6A5A.png",
+        "timestamp" : 1796011350.652
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "0BB8FCA2-C679-43B3-A37F-3B1730F0E486.png",
+        "exportedFileName" : "14B9F77C-25AE-4818-8F9B-EAFA6E918FB6.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-12-map_0_9BBE9B2E-E5BB-4261-93AB-3EF026263265.png",
-        "timestamp" : 1795986671.439
+        "suggestedHumanReadableName" : "tour-12-map_0_54CB4778-69F8-4DAC-8E86-52978540B925.png",
+        "timestamp" : 1796011348.201
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "BF6B651D-7B18-4396-BDE2-1331CCA9595C.png",
+        "exportedFileName" : "CBDEB1FC-A25F-49D4-BEA6-C1E4D344E4DF.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-11-perks_0_766526FC-0F5E-446A-ABE8-71AEE89850AF.png",
-        "timestamp" : 1795986669.037
+        "suggestedHumanReadableName" : "tour-11-perks_0_F046ABCC-B1A7-4A0B-B21A-028B9673017F.png",
+        "timestamp" : 1796011345.517
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "4A196DE8-5085-4ECB-A843-1E6D0B440F7D.png",
+        "exportedFileName" : "E9AED1CA-8276-45E6-B738-52E5EF57202F.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-10-special_0_3B0DE23B-5D1C-497A-B202-D00C7DA72DDD.png",
-        "timestamp" : 1795986666.581
+        "suggestedHumanReadableName" : "tour-10-special_0_615ED9CA-CA06-4EF2-AB05-A0834CC95512.png",
+        "timestamp" : 1796011343.024
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "941C4624-3BDC-48D8-BDC0-0B601990C566.png",
+        "exportedFileName" : "4ED8A0AA-E77A-4B22-9E04-7D46C19BEF88.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-09-inv-apps-crown_0_001CDDF2-8E15-4102-AC84-463D0C38F2B8.png",
-        "timestamp" : 1795986661.203
+        "suggestedHumanReadableName" : "tour-09-inv-apps-crown_0_B92B5B8B-E410-4DA8-A9E9-25E19EB76A7F.png",
+        "timestamp" : 1796011337.614
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "78BAE49E-A759-483F-8293-0FF7D7B97D05.png",
+        "exportedFileName" : "BA339082-CACA-4B6B-951E-296D872C3502.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-08-inv-apps_0_D2F56164-E8F4-4BC0-8E96-92960E003D01.png",
-        "timestamp" : 1795986652.904
+        "suggestedHumanReadableName" : "tour-08-inv-apps_0_B9CE87C0-E973-4E57-9CDD-868F87C4ABC3.png",
+        "timestamp" : 1796011329.321
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "B9EF1C9E-4D9E-47F6-92F1-089B16D5DAA4.png",
+        "exportedFileName" : "9FA3FEE2-07DA-4DA7-B9BE-E2A507569FD1.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-07-data-quests-crown_0_D39440AA-F555-481E-91FD-0C40D10EBD4A.png",
-        "timestamp" : 1795986650.396
+        "suggestedHumanReadableName" : "tour-07-data-quests-crown_0_EEF859B5-0BC0-474C-952B-7B0D9B957853.png",
+        "timestamp" : 1796011326.937
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "FAFEEEC3-D2A1-40C1-9220-23CD5FBF9170.txt",
+        "exportedFileName" : "CA85CF3A-8134-4B42-A48D-5E057C4988E0.txt",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "hierarchy-tour-data-quests_0_50B40C4E-4E19-4BAD-9E9D-8FD68D950413.txt",
-        "timestamp" : 1795986642.628
+        "suggestedHumanReadableName" : "hierarchy-tour-data-quests_0_6BFC1B2B-BD6C-49DF-B019-19A295CA316E.txt",
+        "timestamp" : 1796011319.173
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "FFE04AA6-CAFD-4A1E-93B2-C1E8ED0A84DA.png",
+        "exportedFileName" : "360969D1-3CCA-4EAA-B3FB-C1F5AC6AEA00.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-06-data-quests_0_08C9310E-46C0-4B02-B0E9-2EA4BD28BB18.png",
-        "timestamp" : 1795986642.541
+        "suggestedHumanReadableName" : "tour-06-data-quests_0_F20B1F58-F483-4C46-A7B4-6D85E973F329.png",
+        "timestamp" : 1796011319.035
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "DF69DE8F-362E-463E-972E-3E39A41BE497.png",
+        "exportedFileName" : "133E6D90-4802-4A14-8377-E1B7CE3823F9.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-05-activity-rings_0_EB5442C9-8A5B-4E39-B632-E1EF67A4554E.png",
-        "timestamp" : 1795986636.825
+        "suggestedHumanReadableName" : "tour-05-activity-rings_0_E9582767-1D26-485E-B88F-53F3E48F71D0.png",
+        "timestamp" : 1796011313.335
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "97C12492-017E-42C9-8EDA-C805263F2ADB.png",
+        "exportedFileName" : "471E3008-1D3E-473A-A3E9-951B3DD2158D.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-04-status-tracked_0_0F11D023-E9F9-4C4F-89BD-66D447486F6B.png",
-        "timestamp" : 1795986633.211
+        "suggestedHumanReadableName" : "tour-04-status-tracked_0_E8F9310A-8708-4C72-B21D-532A7BE61891.png",
+        "timestamp" : 1796011309.412
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "B16DA241-3797-47A1-B3EA-C6E4B7D83B4D.png",
+        "exportedFileName" : "D4EBDD1C-EBA7-4186-AD4D-5D5E13359F2E.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-03-quest-open_0_6C338F85-E48D-4F5C-8CD5-54510895C2E0.png",
-        "timestamp" : 1795986629.811
+        "suggestedHumanReadableName" : "tour-03-quest-open_0_89FCCCAC-B0C6-44D9-94F1-C3A08445A2CF.png",
+        "timestamp" : 1796011305.93
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "0FADE3E4-274C-4985-B644-D1721D952135.png",
+        "exportedFileName" : "76B77C16-80D6-430A-8D42-82F1BE3B5C17.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-02-quest-picker_0_325B55F1-CE4A-460F-9117-1288B39388EF.png",
-        "timestamp" : 1795986626.211
+        "suggestedHumanReadableName" : "tour-02-quest-picker_0_02037551-424F-452F-BA61-0CF926BF05FB.png",
+        "timestamp" : 1796011302.285
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "09CFDD76-819D-4878-9DCC-9C1AFE6847FA.png",
+        "exportedFileName" : "21A10EDD-71BE-4C13-8BB8-9445FE199624.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tour-01-status_0_CCC6122B-CC45-4607-8F51-FABEAFFCAAF8.png",
-        "timestamp" : 1795986622.011
+        "suggestedHumanReadableName" : "tour-01-status_0_BA3C2BF7-1897-4A79-ACC3-090C7826DEF6.png",
+        "timestamp" : 1796011298.041
       }
     ],
     "testIdentifier" : "PipGoUITests/test19_ReviewTour()",
@@ -477,21 +441,21 @@
     "attachments" : [
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "0939C0F5-078D-43CC-9D0B-FE3DFD12AA9A.png",
+        "exportedFileName" : "12F6B2E1-8893-4470-80A4-20530931C5F3.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "level-sheet_0_EE6BC2F1-DA06-4255-9450-2E53A9DB7344.png",
-        "timestamp" : 1795986746.257
+        "suggestedHumanReadableName" : "level-sheet_0_780D0270-095C-4E6A-A298-E762DA1E3EE5.png",
+        "timestamp" : 1796011426.419
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "32CED922-11C6-47AC-81CA-223B9672F1DB.png",
+        "exportedFileName" : "BA6FF47C-8884-49FF-8E2F-8FC309100CF3.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "status-level-up_0_B5C96780-663E-4409-BC26-5C97E0527366.png",
-        "timestamp" : 1795986744.638
+        "suggestedHumanReadableName" : "status-level-up_0_23475413-4122-4CEF-B520-5DC0B2F0DAE4.png",
+        "timestamp" : 1796011424.859
       }
     ],
     "testIdentifier" : "PipGoUITests/test20_LevelBarSheetAndLevelUp()",
@@ -501,30 +465,30 @@
     "attachments" : [
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "6095BBD5-89A3-432C-9251-69D3E9139EEC.png",
+        "exportedFileName" : "A3FABE44-B0DF-47E5-8885-2C1B3C202451.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "calendar-quest-complete_0_C16EBD35-9A95-4E6A-A3E7-79997A1BF031.png",
-        "timestamp" : 1795986773.435
+        "suggestedHumanReadableName" : "calendar-quest-complete_0_69932C99-4A60-46ED-85E7-A35CB593B3E3.png",
+        "timestamp" : 1796011453.182
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "96259A9C-1556-4330-A67C-3D98AFCF6DF6.png",
+        "exportedFileName" : "7ADDDFF1-330B-4172-B2A7-DC0A41CEFFBF.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "calendar-quests_0_A0F6381E-3E12-4676-B63F-1FC08B9CD9EF.png",
-        "timestamp" : 1795986764.637
+        "suggestedHumanReadableName" : "calendar-quests_0_7F14AA5C-BB29-4A1E-ADAC-9C062471E49A.png",
+        "timestamp" : 1796011445.1
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "08400494-73E6-4FAA-9864-E14B4B142729.txt",
+        "exportedFileName" : "D7A5BD77-4A6B-4081-A6DF-51F7F2602389.txt",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "hierarchy-calendar-quests_0_0CD7CF9B-34F1-43F7-AAED-B9FCD641E844.txt",
-        "timestamp" : 1795986764.485
+        "suggestedHumanReadableName" : "hierarchy-calendar-quests_0_12ACAC70-A8F4-420C-A8E2-73E5F0A8A73B.txt",
+        "timestamp" : 1796011444.994
       }
     ],
     "testIdentifier" : "PipGoUITests/test21_CalendarEventsBecomeTodaysQuests()",
@@ -534,39 +498,39 @@
     "attachments" : [
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "DD653EA6-AA5F-4C6C-A319-C2752FFE66FC.png",
+        "exportedFileName" : "222B97EF-4CDC-45F2-912D-04B64BFF0A2A.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tab-RADIO_0_3B003F71-3965-4520-89A3-DA08F35B4E65.png",
-        "timestamp" : 1795986782.866
+        "suggestedHumanReadableName" : "tab-RADIO_0_0D7CD4E4-8F98-4489-B862-BCD5BCA157A5.png",
+        "timestamp" : 1796011463.328
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "3D6E12CD-A8C6-4750-BB0C-633755E00019.png",
+        "exportedFileName" : "A5D6A6A0-BFF2-4E02-A695-F36A14F38EAF.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tab-MAP_0_DED59540-C7A0-430D-AB42-AF5C9DBF349D.png",
-        "timestamp" : 1795986782.471
+        "suggestedHumanReadableName" : "tab-MAP_0_B30DB7F6-87E1-4F28-BC43-EC54D1AFDFA4.png",
+        "timestamp" : 1796011462.835
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "65D11D36-B1A1-4670-B2E5-40333649B0C8.png",
+        "exportedFileName" : "9CBCFE26-8802-4B96-9299-3161A4D6FE9D.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tab-DATA_0_8A48D459-EBE0-4E0F-83BF-0FCFBEC5023F.png",
-        "timestamp" : 1795986781.636
+        "suggestedHumanReadableName" : "tab-DATA_0_CCEA2D87-934B-443B-A6A2-59C41DDFCAB3.png",
+        "timestamp" : 1796011461.776
       },
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "C10884E1-DF2F-4363-A359-298397298C7C.png",
+        "exportedFileName" : "CA1EAF7C-3CEB-4133-ADBB-023F8BE87528.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "tab-INV_0_F161374C-D3C2-448B-896D-E308D2D24E6B.png",
-        "timestamp" : 1795986781.246
+        "suggestedHumanReadableName" : "tab-INV_0_8837EFE9-134B-4081-881A-FFA5D1CAA882.png",
+        "timestamp" : 1796011461.311
       }
     ],
     "testIdentifier" : "PipGoUITests/test2_TouchNavigatesAllFiveTabs()",
@@ -576,12 +540,12 @@
     "attachments" : [
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "416C1B74-8B7E-41D7-AFA6-68FC5141907C.png",
+        "exportedFileName" : "E6B41283-236E-4D9C-B116-D441ED29E835.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "crown-DATA_0_03F2577F-891B-4EA0-A5A4-34FDF468F3C4.png",
-        "timestamp" : 1795986804.257
+        "suggestedHumanReadableName" : "crown-DATA_0_21851C46-8BE4-4966-8660-4F6A88F89D1D.png",
+        "timestamp" : 1796011484.439
       }
     ],
     "testIdentifier" : "PipGoUITests/test4_DigitalCrownChangesTabsInTabMode()",
@@ -591,12 +555,12 @@
     "attachments" : [
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "DB526F4D-11F3-4B43-AED4-160DD924829D.png",
+        "exportedFileName" : "3712CBFC-ADD2-4CFD-AE39-283361B14D6B.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "restored-RADIO-SIGNALS_0_642A1C44-BDEF-414A-AA67-AF6066E6FFE4.png",
-        "timestamp" : 1795986818.172
+        "suggestedHumanReadableName" : "restored-RADIO-SIGNALS_0_525AE162-BFF2-462D-9ACA-79FC5C6F6AA6.png",
+        "timestamp" : 1796011497.744
       }
     ],
     "testIdentifier" : "PipGoUITests/test5_NavigationRestoresAfterTerminate()",
@@ -606,12 +570,12 @@
     "attachments" : [
       {
         "configurationName" : "Test Scheme Action",
-        "deviceId" : "5258E46A-5F0C-483A-8371-D81B1B957535",
+        "deviceId" : "68381567-0554-44A2-9D20-451695A3A0F8",
         "deviceName" : "PIP-GO SE 40mm",
-        "exportedFileName" : "81BD0844-26BA-4C0C-9E38-D84CEEF444EE.png",
+        "exportedFileName" : "BEAB728C-0C92-4D68-8FEE-CAA8043CDBE1.png",
         "isAssociatedWithFailure" : false,
-        "suggestedHumanReadableName" : "deeplink-DATA-LOGS_0_2E73B824-98F0-4CFF-8415-084499C0AB7F.png",
-        "timestamp" : 1795986823.969
+        "suggestedHumanReadableName" : "deeplink-DATA-LOGS_0_10436F4B-13E3-4F0C-AA60-2FDAEB7FE68D.png",
+        "timestamp" : 1796011503.454
       }
     ],
     "testIdentifier" : "PipGoUITests/test6_ComplicationDeepLinkOpensTabAndSection()",
