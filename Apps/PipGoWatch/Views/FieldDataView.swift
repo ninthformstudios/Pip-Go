@@ -1,9 +1,10 @@
 import SwiftUI
 
 private enum FieldRecordPage: Identifiable {
-    case quest(FieldQuest), workshop(Workshop), note, agenda, reminders
+    case quest(FieldQuest), workshop(Workshop), note, agenda, reminders, lastSession
     var id: String {
         switch self {
+        case .lastSession: return "lastSession"
         case .quest(let item): return "q" + item.id.uuidString
         case .workshop(let item): return "w" + item.id.uuidString
         case .note: return "note"
@@ -61,6 +62,9 @@ struct FieldDataView: View {
             case .note: JournalNoteEditor()
             case .agenda: WatchAgenda(reminders: false).privacySensitive()
             case .reminders: WatchAgenda(reminders: true).privacySensitive()
+            case .lastSession:
+                PipGoCrashReport(report: PipGoCrashLog.previousRun ?? "", title: "LAST SESSION",
+                                 note: "The previous run of PIP-GO: screens, memory and any crash message.") { page = nil }
             }
         } }
         .privacySensitive()
@@ -159,6 +163,11 @@ struct FieldDataView: View {
     @ViewBuilder private var logs: some View {
         TextField("Quick field note", text: $quickNote)
         PipGoSelectionRow(title: "+ Record field note") { page = .note }
+        // Diagnostics for sideloaded installs: the previous run's record (screens, memory, any crash message).
+        if PipGoCrashLog.previousRun != nil {
+            PipGoSelectionRow(title: "Last session", value: "›") { page = .lastSession }
+                .accessibilityIdentifier("pipgo.logs.lastsession")
+        }
         if store.journal.entries.isEmpty { Text("Your field journal is empty.") }
         ForEach(store.journal.entries.reversed()) { entry in
             VStack(alignment: .leading, spacing: 1) {
