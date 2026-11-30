@@ -13,7 +13,7 @@ from pathlib import Path
 
 src, out, commit, run = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], sys.argv[4]
 CAPTIONS = {
-    "tour-01-status": "STAT › STATUS on first launch: figure centred, Go Decker, bottom strip with Current Quest (clipboard) left, time, Activity Rings right",
+    "tour-01-status": "STAT › STATUS on first launch: figure centred, LVL · Go Decker · XP bar, bottom strip with Current Quest (clipboard) left, time over today's steps (test value 4,231), Activity Rings right",
     "tour-02-quest-picker": "Current Quest with nothing tracked opens the quest picker",
     "tour-03-quest-open": "Tapping a quest in the picker tracks it and opens it",
     "tour-04-status-tracked": "Back on STATUS: Current Quest now carries the tracked quest",

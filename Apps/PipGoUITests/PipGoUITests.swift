@@ -231,7 +231,8 @@ final class PipGoUITests: XCTestCase {
 
     /// STATUS layout at 40 mm with the figure drawn as an outline box (no character artwork in the capture).
     func test13_StatusLayoutFigureSizeAndName() {
-        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-mask-figure", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-mask-figure", "-pipgo-demo-steps", "4231",
+                               "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
         app.launch()
         let figure = app.descendants(matching: .any)["pipgo.vaultboy"]
         XCTAssertTrue(figure.waitForExistence(timeout: 10))
@@ -252,6 +253,12 @@ final class PipGoUITests: XCTestCase {
         let time = app.staticTexts["pipgo.status.time"]
         XCTAssertTrue(time.exists, "time in the strip")
         XCTAssertEqual(time.frame.midX, screen.midX, accuracy: 6, "time centred")
+        let steps = app.staticTexts["pipgo.status.steps"]
+        XCTAssertTrue(steps.exists, "today's steps in the strip")
+        XCTAssertEqual(steps.label, "Steps today, 4231")
+        XCTAssertGreaterThan(steps.frame.midY, time.frame.midY, "steps beneath the time")
+        XCTAssertEqual(steps.frame.midX, screen.midX, accuracy: 6, "steps centred")
+        XCTAssertLessThanOrEqual(steps.frame.maxY, screen.maxY, "steps fully on screen")
         XCTAssertLessThan(quest.frame.midX, screen.midX, "Current Quest on the left half")
         XCTAssertGreaterThan(rings.frame.midX, screen.midX, "Activity Rings on the right half")
         XCTAssertGreaterThan(quest.frame.minY, name.frame.maxY - 1, "strip below the name")
@@ -412,7 +419,7 @@ final class PipGoUITests: XCTestCase {
     func test19_ReviewTour() {
         continueAfterFailure = true
         app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-test-figure", "-pipgo-seed-quests",
-                               "-pipgo-demo-rings", "0.62,0.4,1.0"]
+                               "-pipgo-demo-rings", "0.62,0.4,1.0", "-pipgo-demo-steps", "4231"]
         app.launch()
         let figure = app.descendants(matching: .any)["pipgo.vaultboy"]
         _ = figure.waitForExistence(timeout: 10)

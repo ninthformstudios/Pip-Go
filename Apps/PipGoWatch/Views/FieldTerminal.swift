@@ -30,8 +30,8 @@ struct FieldTerminal: View {
     @StateObject private var motion = MotionMonitor()
     @AppStorage("pipgo.motion.optIn") private var motionEnabled = false
     @State private var battery: Float = -1
-    @State private var pedometer: CMPedometer?  // created on tap so opening STAT never prompts
-    @State private var steps = "Read steps today"
+    /// Today's steps under the time in the STATUS strip, live while STATUS shows.
+    @StateObject private var stepCounter = PipGoStepCounter()
     @Environment(\.accessibilityReduceMotion) private var reduced
     private var batteryLabel: String { battery < 0 ? "READING…" : "\(Int((battery * 100).rounded()))%" }
 
@@ -111,19 +111,9 @@ struct FieldTerminal: View {
                         HStack {
                             if charging { Image(systemName: "bolt.fill").accessibilityLabel("Charging") }
                             Text(decision.animation == .lowBatteryWarning ? "LOW PWR " + batteryLabel : "PWR " + batteryLabel)
-                            Button(steps) {
-                                guard CMPedometer.isStepCountingAvailable() else { steps = "Steps unavailable"; return }
-                                let now = Date.now
-                                let counter = pedometer ?? CMPedometer()
-                                pedometer = counter
-                                counter.queryPedometerData(from: Calendar.current.startOfDay(for: now), to: now) { sample, _ in
-                                    let label = sample.map { "Steps " + $0.numberOfSteps.stringValue } ?? "Steps unavailable"
-                                    DispatchQueue.main.async { steps = label }
-                                }
-                            }.buttonStyle(.plain)
                         }
                         .font(.system(size: 10)).foregroundStyle(PipGoDesignSystem.phosphorDim)
-                        .lineLimit(1).minimumScaleFactor(0.8)            // "LOW PWR 100%  Steps 12345" stays on one line
+                        .lineLimit(1).minimumScaleFactor(0.8)
                         .padding(.top, 4)
                     }
                     .onChange(of: decision.priority == 0 || decision.animation == .surprise, initial: true) { _, idle in
@@ -157,6 +147,9 @@ struct FieldTerminal: View {
         .font(.system(.caption, design: .monospaced))
         .onChange(of: motionEnabled && tab == .stat && section == "STATUS" && phase == .active, initial: true) { _, listen in
             if listen { motion.start() } else { motion.stop() }
+        }
+        .onChange(of: tab == .stat && section == "STATUS" && phase == .active, initial: true) { _, showing in
+            stepCounter.setActive(showing)              // counts only while STATUS is on screen
         }
         .onDisappear { motion.stop() }
         .sheet(item: $sheet) { item in PipGoSheet {
@@ -267,12 +260,22 @@ struct FieldTerminal: View {
         .accessibilityAction(named: "Power off") { navigator.requestPowerOff() }
         .overlay {
             TimelineView(.everyMinute) { now in
-                Text(now.date, format: .dateTime.hour().minute()).monospacedDigit()
-                    .font(.system(size: 14, weight: .heavy).width(.condensed))
-                    .lineLimit(1).minimumScaleFactor(0.8)                 // "12:59 PM" never wraps between the icons
-                    .foregroundStyle(PipGoDesignSystem.phosphor)
-                    .accessibilityLabel(now.date.formatted(.dateTime.hour().minute()))
-                    .accessibilityIdentifier("pipgo.status.time")
+                // Time with today's steps beneath it, both inside the 24 pt strip (the figure keeps its height).
+                VStack(spacing: -1) {
+                    Text(now.date, format: .dateTime.hour().minute()).monospacedDigit()
+                        .font(.system(size: 13, weight: .heavy).width(.condensed))
+                        .lineLimit(1).minimumScaleFactor(0.8)             // "12:59 PM" never wraps between the icons
+                        .foregroundStyle(PipGoDesignSystem.phosphor)
+                        .accessibilityLabel(now.date.formatted(.dateTime.hour().minute()))
+                        .accessibilityIdentifier("pipgo.status.time")
+                    Text(stepCounter.label).monospacedDigit()
+                        .font(.system(size: 8, weight: .semibold).width(.condensed))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .foregroundStyle(PipGoDesignSystem.phosphorDim)
+                        .accessibilityLabel(stepCounter.steps.map { "Steps today, \($0)" } ?? "Steps today unavailable")
+                        .accessibilityIdentifier("pipgo.status.steps")
+                }
+                .onChange(of: now.date) { _, date in stepCounter.checkDay(date) }   // new count after midnight
             }
             .allowsHitTesting(false)                            // both halves stay fully tappable
         }

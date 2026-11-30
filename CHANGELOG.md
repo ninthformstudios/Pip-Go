@@ -2,6 +2,23 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.8.0 (10) · steps on STATUS, 4–5 sections per tab, crash record
+
+- STATUS strip: today's steps beneath the time ("4,231 STEPS"), counted by the watch (Core Motion) from
+  midnight, live while STATUS is on screen; starts again at midnight. The first STATUS view asks for Motion &
+  Fitness access once. Replaces the "Read steps today" button under the figure. The figure keeps its size.
+- Each main tab has 4–5 sections: its own sections, then one APPS list with the tab's watch apps (the per-category
+  sections are gone; STAT had 12, DATA 14, MAP 11, RADIO 12).
+- Crash record for sideloaded installs (no crash reports reach a computer): Swift error messages, exceptions and
+  fatal signals with the call stack, the screens visited and memory use, kept on the watch; shown as LAST CLOSE
+  REPORT on the next launch after a crash, and under DATA › LOGS › Last session.
+- Background modes reach the app (they were set where Xcode ignores them): mindfulness, and workout-processing in
+  the Health build, so the meditation timer and Health workouts keep running with the wrist down. check-ipa checks.
+- Vault Boy the same size in every clip: each imported clip is scaled by Vault Boy (per-file height and crop in
+  `slots.json` `_figure`), 70–100 % of the walk instead of 27–100 %; the canvas uses the width beside him.
+- Install: complication bundle ID `<prefix>.watchkitapp.widgets` (Apple refused `.complication` on the owner's
+  account); WatchBridge is the Windows route (INSTALL-WINDOWS.md).
+
 ## 0.8.0 · calendar quests, level and XP
 
 - Calendar quests (DATA › QUESTS › "Calendar quests", off until turned on; asks for Calendar access once): today's
