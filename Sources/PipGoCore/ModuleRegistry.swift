@@ -41,11 +41,10 @@ struct ModuleRegistry {
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
+    /// The tab's own sections, then one APPS section with every watch app filed under the tab (4 or 5 in all).
+    /// Apps used to get a section per category as well (up to 14 per tab), which buried the main sections.
     func sections(for tab: PipGoTab) -> [String] {
         guard tab != .inv else { return tab.sections }
-        var names = tab.sections
-        for entry in modules where entry.tab == tab.title && !names.contains(entry.category) { names.append(entry.category) }
-        names.insert("APPS", at: 1)
-        return names
+        return tab.sections + (modules.contains { $0.tab == tab.title } ? ["APPS"] : [])
     }
 }

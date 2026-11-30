@@ -13,10 +13,13 @@ final class ModuleRegistryTests: XCTestCase {
         XCTAssertEqual(registry.modules.count, 52)
         XCTAssertEqual(registry.entries(for: .inv).count, 12)
         for tab in PipGoTab.allCases {
-            if tab == .inv { XCTAssertEqual(registry.sections(for: tab), ["APPS"]) }
+            let sections = registry.sections(for: tab)
+            if tab == .inv { XCTAssertEqual(sections, ["APPS"]) }
             else {
-                for item in registry.entries(for: tab) { XCTAssertTrue(registry.sections(for: tab).contains(item.category)) }
+                XCTAssertEqual(sections, tab.sections + ["APPS"], "the tab's own sections, then every app in one APPS list")
+                XCTAssertFalse(registry.entries(for: tab).isEmpty)
             }
+            XCTAssertTrue((1...5).contains(sections.count), "\(tab.title): \(sections.count) sections")
         }
     }
 

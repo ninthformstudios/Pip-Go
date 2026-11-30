@@ -169,11 +169,11 @@ final class PipGoUITests: XCTestCase {
     /// Every main section, each tab's APPS list and one app category per tab, opened the way a complication link does.
     func test10_EverySectionOpensAndRenders() {
         let stops: [(String, String)] = [
-            ("stat", "STATUS"), ("stat", "SPECIAL"), ("stat", "PERKS"), ("stat", "APPS"), ("stat", "WORKOUT"),
+            ("stat", "STATUS"), ("stat", "SPECIAL"), ("stat", "PERKS"), ("stat", "APPS"),
             ("inv", "APPS"),
-            ("data", "QUESTS"), ("data", "WORKSHOPS"), ("data", "STATS"), ("data", "LOGS"), ("data", "APPS"), ("data", "COMMS"),
-            ("map", "WORLD"), ("map", "LOCAL"), ("map", "COMPASS"), ("map", "APPS"), ("map", "ATMOSPHERE"),
-            ("radio", "NOW PLAYING"), ("radio", "LIBRARY"), ("radio", "SIGNALS"), ("radio", "APPS"), ("radio", "MUSIC"),
+            ("data", "QUESTS"), ("data", "WORKSHOPS"), ("data", "STATS"), ("data", "LOGS"), ("data", "APPS"),
+            ("map", "WORLD"), ("map", "LOCAL"), ("map", "COMPASS"), ("map", "APPS"),
+            ("radio", "NOW PLAYING"), ("radio", "LIBRARY"), ("radio", "SIGNALS"), ("radio", "APPS"),
         ]
         for (tabName, section) in stops {
             let encoded = section.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? section
