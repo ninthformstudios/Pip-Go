@@ -71,7 +71,7 @@ for variant in health default; do
     touch "$OUT/.marker"; sleep 1
     if [ "$tab" = boot ]; then args=(); label="fresh launch (boot splash, then STAT › STATUS)"
     else args=(-pipgo-open "pipgo://open?tab=$tab&section=$section"); label="$tab › ${section//%20/ }"; fi
-    launched=$(xcrun simctl launch "$UDID" "$BID" "${args[@]}" 2>&1)
+    launched=$(xcrun simctl launch "$UDID" "$BID" ${args[@]+"${args[@]}"} 2>&1)   # bash 3.2: empty array under set -u
     pid=$(echo "$launched" | sed -n 's/.*: \([0-9][0-9]*\)$/\1/p')
     sleep 15
     if [ -n "$pid" ] && ps -p "$pid" > /dev/null 2>&1; then

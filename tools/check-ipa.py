@@ -43,6 +43,8 @@ def main(path):
     check(w.get("WKCompanionAppBundleIdentifier") == ios_id, f"WKCompanionAppBundleIdentifier = {w.get('WKCompanionAppBundleIdentifier')}")
     check(w.get("WKRunsIndependentlyOfCompanionApp") is True, "WKRunsIndependentlyOfCompanionApp = YES")
     check(w.get("UIDeviceFamily") == [4], "UIDeviceFamily = [4] (watch)")
+    modes = w.get("WKBackgroundModes", [])
+    check("mindfulness" in modes, f"WKBackgroundModes {modes} include mindfulness (meditation timer with the wrist down)")
     mv = tuple(int(x) for x in str(w.get("MinimumOSVersion", "99")).split("."))
     check(mv <= (26, 6, 1), f"MinimumOSVersion {w.get('MinimumOSVersion')} <= 26.6.1")
     a = archs(z.read(watch + w["CFBundleExecutable"]))

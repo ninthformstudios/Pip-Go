@@ -3,10 +3,16 @@ include:
 name: PipGoHealth
 targets:
   PIP-GO:
+    info:
+      path: Apps/PipGoWatch/Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLName: pipgo
+            CFBundleURLSchemes: [pipgo]
+        WKBackgroundModes: [mindfulness, workout-processing]   # HKWorkoutSession keeps running with the wrist down
     settings:
       base:
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) PIPGO_HEALTH"
         CODE_SIGN_ENTITLEMENTS: Health/PipGo.entitlements
         INFOPLIST_KEY_NSHealthShareUsageDescription: Read your activity rings, mindful sessions and the selected heart, workout, sleep, breathing, noise or cycle entry when requested.
         INFOPLIST_KEY_NSHealthUpdateUsageDescription: Save workouts and meditation sessions you start in PIP-GO to Health.
-        INFOPLIST_KEY_WKBackgroundModes: mindfulness workout-processing

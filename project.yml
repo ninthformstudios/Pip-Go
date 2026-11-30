@@ -30,6 +30,9 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: pipgo
             CFBundleURLSchemes: [pipgo]
+        # Not INFOPLIST_KEY_WKBackgroundModes: Xcode ignores that setting, so the key never reached the app and
+        # the meditation timer's runtime session could not run with the wrist down.
+        WKBackgroundModes: [mindfulness]
     dependencies:
       - target: PIP-GOComplication
     settings:
@@ -47,7 +50,6 @@ targets:
         INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: Show your outstanding reminders privately in the DATA tab.
         INFOPLIST_KEY_WKApplication: YES
         INFOPLIST_KEY_WKWatchOnly: YES
-        INFOPLIST_KEY_WKBackgroundModes: mindfulness
         CODE_SIGN_STYLE: Automatic
         TARGETED_DEVICE_FAMILY: "4"
         SUPPORTS_MACCATALYST: NO
