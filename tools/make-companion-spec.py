@@ -4,7 +4,8 @@ Why: Windows signing tools that work with a free Apple Account (e.g. the iloader
 .ipa and push any embedded Watch app to the paired watch. A watch-only app can't be delivered that way.
 Watch app changes for this configuration only:
   - WKWatchOnly removed; WKCompanionAppBundleIdentifier = iPhone bundle ID; WKRunsIndependentlyOfCompanionApp = YES
-  - bundle IDs become <prefix> (iPhone), <prefix>.watchkitapp (watch), <prefix>.watchkitapp.complication
+  - bundle IDs become <prefix> (iPhone), <prefix>.watchkitapp (watch), <prefix>.watchkitapp.widgets (complication;
+    not ".complication": Apple answered 9400 "not available" for that string on the owner's free account, 30 Nov 2026)
 Run: python3 -I tools/make-companion-spec.py   (writes companion-project.yml next to project.yml)
 """
 import pathlib, re, sys
@@ -23,7 +24,7 @@ spec = must_replace(spec, "        INFOPLIST_KEY_WKWatchOnly: YES\n",
 spec = must_replace(spec, "PRODUCT_BUNDLE_IDENTIFIER: $(PIPGO_BUNDLE_PREFIX).watchapp\n",
                     "PRODUCT_BUNDLE_IDENTIFIER: $(PIPGO_BUNDLE_PREFIX).watchkitapp\n")
 spec = must_replace(spec, "PRODUCT_BUNDLE_IDENTIFIER: $(PIPGO_BUNDLE_PREFIX).watchapp.complication\n",
-                    "PRODUCT_BUNDLE_IDENTIFIER: $(PIPGO_BUNDLE_PREFIX).watchkitapp.complication\n")
+                    "PRODUCT_BUNDLE_IDENTIFIER: $(PIPGO_BUNDLE_PREFIX).watchkitapp.widgets\n")
 ios_target = """  PIP-GO-iPhone:
     type: application
     platform: iOS

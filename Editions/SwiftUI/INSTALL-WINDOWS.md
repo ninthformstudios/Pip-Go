@@ -56,7 +56,7 @@ Use the IPA CI committed to `Testing/ci-evidence/apps/` for the commit named at 
 from Health; `PIP-GO-unsigned.ipa` has no entitlements. Each has a `.sha256` beside it.
 
 Identifiers stay the same for re-signing: iPhone `com.ninthformstudios.pipgo`, watch `com.ninthformstudios.pipgo.watchkitapp`,
-complication `com.ninthformstudios.pipgo.watchkitapp.complication`; one entitlement (HealthKit) in the Health build.
+complication `com.ninthformstudios.pipgo.watchkitapp.widgets`; one entitlement (HealthKit) in the Health build.
 The older IPA passes every structure check (`python3 tools/check-ipa.py <ipa>`): companion delivery, arm64_32 for the S8,
 watchOS 10.0 minimum, one WidgetKit complication.
 
@@ -84,6 +84,11 @@ The IPA lands in `ci-out/PIP-GO-health-unsigned.ipa`.
    - Add the **PIP-GO** complication: touch and hold the face › Edit › Complications.
    - **Settings › General › Return to Clock › PIP-GO › Return to App.**
 8. **Every 7 days**, repeat step 4 with the same `.ipa`. The free signing expires and PIP-GO stops opening until you re-sign. Your navigation and journal stay on the watch when you re-sign over the existing install.
+
+**WatchBridge error 9400** `An App ID with Identifier '…watchkitapp.complication' is not available` (30 Nov 2026, the
+owner's first WatchBridge run, after sign-in worked): Apple would not register that identifier for the account. The
+complication's bundle ID is now `<prefix>.watchkitapp.widgets`; use an IPA built after this change (`apps/check-ipa-health.log` names `watchkitapp.widgets`; see
+`summary.md`). The iPhone and watch-app IDs registered in that run are reused, so the retry needs one new App ID.
 
 ### Known iloader errors and fixes (from real attempts)
 
