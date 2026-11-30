@@ -1,9 +1,9 @@
-# PIP-GO watch evidence · 2026-11-29T20:44:20Z · commit cc34eeeffb6197882ce3c0a3318218a43bfb5fad
+# PIP-GO watch evidence · 2026-11-30T01:23:59Z · commit d8162c2848ad96bcd173cdb846c2fa0a49a783ca
 - Toolchain: Xcode 26.6 Build version 17F113 
-- PASS · Swift package tests (PipGoCore, macOS host) (53s) · swift-test.log
-    	 Executed 97 tests, with 0 failures (0 unexpected) in 0.064 (0.086) seconds
+- PASS · Swift package tests (PipGoCore, macOS host) (59s) · swift-test.log
+    	 Executed 97 tests, with 0 failures (0 unexpected) in 0.065 (0.084) seconds
     ✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
-- PASS · Import owner slot art (404s) · slot-art.log
+- PASS · Import owner slot art (422s) · slot-art.log
 - PASS · Animation coverage (every moment → clip) (0s) · coverage.log
 - PASS · Preview HTML from the app mappings (3s) · preview.log
     IMPORTED RadiantGhoulMeditationVaultboy.gif: 78 frame(s) @ 0.040s, loop 3.15s, backdrop #333333 removed, Vault Boy 84% of the walk's height, canvas 301x248, still 0 (tinted)
@@ -166,75 +166,23 @@
     consecutive alpha change: 28.9 25.1 26.8 27.0 26.7 31.3 24.5 32.2
     loop transition 7->0 change 32.2 vs mean of others 27.2: SMOOTH
 - PASS · XcodeGen default project (0s) · xcodegen.log
-- PASS · Build PIP-GO (watchOS Simulator, unsigned) (88s) · build-sim.log
-- PASS · Build PIP-GO (watchOS device arm64, Release, unsigned) (89s) · build-device.log
-- PASS · XcodeGen health variant (0s) · xcodegen-health.log
-- PASS · Build health variant (Simulator, unsigned) (80s) · build-health.log
-- PASS · XcodeGen weather variant (1s) · xcodegen-weather.log
-- PASS · Build weather variant (Simulator, unsigned) (73s) · build-weather.log
+- PASS · Build PIP-GO (watchOS Simulator, unsigned) (115s) · build-sim.log
 - PASS · Generate companion specs (0s) · companion-spec.log
 - PASS · XcodeGen companion (default) (0s) · xcodegen-companion-default.log
-- PASS · Build companion default (iOS device + embedded watchOS app, Release) (88s) · build-companion-default.log
-- PASS · Check PIP-GO-unsigned.ipa structure (1s) · check-ipa-default.log
-    sha256 f1efb63f155a4e7b92c63e4c1819c863c739eb6fcd606b4c34a012077f1a55ed  ci-out/PIP-GO-unsigned.ipa
-    size PIP-GO-unsigned.ipa:  52M · watch app  63M
+- PASS · Build companion default (iOS device + embedded watchOS app, Release) (126s) · build-companion-default.log
+- PASS · Check PIP-GO-unsigned.ipa structure (0s) · check-ipa-default.log
+    sha256 94633f4e5d62ebfaa8f85e6ecd7ad3642e5dd97f76de9d08447f34784716317f  ci-out/PIP-GO-unsigned.ipa
+    size PIP-GO-unsigned.ipa:  53M · watch app  63M
 - PASS · XcodeGen companion (health) (0s) · xcodegen-companion-health.log
-- PASS · Build companion health (iOS device + embedded watchOS app, Release) (93s) · build-companion-health.log
-- PASS · Check PIP-GO-health-unsigned.ipa structure (0s) · check-ipa-health.log
+- PASS · Build companion health (iOS device + embedded watchOS app, Release) (124s) · build-companion-health.log
+- PASS · Check PIP-GO-health-unsigned.ipa structure (1s) · check-ipa-health.log
     PASS HealthKit entitlement embedded in watch app
-    sha256 c57df99c7b75f19565b44e0c67ea4f14df3a9782bc4abf442b8bfae1f68fb98a  ci-out/PIP-GO-health-unsigned.ipa
-    size PIP-GO-health-unsigned.ipa:  53M · watch app  63M
-- PASS · Clip trace (2s) · trace.log
-- PASS · Event preview HTML (1s) · preview.log
+    sha256 fd37d4a02d681b8e82a9c1a892482cefce5ccd7f24557c4f33075e066f63d145  ci-out/PIP-GO-health-unsigned.ipa
+    size PIP-GO-health-unsigned.ipa:  52M · watch app  63M
+- PASS · Clip trace (3s) · trace.log
+- PASS · Event preview HTML (0s) · preview.log
 - PASS · module-registry.json bundled
     embedded: PIP-GOComplication.appex
-- Simulator runtime: com.apple.CoreSimulator.SimRuntime.watchOS-26-5 · device type: com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-40mm-2nd-generation
-- PASS · Install on SE 40mm simulator (12s) · install.log
-- PASS · Cold launch (1s) · launch-1.log
-    screenshot: screens/01-cold-launch.png
-- FAIL(115) · simctl openurl pipgo://open?tab=inv&section=APPS (1s) · openurl-inv.log
-- PASS · Launch with -pipgo-open pipgo://open?tab=inv&section=APPS (1s) · link-inv.log
-    screenshot: screens/02-link-inv-APPS.png
-- FAIL(115) · simctl openurl pipgo://open?tab=map&section=WORLD (1s) · openurl-map.log
-- PASS · Launch with -pipgo-open pipgo://open?tab=map&section=WORLD (0s) · link-map.log
-    screenshot: screens/02-link-map-WORLD.png
-- FAIL(115) · simctl openurl pipgo://open?tab=radio&section=NOW%20PLAYING (0s) · openurl-radio.log
-- PASS · Launch with -pipgo-open pipgo://open?tab=radio&section=NOW%20PLAYING (0s) · link-radio.log
-    screenshot: screens/02-link-radio-NOWPLAYING.png
-- FAIL(115) · simctl openurl pipgo://open?tab=data&section=LOGS (0s) · openurl-data.log
-- PASS · Launch with -pipgo-open pipgo://open?tab=data&section=LOGS (1s) · link-data.log
-    screenshot: screens/02-link-data-LOGS.png
-- Left PIP-GO for: com.apple.NanoSettings
-    screenshot: screens/03-other-app.png
-- PASS · Return to PIP-GO (warm resume) (1s) · launch-2.log
-    screenshot: screens/04-warm-resume.png
-- PASS · Relaunch after terminate (1s) · launch-3.log
-    screenshot: screens/05-cold-restore.png
-- PASS · UI tests on SE 40mm simulator (674s) · uitest.log
-    Test Case '-[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders]' passed (149.948 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test11_StopwatchRunsFromInventory]' passed (23.981 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test12_AchievementCelebrationAndPerksList]' passed (10.271 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName]' passed (5.610 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration]' passed (13.994 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test15_RecordingScenario]' passed (30.462 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test16_AnimationPassRecording]' passed (55.166 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test17_QuestAndFitnessShortcutsAndRingValues]' passed (25.703 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test18_EveryClipFrameLoads]' passed (5.381 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test19_ReviewTour]' passed (117.882 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test1_FreshLaunchShowsStatusWithTime]' passed (5.298 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test20_LevelBarSheetAndLevelUp]' passed (18.663 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test21_CalendarEventsBecomeTodaysQuests]' passed (16.618 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (10.764 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.869 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (14.517 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (13.566 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (11.837 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test7_RingCelebrationShowsOnStatus]' passed (5.448 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test8_MeditationTimerByTouch]' passed (14.131 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test9_PowerOnSplashPlaysAndCanBeSkipped]' passed (6.837 seconds).
-- PASS · Recorded scenario (stand-in figure) (74s) · uitest-recording.log
-    recording: status-recording.mp4 (3.0M)
-- PASS · Recorded review tour (stand-in figure) (102s) · uitest-tour.log
-    recording: tour-recording.mp4 (5.0M)
+- QUICK build: simulator run and UI tests skipped (start the workflow by hand with 'full', or use [full ci])
 
 Overall: PASS
