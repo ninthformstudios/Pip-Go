@@ -3,13 +3,6 @@ include:
 name: PipGoHealth
 targets:
   PIP-GO:
-    info:
-      path: Apps/PipGoWatch/Info.plist
-      properties:
-        CFBundleURLTypes:
-          - CFBundleURLName: pipgo
-            CFBundleURLSchemes: [pipgo]
-        WKBackgroundModes: [workout-processing]   # added to project.yml's [mindfulness] (XcodeGen appends lists): HKWorkoutSession runs with the wrist down
     settings:
       base:
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) PIPGO_HEALTH"

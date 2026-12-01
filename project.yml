@@ -30,9 +30,9 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: pipgo
             CFBundleURLSchemes: [pipgo]
-        # Not INFOPLIST_KEY_WKBackgroundModes: Xcode ignores that setting, so the key never reached the app and
-        # the meditation timer's runtime session could not run with the wrist down.
-        WKBackgroundModes: [mindfulness]
+        # No WKBackgroundModes for now: 0.8.0 (10) with [mindfulness, mindfulness, workout-processing] would not
+        # start on the owner's watch (not even from a complication), while 0.7.0 without the key did. Re-add one
+        # mode at a time once a build with it is seen to open on the watch.
     dependencies:
       - target: PIP-GOComplication
     settings:
