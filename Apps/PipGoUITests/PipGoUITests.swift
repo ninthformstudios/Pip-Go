@@ -102,7 +102,13 @@ final class PipGoUITests: XCTestCase {
         enterTerminal()
         XCTAssertTrue(tab("RADIO").waitForExistence(timeout: 5))
         tab("RADIO").tap()
-        app.buttons["SIGNALS"].firstMatch.tap()
+        let signals = app.buttons["SIGNALS"].firstMatch
+        XCTAssertTrue(signals.waitForExistence(timeout: 5))
+        signals.tap()
+        // Wait until the section is really selected, then give the saved state a moment before the hard stop.
+        let selected = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: signals)
+        XCTAssertEqual(XCTWaiter().wait(for: [selected], timeout: 5), .completed, "SIGNALS selected before the restart")
+        sleep(2)
         app.terminate()
         launch(reset: false)
         XCTAssertTrue(tab("RADIO").waitForExistence(timeout: 10), "terminal, not clock, is restored")
@@ -255,7 +261,7 @@ final class PipGoUITests: XCTestCase {
         XCTAssertEqual(time.frame.midX, screen.midX, accuracy: 6, "time centred")
         let steps = app.staticTexts["pipgo.status.steps"]
         XCTAssertTrue(steps.exists, "today's steps in the strip")
-        XCTAssertEqual(steps.label, "Steps today, 4231")
+        XCTAssertEqual(steps.label.filter(\.isNumber), "4231", "label \(steps.label) (grouping follows the locale)")
         XCTAssertGreaterThan(steps.frame.midY, time.frame.midY, "steps beneath the time")
         XCTAssertEqual(steps.frame.midX, screen.midX, accuracy: 6, "steps centred")
         XCTAssertLessThanOrEqual(steps.frame.maxY, screen.maxY, "steps fully on screen")
