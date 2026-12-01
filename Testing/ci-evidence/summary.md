@@ -1,11 +1,12 @@
-# PIP-GO watch evidence · 2026-12-01T04:46:46Z · commit 1a1726a5c003d9a2d6134a332e3547e65bd9e7ef
+# PIP-GO watch evidence · 2026-12-01T05:12:50Z · commit b0949d00edab35c8af451df4184b6113af911149
 - Toolchain: Xcode 26.6 Build version 17F113 
-- PASS · Swift package tests (PipGoCore, macOS host) (57s) · swift-test.log
-    	 Executed 97 tests, with 0 failures (0 unexpected) in 0.092 (0.110) seconds
+- PASS · 32-bit safety (arm64_32: no Int of whole-date seconds) (0s) · check-32bit.log
+- PASS · Swift package tests (PipGoCore, macOS host) (31s) · swift-test.log
+    	 Executed 99 tests, with 0 failures (0 unexpected) in 0.041 (0.055) seconds
     ✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
-- PASS · Import owner slot art (384s) · slot-art.log
-- PASS · Animation coverage (every moment → clip) (0s) · coverage.log
-- PASS · Preview HTML from the app mappings (4s) · preview.log
+- PASS · Import owner slot art (398s) · slot-art.log
+- PASS · Animation coverage (every moment → clip) (1s) · coverage.log
+- PASS · Preview HTML from the app mappings (3s) · preview.log
     IMPORTED RadiantGhoulMeditationVaultboy.gif: 78 frame(s) @ 0.040s, loop 3.15s, backdrop #333333 removed, Vault Boy 84% of the walk's height, canvas 301x248, still 0 (tinted)
     SLOT achievement.calmMind30: RadiantGhoulMeditationVaultboy.gif
     SLOT achievement.calmMind7: RadiantGhoulMeditationVaultboy.gif
@@ -166,20 +167,20 @@
     consecutive alpha change: 28.9 25.1 26.8 27.0 26.7 31.3 24.5 32.2
     loop transition 7->0 change 32.2 vs mean of others 27.2: SMOOTH
 - PASS · XcodeGen default project (0s) · xcodegen.log
-- PASS · Build PIP-GO (watchOS Simulator, unsigned) (83s) · build-sim.log
+- PASS · Build PIP-GO (watchOS Simulator, unsigned) (126s) · build-sim.log
 - PASS · Generate companion specs (0s) · companion-spec.log
-- PASS · XcodeGen companion (default) (0s) · xcodegen-companion-default.log
-- PASS · Build companion default (iOS device + embedded watchOS app, Release) (88s) · build-companion-default.log
-- PASS · Check PIP-GO-unsigned.ipa structure (0s) · check-ipa-default.log
-    sha256 6afad7a4d24c1a030281fbc183bded35c06a363a240d4bd3e6ff01c65de8b63b  ci-out/PIP-GO-unsigned.ipa
-    size PIP-GO-unsigned.ipa:  52M · watch app  63M
+- PASS · XcodeGen companion (default) (1s) · xcodegen-companion-default.log
+- PASS · Build companion default (iOS device + embedded watchOS app, Release) (126s) · build-companion-default.log
+- PASS · Check PIP-GO-unsigned.ipa structure (1s) · check-ipa-default.log
+    sha256 d86e9d232cb019825679d30f1d251a6e24ba83ccfaa43970e062427ddcc19355  ci-out/PIP-GO-unsigned.ipa
+    size PIP-GO-unsigned.ipa:  53M · watch app  63M
 - PASS · XcodeGen companion (health) (1s) · xcodegen-companion-health.log
-- PASS · Build companion health (iOS device + embedded watchOS app, Release) (84s) · build-companion-health.log
-- PASS · Check PIP-GO-health-unsigned.ipa structure (0s) · check-ipa-health.log
+- PASS · Build companion health (iOS device + embedded watchOS app, Release) (118s) · build-companion-health.log
+- PASS · Check PIP-GO-health-unsigned.ipa structure (1s) · check-ipa-health.log
     PASS HealthKit entitlement embedded in watch app
-    sha256 91c04c4c11fa2d038eb572331fb52e644d45cf5551a8d19677b181eba5e466fc  ci-out/PIP-GO-health-unsigned.ipa
+    sha256 e5033f69088b70c520f598529dd9a29bbb6f02813cb4d2e45580abe58b0ee949  ci-out/PIP-GO-health-unsigned.ipa
     size PIP-GO-health-unsigned.ipa:  53M · watch app  63M
-- PASS · Clip trace (3s) · trace.log
+- PASS · Clip trace (4s) · trace.log
 - PASS · Event preview HTML (0s) · preview.log
 - PASS · module-registry.json bundled
     embedded: PIP-GOComplication.appex
