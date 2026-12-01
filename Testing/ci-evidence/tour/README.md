@@ -1,11 +1,11 @@
-# PIP-GO review tour · commit 71be10f
+# PIP-GO review tour · commit abd6cd7
 
-Real screenshots of the app built from commit `71be10fbb85a167349fb34801cef66d88e48c508`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/46348079989).
+Real screenshots of the app built from commit `abd6cd7a2ea6baa54c9f7363164734ba30f0fdd4`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/46570450903).
 The character is the original stand-in figure (the app's test mode); everything else is the app as built.
 
 Recording of the same walk-through: [tour-recording.mp4](tour-recording.mp4)
 
-### STAT › STATUS on first launch: figure centred, Go Decker, bottom strip with Current Quest (clipboard) left, time, Activity Rings right
+### STAT › STATUS on first launch: figure centred, LVL · Go Decker · XP bar, bottom strip with Current Quest (clipboard) left, time over today's steps (test value 4,231), Activity Rings right
 
 <img src="tour-01-status.png" width="216" alt="tour-01-status">
 

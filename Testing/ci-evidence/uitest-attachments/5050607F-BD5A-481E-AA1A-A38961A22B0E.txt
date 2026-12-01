@@ -1,0 +1,44 @@
+Application, 0x1048cc280, pid: 75312, label: 'PIP-GO' <App element pid: 75312>
+  Window, 0x1048cc640, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 75312, elementOrHash.elementID: 4426067968.6>
+    Other, 0x1048cde00, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 75312, elementOrHash.elementID: 4372914496.8>
+      Other, 0x1048cfe80, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 75312, elementOrHash.elementID: 4371113600.10>
+        Other, 0x1048cdb80, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 75312, elementOrHash.elementID: 4374280192.13>
+          Other, 0x1048cc140, {{5.0, 40.0}, {152.0, 25.0}}, identifier: 'pipgo.rail' <AX element pid: 75312, elementOrHash.elementID: 4494522880.14>
+            Button, 0x1048cc500, {{5.0, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.STAT', label: 'Status', Selected <AX element pid: 75312, elementOrHash.elementID: 4426842112.21>
+            Button, 0x1048cee40, {{35.5, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.INV', label: 'Watch app inventory' <AX element pid: 75312, elementOrHash.elementID: 4426852864.22>
+            Button, 0x1048cfd40, {{66.0, 40.0}, {30.0, 25.0}}, identifier: 'pipgo.tab.DATA', label: 'Quests and journal' <AX element pid: 75312, elementOrHash.elementID: 4374017024.23>
+            Button, 0x1048cf700, {{96.0, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.MAP', label: 'Map and navigation' <AX element pid: 75312, elementOrHash.elementID: 4370590720.24>
+            Button, 0x1048ced00, {{126.5, 40.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.RADIO', label: 'Media and radio' <AX element pid: 75312, elementOrHash.elementID: 4494512128.25>
+          ScrollView, 0x1048cf5c0, {{5.0, 67.0}, {152.0, 103.0}} <AX element pid: 75312, elementOrHash.elementID: 4428686336.15>
+            Other, 0x1048cfac0, {{5.0, 67.0}, {152.0, 233.5}} <AX element pid: 75312, elementOrHash.elementID: 4374001216.26>
+              Other, 0x1048b7480, {{19.0, 67.0}, {124.0, 90.0}}, identifier: 'pipgo.vaultboy', label: 'Vault Boy, sleeping, Sleep context is active' <AX element pid: 75312, elementOrHash.elementID: 4372549120.29>
+                Other, 0x1048b70c0, {{19.0, 67.0}, {124.0, 90.0}} <AX element pid: 75312, elementOrHash.elementID: 4494513152.38>
+                Image, 0x1048b7700, {{52.0, 67.0}, {58.0, 90.0}}, label: 'artComeflywithmemoonvaultboy_27' <AX element pid: 75312, elementOrHash.elementID: 4494512640.39>
+              Button, 0x1048b7340, {{9.0, 157.5}, {37.0, 10.0}}, identifier: 'pipgo.level', label: 'Level 2', value: 100 of 350 XP <AX element pid: 75312, elementOrHash.elementID: 4372548608.30>
+              StaticText, 0x1048b7ac0, {{61.2, 157.5}, {39.5, 10.0}}, identifier: 'pipgo.operator.name', label: 'Go Decker' <AX element pid: 75312, elementOrHash.elementID: 4372550144.31>
+              StaticText, 0x1048b7e80, {{43.2, 174.0}, {75.5, 12.0}}, label: 'PWR READING…' <AX element pid: 75312, elementOrHash.elementID: 4428896256.32>
+              StaticText, 0x1048b7200, {{5.0, 186.0}, {152.0, 17.0}}, identifier: 'pipgo.meditation.check', label: 'MEDITATION · NOT YET, —' <AX element pid: 75312, elementOrHash.elementID: 4428895232.33>
+                StaticText, 0x1048b7d40, {{5.0, 186.0}, {113.5, 17.0}}, label: 'MEDITATION · NOT YET' <AX element pid: 75312, elementOrHash.elementID: 4428897280.40>
+                StaticText, 0x1048b0140, {{147.5, 186.5}, {9.5, 16.0}}, label: '—' <AX element pid: 75312, elementOrHash.elementID: 4428900864.41>
+              Button, 0x1048b3e80, {{5.0, 204.0}, {152.0, 30.0}}, identifier: 'pipgo.meditate', label: 'Meditate, ›' <AX element pid: 75312, elementOrHash.elementID: 4428894720.34>
+                StaticText, 0x1048b3480, {{9.0, 211.0}, {48.5, 16.0}}, label: 'Meditate' <AX element pid: 75312, elementOrHash.elementID: 4428895744.42>
+                StaticText, 0x1048b03c0, {{148.0, 210.5}, {5.0, 17.0}}, label: '›' <AX element pid: 75312, elementOrHash.elementID: 4428898304.43>
+              Button, 0x1048b1e00, {{5.0, 238.0}, {152.0, 30.0}}, label: 'Start workout, ›' <AX element pid: 75312, elementOrHash.elementID: 4374281728.35>
+                StaticText, 0x1048b0f00, {{9.0, 245.0}, {75.5, 16.0}}, label: 'Start workout' <AX element pid: 75312, elementOrHash.elementID: 4374275072.44>
+                StaticText, 0x1048b0dc0, {{148.0, 244.5}, {5.0, 17.0}}, label: '›' <AX element pid: 75312, elementOrHash.elementID: 4374280704.45>
+              Switch, 0x1048b08c0, {{5.0, 269.0}, {152.0, 31.5}}, label: 'Calendar animations', value: 0 <AX element pid: 75312, elementOrHash.elementID: 4374268416.36>
+                StaticText, 0x1048b1400, {{5.0, 269.0}, {62.0, 31.5}}, label: 'Calendar animations' <AX element pid: 75312, elementOrHash.elementID: 4374276608.46>
+                Switch, 0x1048b3ac0, {{121.0, 274.0}, {36.0, 22.0}}, value: 0 <AX element pid: 75312, elementOrHash.elementID: 4427561984.3>
+          Button, 0x1048b0640, {{5.0, 170.0}, {76.0, 24.0}}, identifier: 'pipgo.shortcut.quest', label: 'Current Quest', value: No tracked quest, ... <AX element pid: 75312, elementOrHash.elementID: 4374278144.16>
+            Button, 0x1048b3c00, {{5.0, 170.0}, {76.0, 24.0}}, label: 'QuestLog' <AX element pid: 75312, elementOrHash.elementID: 4374273536.27>
+          Button, 0x1048b1cc0, {{81.0, 170.0}, {76.0, 24.0}}, identifier: 'pipgo.shortcut.rings', label: 'Activity Rings', value: unavailable <AX element pid: 75312, elementOrHash.elementID: 4374274560.17>
+            Button, 0x1048b1540, {{81.0, 170.0}, {76.0, 24.0}} <AX element pid: 75312, elementOrHash.elementID: 4374269952.28>
+              Other, 0x1048b0280, {{81.0, 170.0}, {76.0, 24.0}} <AX element pid: 75312, elementOrHash.elementID: 4374270464.37>
+          StaticText, 0x1048b1900, {{58.8, 171.0}, {44.5, 13.0}}, identifier: 'pipgo.status.time', label: '4:25 AM' <AX element pid: 75312, elementOrHash.elementID: 4374267904.18>
+          StaticText, 0x1048b2300, {{63.2, 183.0}, {35.5, 10.0}}, identifier: 'pipgo.status.steps', label: 'Steps today unavailable' <AX element pid: 75312, elementOrHash.elementID: 4374272000.19>
+          Other, 0x1048b1680, {{5.0, 40.0}, {152.0, 138.0}} <AX element pid: 75312, elementOrHash.elementID: 4374271488.20>
+  Window (Main), 0x1048b2800, {{154.0, 33.5}, {6.0, 32.0}} <AX element pid: 75312, elementOrHash.elementID: 4426911744.5>
+  Window, 0x1048b1f40, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 75312, elementOrHash.elementID: 4371023872.7>
+    StatusBar, 0x1048b2e40, {{0.0, 0.0}, {162.0, 28.0}} <AX element pid: 75312, elementOrHash.elementID: 4371559424.9>
+      Other, 0x1048b2580, {{0.0, 0.0}, {162.0, 28.0}} <AX element pid: 75312, elementOrHash.elementID: 4372914944.11>
+      Other, 0x1048b3980, {{0.0, 0.0}, {162.0, 28.0}} <AX element pid: 75312, elementOrHash.elementID: 4374066944.12>

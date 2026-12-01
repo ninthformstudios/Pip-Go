@@ -9,7 +9,8 @@ PASS WKWatchOnly absent (companion delivery)
 PASS WKCompanionAppBundleIdentifier = com.ninthformstudios.pipgo
 PASS WKRunsIndependentlyOfCompanionApp = YES
 PASS UIDeviceFamily = [4] (watch)
-PASS WKBackgroundModes ['mindfulness'] include mindfulness (meditation timer with the wrist down)
+PASS WKBackgroundModes [] has no duplicates
+PASS pipgo:// registered once (['pipgo'])
 PASS MinimumOSVersion 10.0 <= 26.6.1
 PASS watch binary archs ['arm64_32', 'arm64'] include arm64_32 (S8)
 PASS module-registry.json bundled
