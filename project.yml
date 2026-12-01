@@ -14,7 +14,7 @@ settings:
     PIPGO_BUNDLE_PREFIX: com.ninthformstudios.pipgo
     DEVELOPMENT_TEAM: ""
     MARKETING_VERSION: "0.8.0"
-    CURRENT_PROJECT_VERSION: 10
+    CURRENT_PROJECT_VERSION: 11
 
 targets:
   PIP-GO:
