@@ -80,7 +80,7 @@ struct VaultBoyStatus: View {
             // Original test dummy drawn in code, driven by the same variant timing, frame index and crop box.
             let v = currentVariant(at: date) ?? builtIn
             let frames = max(v.frames, 1)
-            let index = live && frames > 1 ? Int(date.timeIntervalSinceReferenceDate / v.interval) % frames : min(v.still ?? 0, frames - 1)
+            let index = live && frames > 1 ? PipGoFrameClock.index(at: date, interval: v.interval, count: frames) : min(v.still ?? 0, frames - 1)
             TestDummyFigure(phase: Double(index) / Double(frames), celebrating: !idle && decision.animation != .walking, label: idle ? "WALK \(index)" : art.label.uppercased())
                 .aspectRatio(PipGoOwnerArt.builtInWalkBox.width / PipGoOwnerArt.builtInWalkBox.height, contentMode: .fit)
         } else if let owner = currentVariant(at: date), owner.isBuiltIn {

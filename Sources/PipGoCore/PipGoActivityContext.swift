@@ -212,7 +212,7 @@ public struct PipGoArtwork: Equatable, Sendable {
     /// The frame image to show at a moment in time. Reduce Motion or a paused cadence always gets frame 0.
     public func frameName(at date: Date, playing: Bool) -> String {
         guard playing, frameCount > 1 else { return framePrefix + "0" }
-        let index = Int(date.timeIntervalSinceReferenceDate / interval) % frameCount
+        let index = PipGoFrameClock.index(at: date, interval: interval, count: frameCount)   // 32-bit safe
         return framePrefix + String(index)
     }
 }

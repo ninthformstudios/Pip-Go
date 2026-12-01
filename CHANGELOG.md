@@ -2,6 +2,16 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.8.0 (12) · animations no longer crash the watch
+
+- Fix: every animated screen closed PIP-GO on the Apple Watch SE (2nd gen). The SE runs apps as 32-bit (arm64_32),
+  and the frame for "now" was picked as Int(seconds since 2001 / frame length), about 5.4 billion for the walk,
+  past 32-bit Int's 2.1 billion, so Swift trapped. The simulator and Macs are 64-bit, so no test could see it;
+  Reduce Motion (still frames) avoided it, which is how the owner found it. PipGoFrameClock reduces the time to
+  one loop first; CI now fails on any Int(...) of whole-date seconds (tools/check-32bit.py).
+- The crash recorder is off at launch: every build that started it would not open on the watch (cause not yet known).
+- The duplicated background modes and pipgo:// registration that 0.8.0 (10) carried are gone (check-ipa fails on them).
+
 ## 0.8.0 (10) · steps on STATUS, 4–5 sections per tab, crash record
 
 - STATUS strip: today's steps beneath the time ("4,231 STEPS"), counted by the watch (Core Motion) from

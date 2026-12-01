@@ -28,7 +28,7 @@ struct QuestClipView: View {
             Group {
                 if standIn {
                     let frames = max(v?.frames ?? 8, 1), interval = v?.interval ?? 0.15
-                    TestDummyFigure(phase: reduced ? 0.5 : Double(Int(frame.date.timeIntervalSinceReferenceDate / interval) % frames) / Double(frames),
+                    TestDummyFigure(phase: reduced ? 0.5 : Double(PipGoFrameClock.index(at: frame.date, interval: interval, count: frames)) / Double(frames),
                                     celebrating: true, label: (v?.source ?? "neutral").replacingOccurrences(of: ".gif", with: ""))
                 } else if let v {
                     OwnerClipFrame(name: v.frameName(at: frame.date, playing: !reduced), variant: v,

@@ -93,7 +93,7 @@ struct FieldTerminal: View {
                                 // Name centred under the figure, the level to its left and the XP bar to its right
                                 // (equal widths, so the name stays centred). Costs no height: the figure keeps its size.
                                 HStack(spacing: 3) {
-                                    levelLabel(blink: wellness.levelUp(at: tick.date) && Int(tick.date.timeIntervalSince1970) % 2 == 0)
+                                    levelLabel(blink: wellness.levelUp(at: tick.date) && PipGoFrameClock.firstHalf(of: 2, at: tick.date))
                                     Text(operatorName)
                                         .font(.system(size: nameSize, weight: .regular))
                                         .foregroundStyle(PipGoDesignSystem.phosphor)

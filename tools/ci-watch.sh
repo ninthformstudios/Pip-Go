@@ -29,6 +29,7 @@ note "# PIP-GO watch evidence · $(date -u +%FT%TZ) · commit ${GITHUB_SHA:-$(gi
 { sw_vers; uname -m; xcodebuild -version; xcodebuild -showsdks; xcrun simctl list runtimes; } > "$OUT/toolchain.txt" 2>&1
 note "- Toolchain: $(xcodebuild -version | tr '\n' ' ')"
 
+step "32-bit safety (arm64_32: no Int of whole-date seconds)" 1 check-32bit.log -- python3 tools/check-32bit.py
 step "Swift package tests (PipGoCore, macOS host)" 1 swift-test.log -- swift test
 grep -E "Executed [0-9]+ tests|Test run with" "$OUT/swift-test.log" | tail -2 | sed 's/^/    /' | tee -a "$SUMMARY"
 

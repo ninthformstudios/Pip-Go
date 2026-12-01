@@ -93,3 +93,33 @@ final class PipGoOwnerArtTests: XCTestCase {
         XCTAssertEqual(art.slots["x"]?.first?.figureX, 0.3)
     }
 }
+
+/// arm64_32 (the SE 2nd generation): frame maths must never turn the seconds since 2001 divided by a frame
+/// length into an Int (about 5.4 billion for the walk in late 2026; Int tops out at 2,147,483,647 there).
+final class PipGoFrameClockTests: XCTestCase {
+    func testSameFrameAsTheOldMathsButSmallNumbers() {
+        // 2001 to 2060, odd offsets, the intervals the app uses.
+        for seconds in stride(from: 0.0, through: 1_900_000_000, by: 77_777_777.123) {
+            let date = Date(timeIntervalSinceReferenceDate: seconds)
+            for (interval, count) in [(0.04, 90), (0.15, 8), (0.2, 16), (1.0, 1), (30, 3), (0.056, 96)] {
+                let expected = count > 1 ? Int(seconds / interval) % count : 0     // fine on this 64-bit test host
+                let got = PipGoFrameClock.index(at: date, interval: interval, count: count)
+                XCTAssertTrue((0..<max(count, 1)).contains(got))
+                // Floating point may put a boundary instant in the neighbouring frame; never further.
+                let distance = min(abs(got - expected), count - abs(got - expected))
+                XCTAssertLessThanOrEqual(distance, 1, "t=\(seconds) interval=\(interval)")
+            }
+        }
+    }
+
+    func testValuesStayWithin32Bits() {
+        let late2026 = Date(timeIntervalSinceReferenceDate: 818_000_000)
+        XCTAssertGreaterThan(818_000_000 / 0.15, Double(Int32.max), "the old maths overflowed a 32-bit Int")
+        XCTAssertEqual(PipGoFrameClock.index(at: late2026, interval: 0.15, count: 8), Int(818_000_000 / 0.15) % 8)
+        XCTAssertEqual(PipGoFrameClock.index(at: Date(timeIntervalSinceReferenceDate: -5), interval: 1, count: 4), 3, "before 2001")
+        XCTAssertEqual(PipGoFrameClock.index(at: late2026, interval: 0, count: 8), 0)
+        XCTAssertEqual(PipGoOwnerArt.builtInWalk.frameName(at: late2026, playing: true), "Walk" + String(Int(818_000_000 / 0.15) % 8))
+        XCTAssertTrue(PipGoFrameClock.firstHalf(of: 2, at: Date(timeIntervalSinceReferenceDate: 818_000_000.5)))
+        XCTAssertFalse(PipGoFrameClock.firstHalf(of: 2, at: Date(timeIntervalSinceReferenceDate: 818_000_001.5)))
+    }
+}

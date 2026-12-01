@@ -41,7 +41,7 @@ public struct PipGoOwnerArt: Codable, Equatable, Sendable {
         }
         public func frameName(at date: Date, playing: Bool) -> String {
             guard playing, frames > 1, interval > 0 else { return imageName(min(max(still ?? 0, 0), max(frames - 1, 0))) }
-            return imageName(Int(date.timeIntervalSinceReferenceDate / interval) % frames)
+            return imageName(PipGoFrameClock.index(at: date, interval: interval, count: frames))   // 32-bit safe
         }
         /// Drawn from the built-in Walk/Rope frames (shared crop box, tinted at draw time) rather than an imported clip.
         public var isBuiltIn: Bool { source == PipGoOwnerArt.builtInRope.source || source == PipGoOwnerArt.builtInWalk.source }
@@ -88,7 +88,7 @@ public struct PipGoOwnerArt: Codable, Equatable, Sendable {
     public func variant(_ slot: String, at date: Date, period: TimeInterval = 30) -> Variant? {
         let list = variants(slot)
         guard !list.isEmpty else { return nil }
-        return list[Int(date.timeIntervalSinceReferenceDate / period) % list.count]
+        return list[PipGoFrameClock.index(at: date, interval: period, count: list.count)]
     }
 
     /// One-shot animations (power on/off) take the next variant each time they play.
@@ -103,7 +103,7 @@ public struct PipGoOwnerArt: Codable, Equatable, Sendable {
     public func idleVariant(at date: Date, period: TimeInterval = 30) -> Variant? {
         let list = variants(Self.idleRotation)
         guard !list.isEmpty else { return nil }
-        let index = Int(date.timeIntervalSinceReferenceDate / period) % (list.count + 1)
+        let index = PipGoFrameClock.index(at: date, interval: period, count: list.count + 1)
         return index == 0 ? nil : list[index - 1]
     }
 
