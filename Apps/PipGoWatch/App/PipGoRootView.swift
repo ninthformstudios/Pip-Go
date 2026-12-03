@@ -24,6 +24,8 @@ struct PipGoRootView: View {
     @AppStorage("pipgo.operator.name") private var operatorName = "Go Decker"
     @AppStorage("pipgo.idleRotation") private var idleRotation = false
     @AppStorage("pipgo.power.count") private var powerCount = 0
+    /// Green (Fallout 4) or amber (New Vegas); the screen content is rebuilt with the new palette when it changes.
+    @AppStorage(PipGoTheme.key) private var themeRaw = PipGoTheme.green.rawValue
     @State private var splash: (variant: PipGoOwnerArt.Variant, label: String, reveal: TimeInterval, after: () -> Void)?
     @State private var shownPowerOn = 0
     @State private var sheet: ConsoleSheet?
@@ -37,6 +39,7 @@ struct PipGoRootView: View {
     var body: some View {
         ZStack {
             PipGoDesignSystem.screen.ignoresSafeArea()
+            Group {
             if navigator.clockVisible {
                 PipGoClock(enter: { navigator.powerOn() }, settings: { sheet = .settings },
                            open: { navigator.open($0); click() }, lastTab: tab)
@@ -80,6 +83,8 @@ struct PipGoRootView: View {
                 .onAppear { syncCrown(); if crownTabs { railFocused = true } }
                 .ignoresSafeArea(.container, edges: tab == .stat && section == "STATUS" ? .bottom : [])
             }
+            }
+            .id(themeRaw)        // only the screen content: the boot state above survives a theme change
             if splash == nil && navigator.bootRequests != shownPowerOn && splashAllowed {
                 PipGoPowerSplash.glass.ignoresSafeArea().zIndex(9)   // the boot's first frame is glass, never STATUS
             }
@@ -152,6 +157,7 @@ struct PipGoRootView: View {
                 ScrollView {
                     VStack(alignment: .leading) {
                         Text("DISPLAY").font(TerminalRole.header.font)
+                        PipGoThemeToggle()
                         TerminalPreferences()
                         Text("ON RETURN").font(TerminalRole.header.font)
                         Picker("On return", selection: $navigator.policy) {

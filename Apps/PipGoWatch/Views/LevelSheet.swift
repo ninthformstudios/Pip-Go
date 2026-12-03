@@ -23,11 +23,11 @@ struct LevelSheet: View {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(line.title).font(.system(size: 12, design: .monospaced))
                                 .lineLimit(1).minimumScaleFactor(0.7)
-                            Text("\(line.count) × \(line.each) XP").font(.system(size: 9, design: .monospaced))
+                            Text(line.detail ?? "\(line.count) × \(line.each) XP").font(.system(size: 9, design: .monospaced))
                                 .foregroundStyle(PipGoDesignSystem.phosphorDim)
                         }
                         Spacer(minLength: 2)
-                        Text("\(line.count * line.each)").font(.system(size: 12, design: .monospaced)).monospacedDigit()
+                        Text("\(line.xp)").font(.system(size: 12, design: .monospaced)).monospacedDigit()
                             .lineLimit(1).fixedSize()
                     }
                     .padding(.trailing, 6)
@@ -41,8 +41,8 @@ struct LevelSheet: View {
                 }
                 .font(.system(size: 12, design: .monospaced))
                 .padding(.trailing, 6)
-                Text("Complete quests (calendar quests too), record field notes, earn perks and fitness achievements. "
-                     + "Each level needs 150 XP more than the last.")
+                Text("Complete quests (calendar quests too), record field notes, earn perks and fitness achievements; "
+                     + "at 8 PM each day's steps add 1 XP per 100. Each level needs 150 XP more than the last.")
                     .font(.system(size: 9)).foregroundStyle(PipGoDesignSystem.phosphorDim)
                     .fixedSize(horizontal: false, vertical: true)
             }

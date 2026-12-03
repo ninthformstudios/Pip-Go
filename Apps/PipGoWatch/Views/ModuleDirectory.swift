@@ -91,7 +91,7 @@ struct ModuleDetail: View {
                 if let art = OwnerArtCatalog.shared.variant("app." + module.id, at: .now) {
                     TimelineView(.animation(minimumInterval: art.interval, paused: reduced)) { frame in
                         Image(art.frameName(at: frame.date, playing: !reduced))
-                            .resizable().interpolation(.high).scaledToFit().frame(height: 70)
+                            .resizable().interpolation(.high).ownerArtTint(art).scaledToFit().frame(height: 70)
                             .frame(maxWidth: .infinity)
                     }.accessibilityHidden(true)
                 }

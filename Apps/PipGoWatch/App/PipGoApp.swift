@@ -25,6 +25,13 @@ struct PipGoApp: App {
         if ProcessInfo.processInfo.arguments.contains("-pipgo-reset"), let domain = Bundle.main.bundleIdentifier {
             UserDefaults.standard.removePersistentDomain(forName: domain)
         }
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-pipgo-theme"), i + 1 < args.count, let theme = PipGoTheme(rawValue: args[i + 1]) {
+            UserDefaults.standard.set(theme.rawValue, forKey: PipGoTheme.key)
+        }
+        #endif
+        PipGoDesignSystem.apply(PipGoTheme.saved)   // after a reset or a test theme, before the first frame
     }
 
     var body: some Scene {

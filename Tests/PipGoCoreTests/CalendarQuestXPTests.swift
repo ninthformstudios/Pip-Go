@@ -149,6 +149,37 @@ final class PipGoXPTests: XCTestCase {
         xp.update(achievements: tracker)
         XCTAssertEqual(xp.achievements, 1, "Field Veteran 10")
         XCTAssertEqual(xp.total, total + 250)
-        XCTAssertEqual(xp.lines.map(\.count), [1, 1, 1, 1])
+        XCTAssertEqual(xp.lines.map(\.count), [1, 1, 1, 1, 0], "quests, notes, perks, achievements, daily steps")
+    }
+}
+
+final class PipGoStepXPTests: XCTestCase {
+    private var utc: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }
+    private func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+        utc.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+    }
+
+    func testOneXPPer100StepsAt8PM() {
+        XCTAssertEqual(PipGoStepXP.xp(forSteps: 8_734), 87)
+        XCTAssertEqual(PipGoStepXP.xp(forSteps: 99), 0)
+        XCTAssertEqual(PipGoStepXP.cutoff(for: at(3, 9), calendar: utc), at(3, 20))
+        var xp = PipGoXP()
+        xp.update(stepAwards: ["2026-12-01": 10_050, "2026-12-02": 4_399])
+        XCTAssertEqual(xp.stepXP, 100 + 43)
+        XCTAssertEqual(xp.steps, 14_449)
+        XCTAssertEqual(xp.total, 143)
+        XCTAssertEqual(xp.lines.last?.xp, 143)
+    }
+
+    func testDueAfter8PMOnceAndCatchesUpMissedDays() {
+        let since = at(1, 9)
+        XCTAssertEqual(PipGoStepXP.dueDays(now: at(1, 19, 59), since: since, awarded: [], calendar: utc), [], "not before 8 PM")
+        XCTAssertEqual(PipGoStepXP.dueDays(now: at(1, 20), since: since, awarded: [], calendar: utc), [at(1, 0)])
+        XCTAssertEqual(PipGoStepXP.dueDays(now: at(1, 23), since: since, awarded: ["2026-12-01"], calendar: utc), [], "once a day")
+        // Away for two days: both missed evenings are awarded at the next opening, but not today's before 8 PM.
+        XCTAssertEqual(PipGoStepXP.dueDays(now: at(3, 10), since: since, awarded: [], calendar: utc), [at(1, 0), at(2, 0)])
+        // Nothing before the first day counted, and nothing older than the watch's 7 days of steps.
+        XCTAssertEqual(PipGoStepXP.dueDays(now: at(3, 21), since: at(3, 8), awarded: [], calendar: utc), [at(3, 0)])
+        XCTAssertEqual(PipGoStepXP.dueDays(now: at(20, 21), since: since, awarded: [], calendar: utc).count, 7)
     }
 }

@@ -123,3 +123,27 @@ final class PipGoFrameClockTests: XCTestCase {
         XCTAssertFalse(PipGoFrameClock.firstHalf(of: 2, at: Date(timeIntervalSinceReferenceDate: 818_000_001.5)))
     }
 }
+
+final class PipGoSurprisePoolTests: XCTestCase {
+    func testEveryStatusClipOnceAndNoFullScreenOnlyClip() {
+        func v(_ source: String, _ prefix: String) -> PipGoOwnerArt.Variant { .init(prefix: prefix, frames: 2, interval: 0.1, source: source) }
+        let art = PipGoOwnerArt(slots: [
+            "boot": [v("Logo.gif", "artLogoFull_")],
+            "powerOn": [v("Logo.gif", "artLogoFull_"), v("Armour.gif", "artArmourFull_")],
+            "workshopCreated": [v("Armour.gif", "artArmour_")],
+            "celebration": [v("Lucky.gif", "artLucky_"), v("Trophy.gif", "artTrophy_")],
+            "achievementEarned": [v("Trophy.gif", "artTrophy_")],
+        ]).withBuiltInRope()
+        let pool = art.surprisePool
+        XCTAssertEqual(Set(pool.map(\.source)), ["Armour.gif", "Lucky.gif", "Trophy.gif", PipGoOwnerArt.builtInRope.source])
+        XCTAssertEqual(pool.count, 4, "each clip once")
+        XCTAssertEqual(pool.first { $0.source == "Armour.gif" }?.prefix, "artArmour_", "the STATUS-sized variant, not the full-screen one")
+        var surprise = PipGoSurprise()
+        var played: [String] = []
+        for i in 0..<4 {
+            played += [surprise.roll(pool: pool.map(\.source), now: Date(timeIntervalSince1970: Double(i) * 1000), odds: 1, gap: 0,
+                                     random: { 0.42 })].compactMap { $0 }
+        }
+        XCTAssertEqual(Set(played).count, 4, "every clip plays once before any repeats: \(played)")
+    }
+}

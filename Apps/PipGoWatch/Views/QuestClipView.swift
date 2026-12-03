@@ -54,9 +54,18 @@ struct OwnerClipFrame: View {
 
     var body: some View {
         Image(name).resizable().interpolation(.high).antialiased(true)
+            .ownerArtTint(variant)
             .frame(width: height * CGFloat(variant.canvasAspect), height: height)
             .offset(x: CGFloat(variant.cropOffset(width: Double(width), height: Double(height))))
             .frame(width: width, height: height, alignment: .leading)
             .clipped()
+    }
+}
+
+extension View {
+    /// Imported clips are stored white-and-black ("mono") and take the theme colour here, as the walk frames do:
+    /// green on the Fallout 4 scheme, amber on New Vegas. White leaves older pre-tinted frames unchanged.
+    func ownerArtTint(_ variant: PipGoOwnerArt.Variant) -> some View {
+        colorMultiply(variant.mono == true ? PipGoDesignSystem.phosphor : .white)
     }
 }

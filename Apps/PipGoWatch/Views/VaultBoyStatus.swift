@@ -121,7 +121,7 @@ private struct BuiltInFrames: View {
     let name: String
 
     var body: some View {
-        let box = PipGoOwnerArt.builtInWalkBox, canvas = PipGoOwnerArt.builtInWalkCanvas
+        let (canvas, box) = PipGoOwnerArt.builtInGeometry(variant)   // rope: its own square canvas, not the walk's
         GeometryReader { proxy in
             let scale = min(proxy.size.height / box.height, proxy.size.width / box.width)
             Image(name)

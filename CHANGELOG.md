@@ -2,6 +2,23 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.9.0 (13) · amber display, auto boot, every clip in the surprise, steps XP
+
+- Amber display (Fallout: New Vegas): a switch under the figure on STAT › STATUS (and Settings › DISPLAY) turns
+  the whole terminal amber #FFB642 on #17110A. Imported clips are now stored white-and-black and coloured at draw
+  time like the walk frames, so they turn amber too (green looks exactly as before); the rocket rings and the quest
+  clipboard take a matching hue shift. The complication stays green.
+- Opening never stops at the clock's Power on: where opening would resume on the clock (after a power off, or the
+  return setting), the Enclave boot plays by itself into STAT › STATUS. Return settings read "Boot after 2 min" etc.
+- Boot and power screens are centred on the watch (they were anchored to the bottom like the STATUS figure).
+- The wrist-raise surprise draws from every clip that plays on STATUS (a shuffle bag: all of them once before any
+  repeats), plus the jump rope; it used to draw only the idle-rotation slot, so e.g. the power-armour clip never came.
+- Jump rope no longer stretched: its 240 × 240 frames have their own canvas and crop box (they were squeezed into
+  the walk's 160 × 248).
+- Steps earn XP at 8 PM: that day's steps (midnight to 8 PM), 1 XP per 100 steps, with a short "Steps · +XP" clip;
+  missed evenings are awarded at the next opening (up to 7 days back, from the day this build first runs). The LEVEL
+  sheet lists Daily steps.
+
 ## 0.8.0 (12) · animations no longer crash the watch
 
 - Fix: every animated screen closed PIP-GO on the Apple Watch SE (2nd gen). The SE runs apps as 32-bit (arm64_32),

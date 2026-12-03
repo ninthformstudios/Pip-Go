@@ -487,6 +487,16 @@ final class PipGoUITests: XCTestCase {
             XCUIDevice.shared.rotateDigitalCrown(delta: 0.15); sleep(1)
         }
         sleep(1); shot("tour-19-calendar-workout")
+        // New Vegas amber display (the switch on STATUS and in Settings).
+        app.terminate()
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-test-figure", "-pipgo-theme", "amber",
+                               "-pipgo-demo-steps", "4231", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        _ = app.descendants(matching: .any)["pipgo.vaultboy"].waitForExistence(timeout: 10)
+        sleep(2); shot("tour-20-status-amber")
+        let amber = app.switches["pipgo.theme.amber"].firstMatch
+        for _ in 0..<8 where !(amber.exists && amber.isHittable) { app.swipeUp() }
+        sleep(1); shot("tour-21-amber-switch")
     }
 
     private func element(containing text: String) -> XCUIElement {
@@ -532,6 +542,28 @@ final class PipGoUITests: XCTestCase {
         XCTAssertTrue(level.waitForExistence(timeout: 10))
         sleep(2)
         XCTAssertFalse(boy.label.contains("Level up"), "no repeat level up: \(boy.label)")
+    }
+
+    /// The colour scheme switch on STATUS: amber (New Vegas) turns on and off and survives a relaunch.
+    func test22_AmberDisplaySwitch() {
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-mask-figure",
+                               "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        let amber = app.switches["pipgo.theme.amber"].firstMatch
+        XCTAssertTrue(app.descendants(matching: .any)["pipgo.vaultboy"].waitForExistence(timeout: 10))
+        for _ in 0..<8 where !(amber.exists && amber.isHittable) { app.swipeUp() }
+        XCTAssertTrue(amber.exists, "Amber display switch on STATUS")
+        XCTAssertEqual(amber.value as? String, "0", "green by default")
+        amber.tap()
+        let on = expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: amber)
+        XCTAssertEqual(XCTWaiter().wait(for: [on], timeout: 5), .completed, "amber on")
+        shot("amber-on")
+        app.terminate()
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-mask-figure", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)["pipgo.vaultboy"].waitForExistence(timeout: 10))
+        for _ in 0..<8 where !(amber.exists && amber.isHittable) { app.swipeUp() }
+        XCTAssertEqual(amber.value as? String, "1", "amber kept after a relaunch")
     }
 
     /// Today's calendar events show as today's quests at their times, arrive without a celebration, and completing

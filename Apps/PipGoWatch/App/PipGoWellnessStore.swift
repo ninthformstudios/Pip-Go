@@ -1,3 +1,4 @@
+import CoreMotion
 import SwiftUI
 import WatchKit
 import os
@@ -24,6 +25,9 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     nonisolated static let levelKey = "pipgo.level.shown"
     /// Art slot for level ups; until the owner maps one, the achievement clips play.
     nonisolated static let levelUpSlot = "levelUp"
+    /// Daily step XP: day key → steps counted (midnight to 8 PM), and the first day counted.
+    nonisolated static let stepAwardsKey = "pipgo.steps.awards.v1"
+    nonisolated static let stepSinceKey = "pipgo.steps.since"
 
     @Published private(set) var rings: PipGoRingSnapshot?
     @Published private(set) var ringStatus = ""
@@ -36,6 +40,9 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     /// XP from quests, notes, perks and achievements (STATUS level bar and LEVEL sheet).
     @Published private(set) var xp = PipGoXP()
     private var journalXPKnown = false
+    private var stepAwards: [String: Int] = [:]
+    private var stepAwardRunning = false
+    private let stepHistory = CMPedometer()
     /// The surprise clip playing now: played once from `start`, then STATUS returns to the walk.
     @Published private(set) var surpriseClip: (variant: PipGoOwnerArt.Variant, start: Date, simulated: Bool)?
     private var surprise = PipGoSurprise()
@@ -73,6 +80,11 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         meditation = defaults.data(forKey: Self.timerKey).flatMap { try? JSONDecoder().decode(PipGoMeditationTimer.self, from: $0) }
         super.init()
         xp.update(achievements: achievements)
+        stepAwards = (defaults.dictionary(forKey: Self.stepAwardsKey) as? [String: Int]) ?? [:]
+        xp.update(stepAwards: stepAwards)
+        if defaults.object(forKey: Self.stepSinceKey) == nil {
+            defaults.set(Calendar.current.startOfDay(for: .now).timeIntervalSince1970, forKey: Self.stepSinceKey)
+        }
         rebuildMindfulness()
         checkMeditation()
         if let meditation { scheduleEnd(meditation) }
@@ -128,11 +140,12 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     func considerSurprise(now: Date = .now, simulated: Bool) {
         guard surpriseClip == nil || now >= surpriseEnd else { return }
         let catalog = OwnerArtCatalog.shared
-        let pool = catalog.variants(PipGoOwnerArt.idleRotation).map(\.source)
+        let clips = catalog.surprisePool                   // every STATUS clip once per round, then reshuffled
+        let pool = clips.map(\.source)
         let force = ProcessInfo.processInfo.arguments.contains("-pipgo-surprise-always")
         guard let source = surprise.roll(pool: pool, now: now, odds: force ? 1 : PipGoSurprise.odds,
                                          gap: force ? 0 : PipGoSurprise.minimumGap, random: { Double.random(in: 0..<1) }),
-              let variant = catalog.variants(PipGoOwnerArt.idleRotation).first(where: { $0.source == source }) else { return }
+              let variant = clips.first(where: { $0.source == source }) else { return }
         surpriseClip = (variant, now, simulated)
         if let data = try? JSONEncoder().encode(surprise) { defaults.set(data, forKey: Self.surpriseKey) }
         Self.log.notice("surprise \(source, privacy: .public)\(simulated ? " (simulated raise)" : "", privacy: .public)")
@@ -162,6 +175,7 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
 
     func scenePhaseChanged(_ phase: ScenePhase) {
         guard phase == .active else { return }
+        Task { await awardDailySteps() }
         checkMeditation()
         queue.prune(at: .now)
         #if PIPGO_HEALTH
@@ -267,6 +281,41 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         journalXPKnown = true
         if next != xp { xp = next }
         checkLevel()
+    }
+
+    /// At 8 PM each day the day's steps (midnight to 8 PM) become XP, 1 per 100 (`PipGoStepXP`). Runs at every
+    /// opening and each minute STATUS shows, so a missed 8 PM is awarded at the next opening (up to 7 days back).
+    func awardDailySteps(now: Date = .now) async {
+        guard !stepAwardRunning, CMPedometer.isStepCountingAvailable(),
+              CMPedometer.authorizationStatus() == .authorized else { return }
+        let since = Date(timeIntervalSince1970: defaults.double(forKey: Self.stepSinceKey))
+        let due = PipGoStepXP.dueDays(now: now, since: since, awarded: Set(stepAwards.keys))
+        guard !due.isEmpty else { return }
+        stepAwardRunning = true
+        defer { stepAwardRunning = false }
+        var newest: (steps: Int, xp: Int)?
+        for day in due {
+            let cutoff = PipGoStepXP.cutoff(for: day)
+            let steps: Int? = await withCheckedContinuation { done in
+                stepHistory.queryPedometerData(from: day, to: cutoff) { @Sendable data, _ in
+                    done.resume(returning: data?.numberOfSteps.intValue)
+                }
+            }
+            guard let steps else { continue }                  // try again at the next opening
+            stepAwards[PipGoRingTracker.dayKey(day)] = steps
+            newest = (steps, PipGoStepXP.xp(forSteps: steps))
+        }
+        defaults.set(stepAwards, forKey: Self.stepAwardsKey)
+        var next = xp
+        next.update(stepAwards: stepAwards)
+        if next != xp { xp = next }
+        if let newest, newest.xp > 0 {
+            queue.prune(at: .now)
+            queue.enqueue(.statIncreased, slot: "stat.agility",
+                          title: "Steps " + newest.steps.formatted(.number.grouping(.automatic)) + " · +\(newest.xp) XP", at: .now)
+            Self.log.notice("step xp +\(newest.xp, privacy: .public) for \(newest.steps, privacy: .public) steps")
+        }
+        checkLevel()                                           // after the steps clip, so a level up plays next
     }
 
     /// The level up shown now, if one is playing (STATUS blinks the LVL label meanwhile).

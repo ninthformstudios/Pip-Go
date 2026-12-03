@@ -17,6 +17,7 @@ struct RocketRingsView: View {
         RocketRingsCanvas(move: m ?? 0, exercise: e ?? 0, stand: s ?? 0,
                           available: (m != nil, e != nil, s != nil))
             .aspectRatio(1, contentMode: .fit)
+            .hueRotation(PipGoDesignSystem.theme.spriteHue)              // green layers → amber on New Vegas
             // Ease between readings (0.4 s); Reduce Motion applies the new values at once.
             .animation(reduced ? nil : .easeInOut(duration: 0.4), value: rings)
             .accessibilityHidden(true)   // values are spoken by the shortcut and the rows

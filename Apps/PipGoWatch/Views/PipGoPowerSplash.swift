@@ -17,7 +17,7 @@ struct PipGoPowerSplash: View {
     @State private var start = Date.now
     @State private var finished = false
 
-    static let glass = Color(red: 0.02, green: 0.03, blue: 0.02)
+    static var glass: Color { PipGoDesignSystem.glass }   // follows the green / amber theme
 
     /// Total time on screen: the reveal, then one full pass of the clip.
     static func bootDuration(_ v: PipGoOwnerArt.Variant, reveal: TimeInterval) -> TimeInterval {
@@ -42,7 +42,7 @@ struct PipGoPowerSplash: View {
                     Self.glass.ignoresSafeArea()
                     Image(reveal > 0 ? variant.imageName(Self.frameIndex(variant, reveal: reveal, at: t))
                                      : variant.frameName(at: Date(timeIntervalSinceReferenceDate: t), playing: true))
-                        .resizable().interpolation(.high).antialiased(true).scaledToFit().padding(4)
+                        .resizable().interpolation(.high).antialiased(true).ownerArtTint(variant).scaledToFit().padding(4)
                         .frame(width: geo.size.width, height: h)
                         .mask(Rectangle().frame(height: band))
                     if reveal > 0 && opening < 1 {

@@ -69,9 +69,9 @@ public enum PipGoReturnPolicy: String, CaseIterable, Codable, Sendable, Identifi
     public var title: String {
         switch self {
         case .lastScreen: "Last screen"
-        case .clockAfterTwoMinutes: "Clock after 2 min"
-        case .clockAfterOneHour: "Clock after 1 hr"
-        case .alwaysClock: "Always clock"
+        case .clockAfterTwoMinutes: "Boot after 2 min"       // the boot plays by itself; no Power on to press
+        case .clockAfterOneHour: "Boot after 1 hr"
+        case .alwaysClock: "Boot every time"
         }
     }
 

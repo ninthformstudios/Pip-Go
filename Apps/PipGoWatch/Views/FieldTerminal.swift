@@ -123,6 +123,7 @@ struct FieldTerminal: View {
                         wellness.checkMeditation(at: now)
                         guard now.timeIntervalSince(lastPowerRead) >= 30 else { return }
                         lastPowerRead = now
+                        Task { await wellness.awardDailySteps(now: now) }   // 8 PM: today's steps become XP
                         let device = WKInterfaceDevice.current()
                         device.isBatteryMonitoringEnabled = true
                         battery = device.batteryLevel
@@ -131,6 +132,7 @@ struct FieldTerminal: View {
                 }.onDisappear { WKInterfaceDevice.current().isBatteryMonitoringEnabled = false }
                 WellnessControls()
                 WorkoutControls()
+                PipGoThemeToggle().font(TerminalRole.label.font)   // colour scheme: green or New Vegas amber
                 #if PIPGO_HEALTH
                 HealthReading()
                 #endif
@@ -226,6 +228,7 @@ struct FieldTerminal: View {
         HStack(spacing: 0) {
             Button { stripTap(.quest) } label: {
                 Image("QuestLog").resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                    .hueRotation(PipGoDesignSystem.theme.spriteHue)        // green sprite → amber on New Vegas
                     .frame(width: 20, height: 20)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                     .padding(.leading, 20)                      // clear of the rounded corner

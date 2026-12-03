@@ -119,24 +119,25 @@ def still_index(images):
     return best_i
 
 def tinted(img):
-    """Same look as the built-in walk frames (white-and-black art drawn with colorMultiply(#00E700)): light fills
-    -> full #00E700, dark line art -> near black. The figure reads as a solid green body with dark outlines."""
+    """Same scheme as the built-in walk frames: white-and-black art the app colours at draw time with
+    colorMultiply(the theme's phosphor), so light fills become full green (or New Vegas amber) and dark line art
+    stays near black. Frames are stored as grey (luminance) with alpha; the manifest marks them "mono"."""
     from PIL import Image, ImageOps
     alpha = img.getchannel("A")
     lum = ImageOps.grayscale(img.convert("RGB"))
-    g = lum.point(lambda v: int(round(0xE7 * v / 255)))
-    zero = lum.point(lambda v: 0)
-    return Image.merge("RGBA", (zero, g, zero, alpha))
+    return Image.merge("RGBA", (lum, lum, lum, alpha))
 
-def process(img, tint, box):
-    """Whole scene: cropped to the content of every frame and fitted inside W x H."""
+def process(img, tint, box, centred=False):
+    """Whole scene: cropped to the content of every frame and fitted inside W x H. Bottom-anchored for STATUS
+    (feet on the ground line); centred for the full-screen boot and power screens."""
     from PIL import Image
     if box: img = img.crop(box)
     scale = min(W / img.width, H / img.height)
     img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
     if tint: img = tinted(img)
     canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    canvas.paste(img, ((W - img.width) // 2, H - img.height), img)   # one bottom-centre anchor for every frame
+    top = (H - img.height) // 2 if centred else H - img.height   # one anchor for every frame
+    canvas.paste(img, ((W - img.width) // 2, top), img)
     return canvas
 
 def figure_layout(spec):
@@ -206,10 +207,11 @@ def main():
         out = []
         for group in variants:
             stems = "+".join(f.stem for f in group)
-            spec = figures.get(stems) if slot not in SCENE_SLOTS else None
-            key = stems + ("" if spec or stems not in figures else "#scene")
+            screen = slot in SCENE_SLOTS                     # full screen: whole scene, centred
+            spec = figures.get(stems) if not screen else None
+            key = stems + ("#screen" if screen else "")
             if key not in imported:
-                prefix = "art" + re.sub(r"[^A-Za-z0-9]", "", stems) + ("Full_" if key.endswith("#scene") else "_")
+                prefix = "art" + re.sub(r"[^A-Za-z0-9]", "", stems) + ("Full_" if screen else "_")
                 images, interval = [], 0.5
                 for f in group:
                     seq, interval = frames(f)
@@ -228,13 +230,13 @@ def main():
                 for index, im in enumerate(images):
                     name = f"{prefix}{index}"
                     folder = OUT / f"{name}.imageset"; folder.mkdir()
-                    frame = process_figure(im, tint, spec, k, width) if spec else process(im, tint, box)
+                    frame = process_figure(im, tint, spec, k, width) if spec else process(im, tint, box, centred=screen)
                     frame.save(folder / f"{name}.png", optimize=True)
                     (folder / "Contents.json").write_text(json.dumps({"images": [{"filename": f"{name}.png", "idiom": "universal", "scale": "2x"}],
                                                                       "info": {"author": "xcode", "version": 1}}))
                 imported[key] = {"prefix": prefix, "frames": len(images), "interval": round(interval, 4), "still": still,
                                  "source": ", ".join(f.name for f in group), "aspect": round(width / height, 4),
-                                 "figureX": round(centre, 3)}
+                                 "figureX": round(centre, 3), "mono": bool(tint)}
                 if size is not None:
                     imported[key]["figure"] = round(size, 2)
                     sizes[stems] = size

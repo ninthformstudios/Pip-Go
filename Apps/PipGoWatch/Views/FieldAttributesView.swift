@@ -113,7 +113,7 @@ private struct JournalDetail: View {
                 if let artSlot, let art = OwnerArtCatalog.shared.variant(artSlot, at: .now) {
                     TimelineView(.animation(minimumInterval: art.interval, paused: reduced)) { frame in
                         Image(art.frameName(at: frame.date, playing: !reduced))
-                            .resizable().interpolation(.high).scaledToFit().frame(height: 70).frame(maxWidth: .infinity)
+                            .resizable().interpolation(.high).ownerArtTint(art).scaledToFit().frame(height: 70).frame(maxWidth: .infinity)
                     }.accessibilityHidden(true)
                 }
                 Label(title.uppercased(), systemImage: symbol).fontWeight(.bold)

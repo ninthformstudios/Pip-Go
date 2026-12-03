@@ -35,7 +35,9 @@ final class PipGoNavigator: ObservableObject {
         let saved = PipGoNavigationState.decode(defaults.data(forKey: Self.stateKey))
         self.state = saved ?? Self.migrated(defaults)
         Self.current = self
-        if Self.launchBoots(saved: saved, now: .now) {
+        // Opening never stops at the clock's Power on: a launch that would resume on the clock (after a power off)
+        // plays the boot instead, straight into STAT › STATUS (owner request).
+        if Self.launchBoots(saved: saved, now: .now) || saved?.clockVisible == true {
             bootRequests = 1
             skipReturnPolicyOnce = true
             mutate { $0.open(.stat, section: "STATUS", options: Self.options(for: .stat)); $0.clockVisible = false; $0.backgroundedAt = nil }
@@ -110,8 +112,13 @@ final class PipGoNavigator: ObservableObject {
                 skipReturnPolicyOnce = false
                 mutate { $0.backgroundedAt = nil }
             } else {
-                // A wrist raise resumes at once: the return policy may show the clock, but never replays the boot.
+                // A wrist raise resumes at once. Where the return policy (or an earlier power off) would show the
+                // clock and wait for Power on, the boot plays by itself instead and lands on STAT › STATUS.
                 mutate { showedClock = $0.becomeActive(at: date, policy: policy) }
+                if state.clockVisible {
+                    mutate { $0.open(.stat, section: "STATUS", options: Self.options(for: .stat)); $0.clockVisible = false }
+                    bootRequests += 1
+                }
             }
             Self.log.notice("active policy=\(self.policy.rawValue, privacy: .public) clockForced=\(showedClock, privacy: .public) tab=\(self.tab.title, privacy: .public)")
         default:
