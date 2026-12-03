@@ -1,0 +1,16 @@
+PIP-GO.app
+PIP-GO.app/Metadata.appintents
+PIP-GO.app/Metadata.appintents/version.json
+PIP-GO.app/Metadata.appintents/extract.actionsdata
+PIP-GO.app/PlugIns
+PIP-GO.app/PlugIns/PIP-GOComplication.appex
+PIP-GO.app/PlugIns/PIP-GOComplication.appex/PIP-GOComplication
+PIP-GO.app/PlugIns/PIP-GOComplication.appex/Info.plist
+PIP-GO.app/module-registry.json
+PIP-GO.app/terminal-chime.wav
+PIP-GO.app/field-interval.wav
+PIP-GO.app/Assets.car
+PIP-GO.app/PIP-GO
+PIP-GO.app/Info.plist
+PIP-GO.app/owner-art.json
+PIP-GO.app/PkgInfo

@@ -1,6 +1,6 @@
-# PIP-GO review tour · commit abd6cd7
+# PIP-GO review tour · commit e14440b
 
-Real screenshots of the app built from commit `abd6cd7a2ea6baa54c9f7363164734ba30f0fdd4`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/46570450903).
+Real screenshots of the app built from commit `e14440b51e183f0aa25e2352011470ace5308045`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/47033785813).
 The character is the original stand-in figure (the app's test mode); everything else is the app as built.
 
 Recording of the same walk-through: [tour-recording.mp4](tour-recording.mp4)
@@ -80,4 +80,12 @@ Recording of the same walk-through: [tour-recording.mp4](tour-recording.mp4)
 ### Crown down to the 6 PM workout: a calendar quest with the fitness clip
 
 <img src="tour-19-calendar-workout.png" width="216" alt="tour-19-calendar-workout">
+
+### STATUS in the New Vegas amber display (stand-in figure; your clips take the same amber)
+
+<img src="tour-20-status-amber.png" width="216" alt="tour-20-status-amber">
+
+### The Amber display (New Vegas) switch, under the figure on STATUS (also in Settings › DISPLAY)
+
+<img src="tour-21-amber-switch.png" width="216" alt="tour-21-amber-switch">
 
