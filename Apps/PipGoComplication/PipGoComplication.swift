@@ -23,7 +23,8 @@ struct PipGoComplicationView: View {
     @Environment(\.widgetFamily) private var family
     let title: String
     let detail: String
-    let symbol: String
+    let symbol: String          // SF Symbol, for the one-line inline slot only
+    let art: String             // the owner's sprite (ComplicationArt.xcassets), a template image
     let link: PipGoDeepLink
 
     var body: some View {
@@ -33,29 +34,39 @@ struct PipGoComplicationView: View {
             .accessibilityLabel("Open PIP-GO " + detail)
     }
 
+    /// The sprite, coloured like the app (or the face's accent on tinted faces) and always scaled to fit its slot.
+    private var sprite: some View {
+        Image(art).renderingMode(.template).resizable().interpolation(.high).antialiased(true)
+            .scaledToFit()
+            .foregroundStyle(bright)
+            .widgetAccentable()
+    }
+
     @ViewBuilder private var content: some View {
         switch family {
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()
-                VStack(spacing: 0) {
-                    Image(systemName: symbol).font(.system(size: 15, weight: .bold))
-                    Text(title).font(.system(size: 10, weight: .heavy).width(.condensed)).lineLimit(1).minimumScaleFactor(0.6)
-                }.foregroundStyle(bright).widgetAccentable()
+                // Inside the disc: the sprite keeps to the square inscribed in the circle (72% of its width).
+                GeometryReader { space in
+                    sprite.padding(min(space.size.width, space.size.height) * 0.14)
+                        .frame(width: space.size.width, height: space.size.height)
+                }
             }
         case .accessoryCorner:
-            Image(systemName: symbol).font(.system(size: 20, weight: .bold)).foregroundStyle(bright)
+            sprite.padding(2)
                 .widgetLabel { Text("PIP-GO " + title) }
         case .accessoryInline:
             Label("PIP-GO " + title, systemImage: symbol)
         default:
             HStack(spacing: 6) {
-                Image(systemName: symbol).font(.system(size: 22, weight: .bold)).foregroundStyle(bright).widgetAccentable()
+                sprite.aspectRatio(1, contentMode: .fit).frame(maxHeight: .infinity)   // a square, the slot's full height
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("PIP-GO").font(.system(size: 15, weight: .heavy, design: .monospaced)).foregroundStyle(bright)
+                    Text("PIP-GO").font(.system(size: 14, weight: .heavy, design: .monospaced)).foregroundStyle(bright)
                     Text(title).font(.system(size: 13, weight: .bold).width(.condensed)).foregroundStyle(phosphor)
-                    Text(detail).font(.system(size: 11)).foregroundStyle(phosphor).lineLimit(1)
+                    Text(detail).font(.system(size: 11)).foregroundStyle(phosphor)
                 }
+                .lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 0)
             }
         }
@@ -65,9 +76,9 @@ struct PipGoComplicationView: View {
 private let families: [WidgetFamily] = [.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline]
 
 private func configuration(kind: String, name: String, description: String, title: String, detail: String,
-                           symbol: String, link: PipGoDeepLink) -> some WidgetConfiguration {
+                           symbol: String, art: String, link: PipGoDeepLink) -> some WidgetConfiguration {
     StaticConfiguration(kind: kind, provider: PipGoProvider()) { _ in
-        PipGoComplicationView(title: title, detail: detail, symbol: symbol, link: link)
+        PipGoComplicationView(title: title, detail: detail, symbol: symbol, art: art, link: link)
     }
     .configurationDisplayName(name)
     .description(description)
@@ -77,37 +88,43 @@ private func configuration(kind: String, name: String, description: String, titl
 struct PipGoTerminalWidget: Widget {
     var body: some WidgetConfiguration {
         configuration(kind: "pipgo.terminal", name: "PIP-GO", description: "Open the terminal where you left it.",
-                      title: "TERMINAL", detail: "Resume", symbol: "waveform.path.ecg", link: PipGoDeepLink())
+                      title: "TERMINAL", detail: "Resume", symbol: "waveform.path.ecg", art: "complication.terminal",
+                      link: PipGoDeepLink())
     }
 }
 struct PipGoStatWidget: Widget {
     var body: some WidgetConfiguration {
         configuration(kind: "pipgo.stat", name: "PIP-GO STAT", description: "Open STAT › STATUS.",
-                      title: "STAT", detail: "Status", symbol: "figure.walk", link: PipGoDeepLink(tab: .stat, section: "STATUS"))
+                      title: "STAT", detail: "Status", symbol: "figure.walk", art: "complication.stat",
+                      link: PipGoDeepLink(tab: .stat, section: "STATUS"))
     }
 }
 struct PipGoInvWidget: Widget {
     var body: some WidgetConfiguration {
         configuration(kind: "pipgo.inv", name: "PIP-GO INV", description: "Open the watch-app inventory.",
-                      title: "INV", detail: "Apps", symbol: "square.grid.3x3.fill", link: PipGoDeepLink(tab: .inv, section: "APPS"))
+                      title: "INV", detail: "Apps", symbol: "square.grid.3x3.fill", art: "complication.inv",
+                      link: PipGoDeepLink(tab: .inv, section: "APPS"))
     }
 }
 struct PipGoDataWidget: Widget {
     var body: some WidgetConfiguration {
         configuration(kind: "pipgo.data", name: "PIP-GO DATA", description: "Open quests and the field journal.",
-                      title: "DATA", detail: "Quests", symbol: "list.bullet.clipboard", link: PipGoDeepLink(tab: .data, section: "QUESTS"))
+                      title: "DATA", detail: "Quests", symbol: "list.bullet.clipboard", art: "complication.data",
+                      link: PipGoDeepLink(tab: .data, section: "QUESTS"))
     }
 }
 struct PipGoMapWidget: Widget {
     var body: some WidgetConfiguration {
         configuration(kind: "pipgo.map", name: "PIP-GO MAP", description: "Open the local map.",
-                      title: "MAP", detail: "Local", symbol: "map.fill", link: PipGoDeepLink(tab: .map, section: "LOCAL"))
+                      title: "MAP", detail: "Local", symbol: "map.fill", art: "complication.map",
+                      link: PipGoDeepLink(tab: .map, section: "LOCAL"))
     }
 }
 struct PipGoRadioWidget: Widget {
     var body: some WidgetConfiguration {
         configuration(kind: "pipgo.radio", name: "PIP-GO RADIO", description: "Open now playing.",
-                      title: "RADIO", detail: "Now playing", symbol: "antenna.radiowaves.left.and.right", link: PipGoDeepLink(tab: .radio, section: "NOW PLAYING"))
+                      title: "RADIO", detail: "Now playing", symbol: "antenna.radiowaves.left.and.right", art: "complication.radio",
+                      link: PipGoDeepLink(tab: .radio, section: "NOW PLAYING"))
     }
 }
 

@@ -20,6 +20,10 @@ All notable PIP-GO changes are recorded here.
   lines, so option rows are no longer narrower than their text.
 - Blue display (Fallout 4 blue Pip-Boy) beside Green and Amber: STAT › STATUS and Settings › DISPLAY now list all
   three colours.
+- Complications use the owner's Fallout-style sprites (terminal, Vault Boy thumbs-up, inventory case, quest
+  file, map, radio) instead of system symbols, in phosphor green on black (the face's accent on tinted faces). Each
+  is scaled to fit its slot: inside the circle on circular faces, the full height on rectangular ones, so nothing is
+  cut off. tools/import-complication-art.py cuts Design/ComplicationArt/sheet.webp into the six template images.
 - The power-armour and rocket-ride clips are no longer cut off at the sides: their crop boxes take the whole scene,
   and STATUS scales a scene wider than the screen down to fit instead of cropping it.
 
