@@ -1,6 +1,6 @@
-# PIP-GO review tour · commit e14440b
+# PIP-GO review tour · commit 4a10633
 
-Real screenshots of the app built from commit `e14440b51e183f0aa25e2352011470ace5308045`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/47033785813).
+Real screenshots of the app built from commit `4a1063316913defdb40e29b6a292bf2781c48376`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/47982744098).
 The character is the original stand-in figure (the app's test mode); everything else is the app as built.
 
 Recording of the same walk-through: [tour-recording.mp4](tour-recording.mp4)
@@ -85,7 +85,11 @@ Recording of the same walk-through: [tour-recording.mp4](tour-recording.mp4)
 
 <img src="tour-20-status-amber.png" width="216" alt="tour-20-status-amber">
 
-### The Amber display (New Vegas) switch, under the figure on STATUS (also in Settings › DISPLAY)
+### DISPLAY COLOUR under the figure on STATUS: Green, Amber (New Vegas), Blue (also in Settings › DISPLAY)
 
-<img src="tour-21-amber-switch.png" width="216" alt="tour-21-amber-switch">
+<img src="tour-21-display-colour.png" width="216" alt="tour-21-display-colour">
+
+### STATUS in the Fallout 4 blue display
+
+<img src="tour-22-status-blue.png" width="216" alt="tour-22-status-blue">
 

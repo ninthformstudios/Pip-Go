@@ -1,0 +1,5 @@
+Query chain:
+ →Find: Target Application 'com.ninthformstudios.pipgo.watchapp'
+  ↪︎Find: Descendants matching type Button
+    ↪︎Find: Elements matching predicate '"SIGNALS" IN identifiers'
+      ↪︎Find: First Match

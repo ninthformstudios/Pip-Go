@@ -1,0 +1,61 @@
+Optional(Attributes: Application, 0x104cb0640, pid: 60201, label: 'PIP-GO'
+Element subtree:
+ →Application, 0x104cb0640, pid: 60201, label: 'PIP-GO'
+    Window, 0x104cb3840, {{0.0, 0.0}, {162.0, 197.0}}
+      Other, 0x104cb0500, {{0.0, 0.0}, {162.0, 197.0}}
+        Other, 0x104cb0dc0, {{0.0, 0.0}, {162.0, 197.0}}
+          Other, 0x104cb21c0, {{0.0, 0.0}, {162.0, 197.0}}
+            Other, 0x104cb1680, {{11.0, 8.0}, {140.0, 25.0}}, identifier: 'pipgo.rail'
+              Button, 0x104cb3200, {{11.0, 8.0}, {28.0, 25.0}}, identifier: 'pipgo.tab.STAT', label: 'Status', Selected
+              Button, 0x104cb26c0, {{39.0, 8.0}, {28.0, 25.0}}, identifier: 'pipgo.tab.INV', label: 'Watch app inventory'
+              Button, 0x104cb3c00, {{67.0, 8.0}, {28.0, 25.0}}, identifier: 'pipgo.tab.DATA', label: 'Quests and journal'
+              Button, 0x104cb17c0, {{95.0, 8.0}, {28.0, 25.0}}, identifier: 'pipgo.tab.MAP', label: 'Map and navigation'
+              Button, 0x104cb1900, {{123.0, 8.0}, {28.0, 25.0}}, identifier: 'pipgo.tab.RADIO', label: 'Media and radio'
+            ScrollView, 0x104cb0f00, {{5.0, 0.0}, {152.0, 170.0}}
+              Other, 0x104cb3480, {{5.0, 35.0}, {152.0, 373.0}}
+                Other, 0x104cb2a80, {{11.0, 35.0}, {140.0, 116.0}}, identifier: 'pipgo.vaultboy', label: 'Vault Boy walking'
+                  Other, 0x104cb1a40, {{11.0, 35.0}, {140.0, 116.0}}
+                Button, 0x104cb1040, {{9.0, 151.5}, {37.0, 10.0}}, identifier: 'pipgo.level', label: 'Level 1', value: 0 of 200 XP
+                StaticText, 0x104cb2440, {{61.2, 151.5}, {39.5, 10.0}}, identifier: 'pipgo.operator.name', label: 'Go Decker'
+                StaticText, 0x104cb3d40, {{43.2, 174.0}, {75.5, 12.0}}, label: 'PWR READING…'
+                StaticText, 0x104cb2bc0, {{5.0, 186.0}, {152.0, 17.0}}, identifier: 'pipgo.meditation.check', label: 'MEDITATION · NOT YET, —'
+                  StaticText, 0x104cb35c0, {{5.0, 186.0}, {113.5, 17.0}}, label: 'MEDITATION · NOT YET'
+                  StaticText, 0x104cb2f80, {{147.5, 186.5}, {9.5, 16.0}}, label: '—'
+                Button, 0x104cb0780, {{5.0, 204.0}, {152.0, 30.0}}, identifier: 'pipgo.meditate', label: 'Meditate, ›'
+                  StaticText, 0x104cb3ac0, {{9.0, 211.0}, {48.5, 16.0}}, label: 'Meditate'
+                  StaticText, 0x104cb3700, {{148.0, 210.5}, {5.0, 17.0}}, label: '›'
+                Button, 0x104cb0a00, {{5.0, 238.0}, {152.0, 30.0}}, label: 'Start workout, ›'
+                  StaticText, 0x104cb2580, {{9.0, 245.0}, {75.5, 16.0}}, label: 'Start workout'
+                  StaticText, 0x104cb12c0, {{148.0, 244.5}, {5.0, 17.0}}, label: '›'
+                Switch, 0x104cb1180, {{5.0, 269.0}, {152.0, 31.5}}, label: 'Calendar animations', value: 0
+                  StaticText, 0x104cb0280, {{5.0, 269.0}, {62.0, 31.5}}, label: 'Calendar animations'
+                  Switch, 0x104cb0b40, {{121.0, 274.0}, {36.0, 22.0}}, value: 0
+                StaticText, 0x104cb2940, {{5.0, 302.9}, {86.0, 12.0}}, label: 'DISPLAY COLOUR'
+                Button, 0x104cb2d00, {{5.0, 316.0}, {152.0, 30.0}}, identifier: 'pipgo.theme.green', label: 'Green, ●', Selected
+                  StaticText, 0x104cb2e40, {{9.0, 323.0}, {32.0, 16.0}}, label: 'Green'
+                  StaticText, 0x104cb1f40, {{140.0, 322.5}, {13.0, 17.0}}, label: '●'
+                Button, 0x104cb30c0, {{5.0, 347.0}, {152.0, 30.0}}, identifier: 'pipgo.theme.amber', label: 'Amber (New Vegas)'
+                  StaticText, 0x104cb0c80, {{5.0, 347.0}, {152.0, 30.0}}, label: 'Amber (New Vegas)'
+                  StaticText, 0x104cb2300, {{0.0, 0.0}, {0.0, 0.0}}
+                Button, 0x104cb08c0, {{5.0, 378.0}, {152.0, 30.0}}, identifier: 'pipgo.theme.blue', label: 'Blue'
+                  StaticText, 0x104cb0000, {{5.0, 378.0}, {152.0, 30.0}}, label: 'Blue'
+                  StaticText, 0x104cb0140, {{0.0, 0.0}, {0.0, 0.0}}
+            Button, 0x104cb1540, {{5.0, 170.0}, {76.0, 24.0}}, identifier: 'pipgo.shortcut.quest', label: 'Current Quest', value: Morning run
+              Button, 0x104cb1b80, {{5.0, 170.0}, {76.0, 24.0}}, label: 'QuestLog'
+            Button, 0x104ccf840, {{81.0, 170.0}, {76.0, 24.0}}, identifier: 'pipgo.shortcut.rings', label: 'Activity Rings', value: Move 62 percent, E...
+              Button, 0x104cce940, {{81.0, 170.0}, {76.0, 24.0}}
+                Other, 0x104cce440, {{81.0, 170.0}, {76.0, 24.0}}
+            StaticText, 0x104ccfe80, {{40.5, 170.0}, {52.0, 15.0}}, identifier: 'pipgo.status.time', label: '4:25 AM'
+            StaticText, 0x104ccd540, {{95.5, 173.5}, {26.0, 11.0}}, identifier: 'pipgo.status.date', label: 'Tuesday, December 8'
+            StaticText, 0x104ccdf40, {{56.2, 184.0}, {49.5, 10.0}}, identifier: 'pipgo.status.steps', label: 'Steps today, 4,231'
+            Other, 0x104cce300, {{5.0, 40.0}, {152.0, 138.0}}
+    Window (Main), 0x104ccf200, {{154.0, 33.5}, {6.0, 32.0}}
+    Window, 0x104cda800, {{0.0, 0.0}, {162.0, 197.0}}
+Path to element:
+ →Application, 0x104cb0640, pid: 60201, label: 'PIP-GO'
+Query chain:
+ →Find: Target Application 'com.ninthformstudios.pipgo.watchapp'
+  Output: {
+    Application, 0x104cd9a40, pid: 60201, label: 'PIP-GO'
+  }
+)
