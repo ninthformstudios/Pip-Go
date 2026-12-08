@@ -23,7 +23,7 @@ struct WorkoutControls: View {
             Toggle("Calendar animations", isOn: $activity.calendarEnabled).font(TerminalRole.label.font)
             if activity.calendarEnabled {
                 Text(activity.calendarEventTitle.map { "NOW: " + $0 } ?? activity.calendarStatus)
-                    .font(.caption2).lineLimit(2).privacySensitive()
+                    .font(.caption2).lineLimit(3).privacySensitive()
             }
         }
         .sheet(isPresented: $choosing) { PipGoSheet {

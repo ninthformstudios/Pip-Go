@@ -60,8 +60,9 @@ final class PipGoActivityStore: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        self.calendarEnabled = defaults.bool(forKey: Self.calendarOptInKey)
-        self.calendarQuestsEnabled = defaults.bool(forKey: Self.calendarQuestsKey)
+        // On unless turned off: the owner expects PIP-GO to follow the calendar without hunting for a switch.
+        self.calendarEnabled = defaults.object(forKey: Self.calendarOptInKey) as? Bool ?? true
+        self.calendarQuestsEnabled = defaults.object(forKey: Self.calendarQuestsKey) as? Bool ?? true
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
         if let i = args.firstIndex(of: "-pipgo-demo-calendar"), i + 1 < args.count {
@@ -136,6 +137,17 @@ final class PipGoActivityStore: ObservableObject {
         if phase == .active { Task { await refreshCalendar(requesting: false) } }
     }
 
+    /// Asks for Calendar access while it has never been answered, once the terminal is showing (called after the
+    /// boot). UI-test (Debug) builds skip it unless `-pipgo-ask-calendar`, so the system alert never covers a test.
+    func askForCalendarIfNeeded() async {
+        guard calendarEnabled || calendarQuestsEnabled, demoEvents == nil,
+              EKEventStore.authorizationStatus(for: .event) == .notDetermined else { return }
+        #if DEBUG
+        guard ProcessInfo.processInfo.arguments.contains("-pipgo-ask-calendar") else { return }
+        #endif
+        await refreshCalendar(requesting: true)
+    }
+
     func refreshCalendar(requesting: Bool) async {
         let now = Date.now
         if let demoEvents, calendarQuestsEnabled {
@@ -159,10 +171,13 @@ final class PipGoActivityStore: ObservableObject {
         if status == .notDetermined, requesting {
             _ = try? await eventStore.requestFullAccessToEvents()
             status = EKEventStore.authorizationStatus(for: .event)
+            // A store created before access was granted can keep answering "no events" until it is reset.
+            if status == .fullAccess { eventStore.reset() }
         }
         guard status == .fullAccess else {
             calendarCategory = nil; calendarEventTitle = nil
-            calendarStatus = status == .notDetermined ? "Calendar access not requested" : "Calendar access off in Settings"
+            calendarStatus = status == .notDetermined ? "Calendar access not requested yet"
+                : "Calendar access off: allow PIP-GO in the watch's Settings › Privacy & Security"
             return
         }
         let start = Calendar.current.startOfDay(for: now)

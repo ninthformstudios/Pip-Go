@@ -171,6 +171,8 @@ if grep -q "PipGoUITests" project.yml; then
     -destination "platform=watchOS Simulator,id=$UDID" -derivedDataPath $DD CODE_SIGNING_ALLOWED=NO \
     -resultBundlePath "$OUT/uitests.xcresult"
   grep -E "Test Case .*(passed|failed)" "$OUT/uitest.log" | sed 's/^/    /' | tee -a "$SUMMARY"
+  # Where taps start to arrive below the hidden system clock (test23 prints one line per menu height).
+  grep -E "^TOUCH-PROBE|^top [0-9]+: " "$OUT/uitest.log" | sort -u | sed 's/^/    /' | tee -a "$SUMMARY" || true
   # Screen recording of the scenario with the original stand-in figure (no character artwork).
   xcrun simctl io "$UDID" recordVideo --codec h264 --force "$OUT/status-recording.mp4" > "$OUT/record.log" 2>&1 &
   REC=$!

@@ -588,6 +588,36 @@ final class PipGoUITests: XCTestCase {
         XCTAssertTrue(blue.isSelected, "blue kept after a relaunch")
     }
 
+    /// Measurement, not a pass/fail check: with the system clock hidden, how high can the menu sit and still get taps?
+    /// The menu is placed at several heights (Debug `-pipgo-menu-top`) and INV is tapped at its centre and near its
+    /// top edge. Results go to the "touch-probe" attachment (one line per height) for choosing the menu position.
+    func test23_TopStripTouchProbe() {
+        var lines = ["TOUCH-PROBE (menu top in pt from the top of the 162 x 197 pt screen)"]
+        func tapLands(_ element: XCUIElement, dy: CGFloat) -> Bool {
+            element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: dy)).tap()
+            let on = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: element)
+            return XCTWaiter().wait(for: [on], timeout: 2) == .completed
+        }
+        for top in [10, 14, 18, 22, 26, 30, 34] {
+            app.launchArguments = ["-pipgo-reset", "-pipgo-no-splash", "-pipgo-mask-figure", "-pipgo-menu-top", String(top)]
+            app.launch()
+            let inv = tab("INV"), data = tab("DATA")
+            guard inv.waitForExistence(timeout: 10) else { lines.append("top \(top): menu missing"); app.terminate(); continue }
+            let frame = inv.frame
+            let upper = tapLands(inv, dy: 0.2)          // a fingertip on the upper part of the label
+            let centre = tapLands(data, dy: 0.5)        // XCUITest's own tap point
+            lines.append("top \(top): tab y \(Int(frame.minY))-\(Int(frame.maxY)) · upper tap y \(Int(frame.minY + frame.height * 0.2)) "
+                         + (upper ? "OK" : "NO") + " · centre tap y \(Int(frame.midY)) " + (centre ? "OK" : "NO"))
+            app.terminate()
+        }
+        let report = lines.joined(separator: "\n")
+        print(report)
+        let attachment = XCTAttachment(string: report)
+        attachment.name = "touch-probe"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     /// Today's calendar events show as today's quests at their times, arrive without a celebration, and completing
     /// one plays the quest-complete clip and earns XP.
     func test21_CalendarEventsBecomeTodaysQuests() {

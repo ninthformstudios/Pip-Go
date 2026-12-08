@@ -5,7 +5,13 @@ All notable PIP-GO changes are recorded here.
 ## 0.9.1 (14) · no system clock, date, quest view, blue display, uncut scenes
 
 - The white watchOS clock in the top-right corner is hidden on every PIP-GO screen and sheet, and the tab menu
-  moves up into the space it took.
+  moves up (top at 30 pt instead of 40). watchOS keeps the strip where the clock sat for its own touches even when
+  the clock is hidden (tabs placed at 8 pt never received a tap), so the menu stops just below it; a measuring UI
+  test (test23) records where taps start to land.
+- Calendar: "Calendar quests" and "Calendar animations" are on unless turned off, and PIP-GO asks for Calendar
+  access once after the boot (it used to wait for a switch in DATA › QUESTS). After access is granted the event
+  store is reset, so today's events show at once rather than after a relaunch. If access is off, the quest list
+  says where to allow it.
 - STAT › STATUS shows the date beside the time (e.g. 10:09 TUE 8).
 - Opening a saved quest shows it read-only: objective, due/repeat, workshop, "Complete quest" (asks to confirm),
   Track, and a separate "Edit quest" that opens the form. New quests still open straight in the form. Editing has

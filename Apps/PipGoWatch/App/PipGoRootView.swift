@@ -14,6 +14,7 @@ struct PipGoRootView: View {
     @EnvironmentObject private var lifecycleRecorder: PipGoLifecycleRecorder
     @EnvironmentObject private var navigator: PipGoNavigator
     @EnvironmentObject private var wellness: PipGoWellnessStore
+    @EnvironmentObject private var activity: PipGoActivityStore
     @Environment(\.accessibilityReduceMotion) private var reduced
     @AppStorage("pipgo.display.crt") private var texture = true
     /// Manual haptics (touch navigation, TAB toggle). Off by default: `WKInterfaceDevice.play` can also sound
@@ -33,6 +34,18 @@ struct PipGoRootView: View {
     @State private var crownValue = 0.0
     @FocusState private var railFocused: Bool
 
+    /// Top of the tab menu, in points from the top of the screen (the safe area used to put it at 40).
+    /// Debug builds take `-pipgo-menu-top N` so the UI tests can measure where taps start to arrive.
+    private static let menuTop: CGFloat = {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-pipgo-menu-top"), i + 1 < args.count, let value = Double(args[i + 1]) {
+            return CGFloat(value)
+        }
+        #endif
+        return 30
+    }()
+
     private var tab: PipGoTab { navigator.tab }
     private var section: String { navigator.section }
 
@@ -46,7 +59,6 @@ struct PipGoRootView: View {
             } else {
                 VStack(spacing: 2) {
                     PipGoTabBar(selection: tab) { navigate($0, nil) }
-                        .padding(.horizontal, 6)                        // clear of the rounded top corners
                         .simultaneousGesture(DragGesture(minimumDistance: 26).onEnded { drag in
                             guard abs(drag.translation.width) > abs(drag.translation.height) * 2 else { return }
                             navigate(tab.moving(by: drag.translation.width < 0 ? 1 : -1), nil)
@@ -82,8 +94,9 @@ struct PipGoRootView: View {
                     }
                 }
                 .onAppear { syncCrown(); if crownTabs { railFocused = true } }
-                // The menu moves up into the space the hidden system clock used.
-                .padding(.top, 8)
+                // The menu moves up into the space the hidden system clock used, but not into the strip where it
+                // sat: watchOS keeps that strip's touches (tabs at 8 pt from the top never received a tap).
+                .padding(.top, Self.menuTop)
                 .ignoresSafeArea(.container, edges: tab == .stat && section == "STATUS" ? [.top, .bottom] : .top)
             }
             }
@@ -112,6 +125,11 @@ struct PipGoRootView: View {
             boot()
         }
         .onChange(of: navigator.powerOffRequests) { _, _ in powerOff() }
+        // Calendar access is asked for once the boot has finished, never over the Enclave logo.
+        .task(id: splash == nil && !navigator.clockVisible) {
+            guard splash == nil, !navigator.clockVisible, (try? await Task.sleep(for: .seconds(1.5))) != nil else { return }
+            await activity.askForCalendarIfNeeded()
+        }
         .onChange(of: navigator.linkRequests) { _, _ in
             // A complication or Siri link opens its destination directly, even mid-boot.
             if splash != nil { splash = nil; PipGoWalkPhase.startMidStride() }

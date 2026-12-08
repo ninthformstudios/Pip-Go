@@ -109,7 +109,7 @@ struct FieldDataView: View {
             .accessibilityIdentifier("pipgo.calendar.quests")
         if activity.calendarQuestsEnabled {
             Text(calendarQuestStatus).font(.system(size: 9)).foregroundStyle(PipGoDesignSystem.phosphorDim)
-                .lineLimit(2)
+                .lineLimit(3)
         }
         PipGoSelectionRow(title: "Calendar", value: "7d") { page = .agenda }
         PipGoSelectionRow(title: "Apple Reminders", value: "›") { page = .reminders }

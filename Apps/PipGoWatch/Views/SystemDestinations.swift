@@ -84,7 +84,8 @@ struct WatchAgenda: View {
             if reminders { granted = try await store.requestFullAccessToReminders() }
             else { granted = try await store.requestFullAccessToEvents() }
             guard !Task.isCancelled else { return }
-            guard granted else { status = "Access is off. Review permissions in Settings."; return }
+            guard granted else { status = "Access is off. Allow PIP-GO in the watch's Settings › Privacy & Security."; return }
+            store.reset()          // a store made before access was granted can return nothing until reset
             if reminders {
                 let predicate = store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: nil, calendars: nil)
                 let items: [EKReminder] = await withCheckedContinuation { continuation in
