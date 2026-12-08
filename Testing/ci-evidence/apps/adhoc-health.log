@@ -1,6 +1,0 @@
---- watch app entitlements (health)
-Executable=/Users/runner/work/Pip-Go/Pip-Go/DD-companion-health/Build/Products/Release-iphoneos/PIP-GO.app/Watch/PIP-GO.app/PIP-GO
-[Dict]
-	[Key] com.apple.developer.healthkit
-	[Value]
-		[Bool] true
