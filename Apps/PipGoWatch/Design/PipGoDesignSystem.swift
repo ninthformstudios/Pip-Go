@@ -1,14 +1,27 @@
 import SwiftUI
 
-/// Display colour scheme: the Fallout 4 green, or the Fallout: New Vegas amber (Settings or STAT › STATUS).
+/// Display colour scheme (STAT › STATUS, and Settings › DISPLAY): the Fallout 4 green, the Fallout: New Vegas
+/// amber, or the Fallout 4 blue Pip-Boy.
 enum PipGoTheme: String, CaseIterable, Identifiable {
-    case green, amber
+    case green, amber, blue
     static let key = "pipgo.theme"
     var id: String { rawValue }
-    var title: String { self == .amber ? "Amber (New Vegas)" : "Green (Fallout 4)" }
+    var title: String {
+        switch self {
+        case .green: "Green"
+        case .amber: "Amber (New Vegas)"
+        case .blue: "Blue"
+        }
+    }
     static var saved: PipGoTheme { PipGoTheme(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .green }
-    /// Hue shift for the owner's coloured sprites (rocket rings, quest clipboard), drawn green: green → amber.
-    var spriteHue: Angle { self == .amber ? .degrees(-68) : .zero }
+    /// Hue shift for the owner's coloured sprites (rocket rings, quest clipboard), which are drawn green.
+    var spriteHue: Angle {
+        switch self {
+        case .green: .zero
+        case .amber: .degrees(-68)
+        case .blue: .degrees(82)
+        }
+    }
 }
 
 /// One colour, as on the Pip-Boy terminal: green sRGB #00E700 lettering on #101710 (Fallout 4) or amber
@@ -25,6 +38,9 @@ enum PipGoDesignSystem {
             case .amber:
                 phosphor = PipGoDesignSystem.srgb(0xFFB642); phosphorDim = PipGoDesignSystem.srgb(0xB57F2E); rule = PipGoDesignSystem.srgb(0x6E4C1A); warning = PipGoDesignSystem.srgb(0xFF6A3D)
                 screen = PipGoDesignSystem.srgb(0x17110A); panel = PipGoDesignSystem.srgb(0x20170B); panelRaised = PipGoDesignSystem.srgb(0x2E2110); glass = PipGoDesignSystem.srgb(0x080603)
+            case .blue:
+                phosphor = PipGoDesignSystem.srgb(0x4FBDF5); phosphorDim = PipGoDesignSystem.srgb(0x3383B0); rule = PipGoDesignSystem.srgb(0x1C4D6C); warning = PipGoDesignSystem.srgb(0xFF6A3D)
+                screen = PipGoDesignSystem.srgb(0x08121A); panel = PipGoDesignSystem.srgb(0x0C1A24); panelRaised = PipGoDesignSystem.srgb(0x132838); glass = PipGoDesignSystem.srgb(0x03080C)
             }
         }
     }
@@ -84,19 +100,23 @@ extension View {
     }
 }
 
-/// The colour-scheme switch (STAT › STATUS and Settings › DISPLAY): green Fallout 4 or amber New Vegas.
+/// The colour scheme (STAT › STATUS and Settings › DISPLAY): one row per colour, the current one highlighted.
 /// The palette is applied before the stored value changes, so the rebuilt screen draws in the new colour.
 struct PipGoThemeToggle: View {
     @AppStorage(PipGoTheme.key) private var themeRaw = PipGoTheme.green.rawValue
     var body: some View {
-        Toggle("Amber display (New Vegas)", isOn: Binding(
-            get: { themeRaw == PipGoTheme.amber.rawValue },
-            set: { amber in
-                let next: PipGoTheme = amber ? .amber : .green
-                PipGoDesignSystem.apply(next)
-                themeRaw = next.rawValue
-            }))
-        .tint(PipGoDesignSystem.phosphor)
-        .accessibilityIdentifier("pipgo.theme.amber")
+        VStack(alignment: .leading, spacing: 1) {
+            Text("DISPLAY COLOUR").font(.system(size: 10, weight: .bold).width(.condensed))
+                .foregroundStyle(PipGoDesignSystem.phosphorDim)
+            ForEach(PipGoTheme.allCases) { theme in
+                PipGoSelectionRow(title: theme.title, value: themeRaw == theme.rawValue ? "●" : "",
+                                  selected: themeRaw == theme.rawValue) {
+                    PipGoDesignSystem.apply(theme)
+                    themeRaw = theme.rawValue
+                }
+                .accessibilityIdentifier("pipgo.theme." + theme.rawValue)
+                .accessibilityAddTraits(themeRaw == theme.rawValue ? .isSelected : [])
+            }
+        }
     }
 }

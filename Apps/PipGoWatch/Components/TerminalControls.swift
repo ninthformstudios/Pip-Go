@@ -164,5 +164,6 @@ struct PipGoSheet<Content: View>: View {
                     }
                 }
         }
+        ._statusBarHidden(true)                          // no white system clock over the sheets either
     }
 }

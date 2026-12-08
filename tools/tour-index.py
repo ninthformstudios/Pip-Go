@@ -33,7 +33,8 @@ CAPTIONS = {
     "tour-18-calendar-quest-open": "A calendar quest open: FROM CALENDAR with its time; title and time follow Calendar",
     "tour-19-calendar-workout": "Crown down to the 6 PM workout: a calendar quest with the fitness clip",
     "tour-20-status-amber": "STATUS in the New Vegas amber display (stand-in figure; your clips take the same amber)",
-    "tour-21-amber-switch": "The Amber display (New Vegas) switch, under the figure on STATUS (also in Settings › DISPLAY)",
+    "tour-21-display-colour": "DISPLAY COLOUR under the figure on STATUS: Green, Amber (New Vegas), Blue (also in Settings › DISPLAY)",
+    "tour-22-status-blue": "STATUS in the Fallout 4 blue display",
 }
 
 manifest = json.loads((src / "manifest.json").read_text())

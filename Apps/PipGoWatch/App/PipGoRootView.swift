@@ -46,6 +46,7 @@ struct PipGoRootView: View {
             } else {
                 VStack(spacing: 2) {
                     PipGoTabBar(selection: tab) { navigate($0, nil) }
+                        .padding(.horizontal, 6)                        // clear of the rounded top corners
                         .simultaneousGesture(DragGesture(minimumDistance: 26).onEnded { drag in
                             guard abs(drag.translation.width) > abs(drag.translation.height) * 2 else { return }
                             navigate(tab.moving(by: drag.translation.width < 0 ? 1 : -1), nil)
@@ -81,7 +82,9 @@ struct PipGoRootView: View {
                     }
                 }
                 .onAppear { syncCrown(); if crownTabs { railFocused = true } }
-                .ignoresSafeArea(.container, edges: tab == .stat && section == "STATUS" ? .bottom : [])
+                // The menu moves up into the space the hidden system clock used.
+                .padding(.top, 8)
+                .ignoresSafeArea(.container, edges: tab == .stat && section == "STATUS" ? [.top, .bottom] : .top)
             }
             }
             .id(themeRaw)        // only the screen content: the boot state above survives a theme change
@@ -99,6 +102,9 @@ struct PipGoRootView: View {
                 .zIndex(10)
             }
         }
+        // No white system clock in the corner: PIP-GO shows the time (and date) in its own colours on STATUS and in
+        // the footer. Underscored SwiftUI modifier (public since watchOS 6, not documented; fine for a sideloaded app).
+        ._statusBarHidden(true)
         .onChange(of: navigator.bootRequests, initial: true) { _, count in
             // Fresh launch or explicit Power on only. STATUS is already underneath, walking, when the logo ends.
             guard count != shownPowerOn else { return }
@@ -155,6 +161,7 @@ struct PipGoRootView: View {
                 }
             case .settings:
                 ScrollView {
+                    // Condensed footnote lettering so labels fit inside the system pickers and fields.
                     VStack(alignment: .leading) {
                         Text("DISPLAY").font(TerminalRole.header.font)
                         PipGoThemeToggle()
@@ -172,6 +179,7 @@ struct PipGoRootView: View {
                             sheet = .diagnostics
                         }
                     }
+                    .font(.system(.footnote).width(.condensed))
                 }
             case .diagnostics: PipGoDiagnosticsView().environmentObject(lifecycleRecorder)
             }

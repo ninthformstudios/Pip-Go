@@ -22,8 +22,9 @@ struct FieldTerminal: View {
     @EnvironmentObject private var journal: FieldJournalStore
     @AppStorage("pipgo.operator.name") private var operatorName = "Go Decker"
     @AppStorage("pipgo.quest.tracked") private var trackedQuest = ""
-    /// About 100 pt for the figure (name and time strip below) and 8 pt for the name; both follow Dynamic Type.
-    @ScaledMetric(relativeTo: .body) private var figureHeight: CGFloat = 100
+    /// Up to 116 pt for the figure (name and time strip below) and 8 pt for the name; both follow Dynamic Type.
+    /// With the system clock hidden the menu sits higher, so the figure gets the space it freed.
+    @ScaledMetric(relativeTo: .body) private var figureHeight: CGFloat = 116
     @ScaledMetric(relativeTo: .caption2) private var nameSize: CGFloat = 8
     @State private var sheet: Destination?
     @State private var stripLongPressed = false
@@ -83,7 +84,7 @@ struct FieldTerminal: View {
                                                    oneShot: decision.animation == .surprise ? wellness.surprise(at: tick.date).map { ($0.variant, $0.start) } : nil)
                                         .onLongPressGesture(minimumDuration: 0.6) { sheet = .motionOptions }
                                         .accessibilityAction(named: "Motion options") { sheet = .motionOptions }
-                                        .padding(.horizontal, 14)
+                                        .padding(.horizontal, 6)     // wide scenes (power armour, rocket) use the width
                                 }
                                 .frame(maxWidth: .infinity)
                                 if let s = wellness.surprise(at: tick.date), s.simulated {
@@ -265,12 +266,20 @@ struct FieldTerminal: View {
             TimelineView(.everyMinute) { now in
                 // Time with today's steps beneath it, both inside the 24 pt strip (the figure keeps its height).
                 VStack(spacing: -1) {
-                    Text(now.date, format: .dateTime.hour().minute()).monospacedDigit()
-                        .font(.system(size: 13, weight: .heavy).width(.condensed))
-                        .lineLimit(1).minimumScaleFactor(0.8)             // "12:59 PM" never wraps between the icons
-                        .foregroundStyle(PipGoDesignSystem.phosphor)
-                        .accessibilityLabel(now.date.formatted(.dateTime.hour().minute()))
-                        .accessibilityIdentifier("pipgo.status.time")
+                    // Time with the date beside it ("4:46 AM TUE 8"): the system clock is hidden, so this is the watch's clock.
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text(now.date, format: .dateTime.hour().minute()).monospacedDigit()
+                            .font(.system(size: 13, weight: .heavy).width(.condensed))
+                            .foregroundStyle(PipGoDesignSystem.phosphor)
+                            .accessibilityLabel(now.date.formatted(.dateTime.hour().minute()))
+                            .accessibilityIdentifier("pipgo.status.time")
+                        Text(now.date, format: .dateTime.weekday(.abbreviated).day()).textCase(.uppercase)
+                            .font(.system(size: 9, weight: .bold).width(.condensed))
+                            .foregroundStyle(PipGoDesignSystem.phosphorDim)
+                            .accessibilityLabel(now.date.formatted(.dateTime.weekday(.wide).month(.wide).day()))
+                            .accessibilityIdentifier("pipgo.status.date")
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.75)               // "12:59 PM WED 30" never wraps between the icons
                     Text(stepCounter.label).monospacedDigit()
                         .font(.system(size: 8, weight: .semibold).width(.condensed))
                         .lineLimit(1).minimumScaleFactor(0.7)

@@ -101,17 +101,23 @@ struct VaultBoyStatus: View {
     }
 }
 
-/// An imported clip frame at the full figure height, like the walk, so Vault Boy keeps one size across clips. Wide
-/// scenes use the width beside him; on a narrower screen the scene's edges are cropped rather than him shrinking.
+/// An imported clip frame at the full figure height, like the walk, so Vault Boy keeps one size across clips. A scene
+/// wider than the screen is scaled down to fit, bottom-aligned, never cropped (the power armour and rocket ride
+/// were cut off at the sides).
 private struct OwnerFigure: View {
     let name: String
     let variant: PipGoOwnerArt.Variant
     let height: CGFloat
     var body: some View {
+        let aspect = CGFloat(variant.canvasAspect)
         GeometryReader { space in
-            OwnerClipFrame(name: name, variant: variant, width: space.size.width, height: space.size.height)
+            let fit = min(space.size.height, space.size.width / aspect)
+            Image(name).resizable().interpolation(.high).antialiased(true)
+                .ownerArtTint(variant)
+                .frame(width: fit * aspect, height: fit)
+                .frame(width: space.size.width, height: space.size.height, alignment: .bottom)
         }
-        .frame(maxWidth: height * CGFloat(variant.canvasAspect))   // as wide as the clip, so the CRT hole fits it
+        .frame(maxWidth: height * aspect)              // as wide as the clip, so the CRT hole fits it
     }
 }
 

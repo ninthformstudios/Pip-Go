@@ -2,6 +2,21 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.9.1 (14) · no system clock, date, quest view, blue display, uncut scenes
+
+- The white watchOS clock in the top-right corner is hidden on every PIP-GO screen and sheet, and the tab menu
+  moves up into the space it took.
+- STAT › STATUS shows the date beside the time (e.g. 10:09 TUE 8).
+- Opening a saved quest shows it read-only: objective, due/repeat, workshop, "Complete quest" (asks to confirm),
+  Track, and a separate "Edit quest" that opens the form. New quests still open straight in the form. Editing has
+  Done/Cancel, so an accidental change can be thrown away.
+- Sheets (quest form, settings and the other menus) use a condensed font, and text fields grow to two or three
+  lines, so option rows are no longer narrower than their text.
+- Blue display (Fallout 4 blue Pip-Boy) beside Green and Amber: STAT › STATUS and Settings › DISPLAY now list all
+  three colours.
+- The power-armour and rocket-ride clips are no longer cut off at the sides: their crop boxes take the whole scene,
+  and STATUS scales a scene wider than the screen down to fit instead of cropping it.
+
 ## 0.9.0 (13) · amber display, auto boot, every clip in the surprise, steps XP
 
 - Amber display (Fallout: New Vegas): a switch under the figure on STAT › STATUS (and Settings › DISPLAY) turns

@@ -243,7 +243,7 @@ final class PipGoUITests: XCTestCase {
         let figure = app.descendants(matching: .any)["pipgo.vaultboy"]
         XCTAssertTrue(figure.waitForExistence(timeout: 10))
         XCTAssertGreaterThanOrEqual(figure.frame.height, 90, "figure at least 90 pt tall at the default text size")
-        XCTAssertLessThanOrEqual(figure.frame.height, 116)
+        XCTAssertLessThanOrEqual(figure.frame.height, 120)
         let name = app.staticTexts["pipgo.operator.name"]
         XCTAssertTrue(name.exists)
         XCTAssertEqual(name.label, "Go Decker")
@@ -258,7 +258,10 @@ final class PipGoUITests: XCTestCase {
         let quest = app.buttons["pipgo.shortcut.quest"], rings = app.buttons["pipgo.shortcut.rings"]
         let time = app.staticTexts["pipgo.status.time"]
         XCTAssertTrue(time.exists, "time in the strip")
-        XCTAssertEqual(time.frame.midX, screen.midX, accuracy: 6, "time centred")
+        let date = app.staticTexts["pipgo.status.date"]
+        XCTAssertTrue(date.exists, "date beside the time")
+        XCTAssertGreaterThan(date.frame.minX, time.frame.maxX - 1, "date to the right of the time")
+        XCTAssertEqual((time.frame.minX + date.frame.maxX) / 2, screen.midX, accuracy: 6, "time and date centred together")
         let steps = app.staticTexts["pipgo.status.steps"]
         XCTAssertTrue(steps.exists, "today's steps in the strip")
         XCTAssertEqual(steps.label.filter(\.isNumber), "4231", "label \(steps.label) (grouping follows the locale)")
@@ -404,7 +407,14 @@ final class PipGoUITests: XCTestCase {
         let row = app.buttons["pipgo.questpicker.row"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()                                            // a tap tracks it; browsing alone never does
-        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5), "the chosen quest opens")
+        // The quest opens read-only (complete, track, edit): no text field to change by accident.
+        XCTAssertTrue(app.buttons["pipgo.quest.complete"].waitForExistence(timeout: 5), "the chosen quest opens")
+        XCTAssertFalse(app.textFields.firstMatch.exists, "no editable field until Edit")
+        let edit = app.buttons["pipgo.quest.edit"]
+        for _ in 0..<6 where !(edit.exists && edit.isHittable) { app.swipeUp() }
+        edit.tap()
+        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5), "Edit opens the form")
+        shot("quest-edit-form")
         closeSheet()
         XCTAssertFalse((quest.value as? String ?? "").contains("No tracked quest"), "QUEST now carries the tracked title")
     }
@@ -494,9 +504,15 @@ final class PipGoUITests: XCTestCase {
         app.launch()
         _ = app.descendants(matching: .any)["pipgo.vaultboy"].waitForExistence(timeout: 10)
         sleep(2); shot("tour-20-status-amber")
-        let amber = app.switches["pipgo.theme.amber"].firstMatch
-        for _ in 0..<8 where !(amber.exists && amber.isHittable) { app.swipeUp() }
-        sleep(1); shot("tour-21-amber-switch")
+        let colours = app.buttons["pipgo.theme.blue"]
+        for _ in 0..<10 where !(colours.exists && colours.isHittable) { app.swipeUp() }
+        sleep(1); shot("tour-21-display-colour")
+        app.terminate()
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-test-figure", "-pipgo-theme", "blue",
+                               "-pipgo-demo-steps", "4231", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        _ = app.descendants(matching: .any)["pipgo.vaultboy"].waitForExistence(timeout: 10)
+        sleep(2); shot("tour-22-status-blue")
     }
 
     private func element(containing text: String) -> XCUIElement {
@@ -544,26 +560,32 @@ final class PipGoUITests: XCTestCase {
         XCTAssertFalse(boy.label.contains("Level up"), "no repeat level up: \(boy.label)")
     }
 
-    /// The colour scheme switch on STATUS: amber (New Vegas) turns on and off and survives a relaunch.
-    func test22_AmberDisplaySwitch() {
+    /// The colour scheme on STATUS: green by default; amber (New Vegas) and blue are chosen by tapping and the
+    /// choice survives a relaunch.
+    func test22_DisplayColourChoice() {
         app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-mask-figure",
                                "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
         app.launch()
-        let amber = app.switches["pipgo.theme.amber"].firstMatch
         XCTAssertTrue(app.descendants(matching: .any)["pipgo.vaultboy"].waitForExistence(timeout: 10))
-        for _ in 0..<8 where !(amber.exists && amber.isHittable) { app.swipeUp() }
-        XCTAssertTrue(amber.exists, "Amber display switch on STATUS")
-        XCTAssertEqual(amber.value as? String, "0", "green by default")
+        let green = app.buttons["pipgo.theme.green"], amber = app.buttons["pipgo.theme.amber"], blue = app.buttons["pipgo.theme.blue"]
+        for _ in 0..<10 where !(blue.exists && blue.isHittable) { app.swipeUp() }
+        XCTAssertTrue(green.exists && amber.exists && blue.exists, "three colour rows on STATUS")
+        XCTAssertTrue(green.isSelected, "green by default")
         amber.tap()
-        let on = expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: amber)
-        XCTAssertEqual(XCTWaiter().wait(for: [on], timeout: 5), .completed, "amber on")
-        shot("amber-on")
+        let amberOn = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: amber)
+        XCTAssertEqual(XCTWaiter().wait(for: [amberOn], timeout: 5), .completed, "amber chosen")
+        shot("display-amber")
+        for _ in 0..<10 where !(blue.exists && blue.isHittable) { app.swipeUp() }
+        blue.tap()
+        let blueOn = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: blue)
+        XCTAssertEqual(XCTWaiter().wait(for: [blueOn], timeout: 5), .completed, "blue chosen")
+        shot("display-blue")
         app.terminate()
         app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-mask-figure", "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["pipgo.vaultboy"].waitForExistence(timeout: 10))
-        for _ in 0..<8 where !(amber.exists && amber.isHittable) { app.swipeUp() }
-        XCTAssertEqual(amber.value as? String, "1", "amber kept after a relaunch")
+        for _ in 0..<10 where !(blue.exists && blue.isHittable) { app.swipeUp() }
+        XCTAssertTrue(blue.isSelected, "blue kept after a relaunch")
     }
 
     /// Today's calendar events show as today's quests at their times, arrive without a celebration, and completing
@@ -589,9 +611,12 @@ final class PipGoUITests: XCTestCase {
         shot("calendar-quests")
         selected.tap()
         XCTAssertTrue(app.descendants(matching: .any)["pipgo.quest.calendar"].waitForExistence(timeout: 5), "marked as from Calendar")
-        let complete = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Mark complete'")).firstMatch
+        let complete = app.buttons["pipgo.quest.complete"]
         for _ in 0..<8 where !(complete.exists && complete.isHittable) { app.swipeUp() }
         complete.tap()
+        let confirm = app.buttons["Complete"].firstMatch                 // the confirmation, so a stray tap never completes
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "completing asks first")
+        confirm.tap()
         sleep(1)
         tab("STAT").tap()
         XCTAssertTrue(waitForLabel(boy, containing: "Team standup", timeout: 6), "completion plays the quest clip: \(boy.label)")
