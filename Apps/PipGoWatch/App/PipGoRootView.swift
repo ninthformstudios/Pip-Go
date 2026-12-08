@@ -43,7 +43,7 @@ struct PipGoRootView: View {
             return CGFloat(value)
         }
         #endif
-        return 30
+        return 18      // test23 (run 73): taps land with the menu's top at 14 pt or lower, not at 10; 4 pt to spare
     }()
 
     private var tab: PipGoTab { navigator.tab }
@@ -94,8 +94,8 @@ struct PipGoRootView: View {
                     }
                 }
                 .onAppear { syncCrown(); if crownTabs { railFocused = true } }
-                // The menu moves up into the space the hidden system clock used, but not into the strip where it
-                // sat: watchOS keeps that strip's touches (tabs at 8 pt from the top never received a tap).
+                // The menu moves up into the space the hidden system clock used, but not into the top few points:
+                // watchOS keeps those touches (tabs placed at 8 or 10 pt from the top never received a tap).
                 .padding(.top, Self.menuTop)
                 .ignoresSafeArea(.container, edges: tab == .stat && section == "STATUS" ? [.top, .bottom] : .top)
             }
