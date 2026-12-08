@@ -1,0 +1,56 @@
+Optional(Attributes: Application, 0x1020ad040, pid: 58455, label: 'PIP-GO'
+Element subtree:
+ →Application, 0x1020ad040, pid: 58455, label: 'PIP-GO'
+    Window, 0x1020af840, {{0.0, 0.0}, {162.0, 197.0}}
+      Other, 0x1020ae800, {{0.0, 0.0}, {162.0, 197.0}}
+        Other, 0x1020afac0, {{0.0, 0.0}, {162.0, 197.0}}
+          Other, 0x1020adb80, {{0.0, 0.0}, {162.0, 197.0}}
+            Other, 0x1020ac500, {{5.0, 30.0}, {152.0, 25.0}}, identifier: 'pipgo.rail'
+              Button, 0x1020adcc0, {{5.0, 30.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.STAT', label: 'Status'
+              Button, 0x1020af200, {{35.5, 30.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.INV', label: 'Watch app inventory'
+              Button, 0x1020ae440, {{66.0, 30.0}, {30.0, 25.0}}, identifier: 'pipgo.tab.DATA', label: 'Quests and journal', Selected
+              Button, 0x1020acdc0, {{96.0, 30.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.MAP', label: 'Map and navigation'
+              Button, 0x1020adf40, {{126.5, 30.0}, {30.5, 25.0}}, identifier: 'pipgo.tab.RADIO', label: 'Media and radio'
+            ScrollView, 0x1020ae940, {{5.0, 57.0}, {152.0, 16.0}}
+              Other, 0x1020ac780, {{5.0, 57.0}, {230.0, 16.0}}
+                Button, 0x1020acb40, {{8.0, 57.0}, {41.0, 16.0}}, label: 'QUESTS', Selected
+                Button, 0x1020af340, {{56.0, 57.0}, {67.5, 16.0}}, label: 'WORKSHOPS'
+                Button, 0x1020ae080, {{130.5, 57.0}, {32.0, 16.0}}, label: 'STATS'
+                Button, 0x1020ac3c0, {{169.5, 57.0}, {27.5, 16.0}}, label: 'LOGS'
+                Button, 0x1020ad540, {{204.0, 57.0}, {28.0, 16.0}}, label: 'APPS'
+            ScrollView, 0x1020ae6c0, {{5.0, 75.0}, {152.0, 72.0}}
+              Other, 0x1020af480, {{5.0, 75.0}, {152.0, 419.0}}
+                Other, 0x1020ae580, {{5.0, 75.0}, {152.0, 155.5}}
+                  Button, 0x1020aed00, {{5.0, 75.0}, {152.0, 59.5}}, identifier: 'pipgo.quest.selected', label: 'Morning run, ◆ TRACKED, Run 2 km before breakfast'
+                    StaticText, 0x1020afe80, {{8.0, 79.0}, {79.5, 16.0}}, label: 'Morning run'
+                    StaticText, 0x1020afc00, {{5.0, 98.0}, {50.0, 11.0}}, label: '◆ TRACKED'
+                    Other, 0x1020ac640, {{125.0, 77.0}, {32.0, 40.0}}, identifier: 'pipgo.quest.clip'
+                    StaticText, 0x1020ad680, {{5.0, 119.0}, {139.5, 13.5}}, identifier: 'pipgo.quest.objective', label: 'Run 2 km before breakfast'
+                  Button, 0x1020ad2c0, {{5.0, 136.5}, {152.0, 30.0}}, identifier: 'pipgo.quest.row', label: 'Read the field manual'
+                    StaticText, 0x1020ad400, {{5.0, 136.5}, {152.0, 30.0}}, label: 'Read the field manual'
+                    StaticText, 0x1020ac280, {{0.0, 0.0}, {0.0, 0.0}}
+                  Button, 0x1020ad900, {{5.0, 168.5}, {152.0, 30.0}}, label: '+ New quest'
+                    StaticText, 0x1020af700, {{5.0, 168.5}, {152.0, 30.0}}, label: '+ New quest'
+                    StaticText, 0x1020aef80, {{0.0, 0.0}, {0.0, 0.0}}
+                  Button, 0x1020aebc0, {{5.0, 200.5}, {152.0, 30.0}}, label: 'Show completed, 0'
+                    StaticText, 0x1020cd680, {{9.0, 207.5}, {91.0, 16.0}}, label: 'Show completed'
+                    StaticText, 0x1020cc780, {{146.0, 207.0}, {7.0, 17.0}}, label: '0'
+            Button, 0x1020cfac0, {{6.8, 156.5}, {57.5, 17.0}}, identifier: 'pipgo.footer.clock', label: 'Open PIP-GO clock'
+            Button, 0x1020cf700, {{81.5, 159.1}, {35.2, 12.0}}, identifier: 'pipgo.footer.crown', label: 'Digital Crown scrolls'
+              Image, 0x1020cde00, {{81.5, 160.0}, {11.5, 10.0}}, identifier: 'digitalcrown.arrow.clockwise', label: 'digitalcrown.arrow.clockwise'
+              StaticText, 0x1020ce580, {{81.5, 159.1}, {35.2, 12.0}}, label: 'SCR'
+            Button, 0x1020cfc00, {{139.0, 161.5}, {10.0, 7.5}}, identifier: 'list.bullet', label: 'Choose section using Digital Crown'
+            Other, 0x1020cc280, {{5.0, 40.0}, {152.0, 138.0}}
+    Window (Main), 0x1020cf480, {{154.0, 33.5}, {6.0, 32.0}}
+      Other, 0x1020ba080, {{154.0, 33.5}, {6.0, 32.0}}
+        Other, 0x1020bad00, {{154.0, 33.5}, {6.0, 6.0}}
+        Other, 0x1020b9680, {{154.0, 33.5}, {6.0, 32.0}}
+    Window, 0x1020ba440, {{0.0, 0.0}, {162.0, 197.0}}
+Path to element:
+ →Application, 0x1020ad040, pid: 58455, label: 'PIP-GO'
+Query chain:
+ →Find: Target Application 'com.ninthformstudios.pipgo.watchapp'
+  Output: {
+    Application, 0x1020bbe80, pid: 58455, label: 'PIP-GO'
+  }
+)

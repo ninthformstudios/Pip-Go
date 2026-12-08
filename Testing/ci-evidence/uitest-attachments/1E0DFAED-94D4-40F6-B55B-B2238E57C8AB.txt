@@ -1,0 +1,8 @@
+TOUCH-PROBE (menu top in pt from the top of the 162 x 197 pt screen)
+top 10: tab y 10-35 · upper tap y 15 NO · centre tap y 22 NO
+top 14: tab y 14-39 · upper tap y 19 OK · centre tap y 26 OK
+top 18: tab y 18-43 · upper tap y 23 OK · centre tap y 30 OK
+top 22: tab y 22-47 · upper tap y 27 OK · centre tap y 34 OK
+top 26: tab y 26-51 · upper tap y 31 OK · centre tap y 38 OK
+top 30: tab y 30-55 · upper tap y 35 OK · centre tap y 42 OK
+top 34: tab y 34-59 · upper tap y 39 OK · centre tap y 46 OK
