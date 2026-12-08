@@ -2,11 +2,16 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.9.2 (15) · menu higher
+
+- The tab menu sits at 18 pt from the top (0.9.1 had 30, the old layout 40): test23 found tab taps land with the
+  menu's top at 14 pt or lower down the screen and never at 8 or 10 pt, so 18 pt keeps 4 pt in hand.
+
 ## 0.9.1 (14) · no system clock, date, quest view, blue display, uncut scenes
 
 - The white watchOS clock in the top-right corner is hidden on every PIP-GO screen and sheet, and the tab menu
-  moves up (top at 18 pt instead of 40). watchOS keeps the top few points for its own touches even when the clock
-  is hidden: the measuring UI test (test23) found taps land with the menu's top at 14 pt or lower, never at 8 or 10.
+  moves up (top at 30 pt instead of 40). watchOS keeps the top few points for its own touches even when the clock
+  is hidden; a measuring UI test (test23) records where taps start to land.
 - Calendar: "Calendar quests" and "Calendar animations" are on unless turned off, and PIP-GO asks for Calendar
   access once after the boot (it used to wait for a switch in DATA › QUESTS). After access is granted the event
   store is reset, so today's events show at once rather than after a relaunch. If access is off, the quest list
