@@ -1,0 +1,23 @@
+PASS single Payload app: ['PIP-GO.app']
+PASS iPhone bundle id com.ninthformstudios.pipgo
+PASS iPhone executable present
+PASS iPhone binary has arm64
+PASS Watch app embedded at PIP-GO.app/Watch/PIP-GO.app
+PASS watch bundle id com.ninthformstudios.pipgo.watchkitapp nested under com.ninthformstudios.pipgo
+PASS WKApplication = YES
+PASS WKWatchOnly absent (companion delivery)
+PASS WKCompanionAppBundleIdentifier = com.ninthformstudios.pipgo
+PASS WKRunsIndependentlyOfCompanionApp = YES
+PASS UIDeviceFamily = [4] (watch)
+PASS WKBackgroundModes [] has no duplicates
+PASS pipgo:// registered once (['pipgo'])
+PASS MinimumOSVersion 10.0 <= 26.6.1
+PASS watch binary archs ['arm64_32', 'arm64'] include arm64_32 (S8)
+PASS module-registry.json bundled
+PASS pipgo:// URL scheme registered
+PASS one complication extension: ['Payload/PIP-GO.app/Watch/PIP-GO.app/PlugIns/PIP-GOComplication.appex/Info.plist']
+PASS complication is a WidgetKit extension
+PASS complication id com.ninthformstudios.pipgo.watchkitapp.widgets nested under com.ninthformstudios.pipgo.watchkitapp
+PASS complication binary includes arm64_32
+INFO code signatures present: 3 (none or ad-hoc only; the Windows signing tool re-signs with your free Apple Account)
+RESULT PASS
