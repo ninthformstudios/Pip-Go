@@ -504,8 +504,9 @@ final class PipGoUITests: XCTestCase {
         app.launch()
         _ = app.descendants(matching: .any)["pipgo.vaultboy"].waitForExistence(timeout: 10)
         sleep(2); shot("tour-20-status-amber")
+        // isHittable is already true below the fold on watchOS, so scroll until the rows are really on screen.
         let colours = app.buttons["pipgo.theme.blue"]
-        for _ in 0..<10 where !(colours.exists && colours.isHittable) { app.swipeUp() }
+        for _ in 0..<10 where !(colours.exists && colours.frame.maxY < app.frame.maxY - 4) { app.swipeUp() }
         sleep(1); shot("tour-21-display-colour")
         app.terminate()
         app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-test-figure", "-pipgo-theme", "blue",
