@@ -1,10 +1,10 @@
-# PIP-GO watch evidence · 2026-12-08T03:57:21Z · commit 4a1063316913defdb40e29b6a292bf2781c48376
+# PIP-GO watch evidence · 2026-12-08T04:36:38Z · commit 6a41241ec51d0d1410b642a03b9ae8b3672ad9f6
 - Toolchain: Xcode 26.6 Build version 17F113 
-- PASS · 32-bit safety (arm64_32: no Int of whole-date seconds) (0s) · check-32bit.log
-- PASS · Swift package tests (PipGoCore, macOS host) (45s) · swift-test.log
-    	 Executed 102 tests, with 0 failures (0 unexpected) in 0.044 (0.059) seconds
+- PASS · 32-bit safety (arm64_32: no Int of whole-date seconds) (1s) · check-32bit.log
+- PASS · Swift package tests (PipGoCore, macOS host) (38s) · swift-test.log
+    	 Executed 102 tests, with 0 failures (0 unexpected) in 0.045 (0.061) seconds
     ✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
-- PASS · Import owner slot art (417s) · slot-art.log
+- PASS · Import owner slot art (422s) · slot-art.log
 - PASS · Animation coverage (every moment → clip) (0s) · coverage.log
 - PASS · Preview HTML from the app mappings (3s) · preview.log
     IMPORTED RadiantGhoulMeditationVaultboy.gif: 78 frame(s) @ 0.040s, loop 3.15s, backdrop #333333 removed, Vault Boy 84% of the walk's height, canvas 301x248, still 0 (tinted)
@@ -167,32 +167,32 @@
     frame 7: feet 68-101 (span 33 px = 16.1 pt, gap 1 px)  arms 28-127 (48.3 pt)  ground y 225
     consecutive alpha change: 28.9 25.1 26.8 27.0 26.7 31.3 24.5 32.2
     loop transition 7->0 change 32.2 vs mean of others 27.2: SMOOTH
-- PASS · XcodeGen default project (0s) · xcodegen.log
-- PASS · Build PIP-GO (watchOS Simulator, unsigned) (103s) · build-sim.log
-- PASS · Build PIP-GO (watchOS device arm64, Release, unsigned) (92s) · build-device.log
+- PASS · XcodeGen default project (1s) · xcodegen.log
+- PASS · Build PIP-GO (watchOS Simulator, unsigned) (87s) · build-sim.log
+- PASS · Build PIP-GO (watchOS device arm64, Release, unsigned) (91s) · build-device.log
 - PASS · XcodeGen health variant (0s) · xcodegen-health.log
 - PASS · Build health variant (Simulator, unsigned) (85s) · build-health.log
 - PASS · XcodeGen weather variant (0s) · xcodegen-weather.log
-- PASS · Build weather variant (Simulator, unsigned) (80s) · build-weather.log
+- PASS · Build weather variant (Simulator, unsigned) (70s) · build-weather.log
 - PASS · Generate companion specs (0s) · companion-spec.log
 - PASS · XcodeGen companion (default) (0s) · xcodegen-companion-default.log
-- PASS · Build companion default (iOS device + embedded watchOS app, Release) (112s) · build-companion-default.log
+- PASS · Build companion default (iOS device + embedded watchOS app, Release) (88s) · build-companion-default.log
 - PASS · Check PIP-GO-unsigned.ipa structure (1s) · check-ipa-default.log
-    sha256 a3aa5588348987319f2a84bb1e7b4ca704d64ed7485422f9423f65c4e9a72edb  ci-out/PIP-GO-unsigned.ipa
-    size PIP-GO-unsigned.ipa:  46M · watch app  56M
+    sha256 b2e2fe29b3aca8ae9083896c5c1918750caf1f276aa19765cae719547ada9c48  ci-out/PIP-GO-unsigned.ipa
+    size PIP-GO-unsigned.ipa:  47M · watch app  56M
 - PASS · XcodeGen companion (health) (0s) · xcodegen-companion-health.log
-- PASS · Build companion health (iOS device + embedded watchOS app, Release) (111s) · build-companion-health.log
+- PASS · Build companion health (iOS device + embedded watchOS app, Release) (105s) · build-companion-health.log
 - PASS · Check PIP-GO-health-unsigned.ipa structure (0s) · check-ipa-health.log
     PASS HealthKit entitlement embedded in watch app
-    sha256 4fb03e125f3c60adf49d09cba509507a24d8bb8d260cb465cbd6bb8f08b8517a  ci-out/PIP-GO-health-unsigned.ipa
+    sha256 29ffee1d1ad59fcb2efccd950e549bc306c4f02894512f55a5a86f0ef19982dc  ci-out/PIP-GO-health-unsigned.ipa
     size PIP-GO-health-unsigned.ipa:  47M · watch app  56M
-- PASS · Clip trace (4s) · trace.log
-- PASS · Event preview HTML (0s) · preview.log
+- PASS · Clip trace (2s) · trace.log
+- PASS · Event preview HTML (1s) · preview.log
 - PASS · module-registry.json bundled
     embedded: PIP-GOComplication.appex
 - Simulator runtime: com.apple.CoreSimulator.SimRuntime.watchOS-26-5 · device type: com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-40mm-2nd-generation
-- PASS · Install on SE 40mm simulator (15s) · install.log
-- PASS · Cold launch (7s) · launch-1.log
+- PASS · Install on SE 40mm simulator (17s) · install.log
+- PASS · Cold launch (3s) · launch-1.log
     screenshot: screens/01-cold-launch.png
 - FAIL(115) · simctl openurl pipgo://open?tab=inv&section=APPS (1s) · openurl-inv.log
 - PASS · Launch with -pipgo-open pipgo://open?tab=inv&section=APPS (0s) · link-inv.log
@@ -201,61 +201,14 @@
 - PASS · Launch with -pipgo-open pipgo://open?tab=map&section=WORLD (0s) · link-map.log
     screenshot: screens/02-link-map-WORLD.png
 - FAIL(115) · simctl openurl pipgo://open?tab=radio&section=NOW%20PLAYING (0s) · openurl-radio.log
-- PASS · Launch with -pipgo-open pipgo://open?tab=radio&section=NOW%20PLAYING (1s) · link-radio.log
+- PASS · Launch with -pipgo-open pipgo://open?tab=radio&section=NOW%20PLAYING (0s) · link-radio.log
     screenshot: screens/02-link-radio-NOWPLAYING.png
-- FAIL(115) · simctl openurl pipgo://open?tab=data&section=LOGS (1s) · openurl-data.log
+- FAIL(115) · simctl openurl pipgo://open?tab=data&section=LOGS (0s) · openurl-data.log
 - PASS · Launch with -pipgo-open pipgo://open?tab=data&section=LOGS (0s) · link-data.log
     screenshot: screens/02-link-data-LOGS.png
 - Left PIP-GO for: com.apple.NanoSettings
     screenshot: screens/03-other-app.png
 - PASS · Return to PIP-GO (warm resume) (0s) · launch-2.log
     screenshot: screens/04-warm-resume.png
-- PASS · Relaunch after terminate (1s) · launch-3.log
+- PASS · Relaunch after terminate (0s) · launch-3.log
     screenshot: screens/05-cold-restore.png
-- FAIL(65) · UI tests on SE 40mm simulator (713s) · uitest.log
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:348: error: -[PipGoUITests.PipGoUITests test16_AnimationPassRecording] : XCTAssertTrue failed - selected quest row
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:349: error: -[PipGoUITests.PipGoUITests test16_AnimationPassRecording] : XCTAssertTrue failed - clip beside the selected quest
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:350: error: -[PipGoUITests.PipGoUITests test16_AnimationPassRecording] : Failed to get matching snapshot: No matches found for Elements matching predicate '"pipgo.quest.objective" IN identifiers' from input {(
-    Test Case '-[PipGoUITests.PipGoUITests test16_AnimationPassRecording]' failed (37.019 seconds).
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:606: error: -[PipGoUITests.PipGoUITests test21_CalendarEventsBecomeTodaysQuests] : XCTAssertTrue failed
-    Test Case '-[PipGoUITests.PipGoUITests test21_CalendarEventsBecomeTodaysQuests]' failed (11.777 seconds).
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:66: error: -[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs] : XCTAssertTrue failed - INV should be selected after tap
-    Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' failed (7.222 seconds).
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:88: error: -[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode] : Failed to tap "pipgo.footer.crown" Button: No matches found for Elements matching predicate '"pipgo.footer.crown" IN identifiers' from input {(
-    Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' failed (9.405 seconds).
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:106: error: -[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate] : XCTAssertTrue failed
-    Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' failed (12.310 seconds).
-    ** TEST FAILED **
-    Test Case '-[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders]' passed (132.283 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test11_StopwatchRunsFromInventory]' passed (27.335 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test12_AchievementCelebrationAndPerksList]' passed (12.160 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName]' passed (7.032 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration]' passed (14.672 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test15_RecordingScenario]' passed (31.692 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test16_AnimationPassRecording]' failed (37.019 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test17_QuestAndFitnessShortcutsAndRingValues]' passed (31.597 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test18_EveryClipFrameLoads]' passed (6.390 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test19_ReviewTour]' passed (143.632 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test1_FreshLaunchShowsStatusWithTime]' passed (5.334 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test20_LevelBarSheetAndLevelUp]' passed (19.614 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test21_CalendarEventsBecomeTodaysQuests]' failed (11.777 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test22_DisplayColourChoice]' passed (29.117 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' failed (7.222 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (5.245 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' failed (9.405 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' failed (12.310 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (11.057 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test7_RingCelebrationShowsOnStatus]' passed (5.076 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test8_MeditationTimerByTouch]' passed (17.732 seconds).
-    Test Case '-[PipGoUITests.PipGoUITests test9_PowerOnSplashPlaysAndCanBeSkipped]' passed (6.233 seconds).
-- FAIL(65) · Recorded scenario (stand-in figure) (57s) · uitest-recording.log
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:348: error: -[PipGoUITests.PipGoUITests test16_AnimationPassRecording] : XCTAssertTrue failed - selected quest row
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:349: error: -[PipGoUITests.PipGoUITests test16_AnimationPassRecording] : XCTAssertTrue failed - clip beside the selected quest
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoUITests/PipGoUITests.swift:350: error: -[PipGoUITests.PipGoUITests test16_AnimationPassRecording] : Failed to get matching snapshot: No matches found for Elements matching predicate '"pipgo.quest.objective" IN identifiers' from input {(
-    Test Case '-[PipGoUITests.PipGoUITests test16_AnimationPassRecording]' failed (35.848 seconds).
-    ** TEST FAILED **
-    recording: status-recording.mp4 (844K)
-- PASS · Recorded review tour (stand-in figure) (149s) · uitest-tour.log
-    recording: tour-recording.mp4 (8.1M)
-
-Overall: FAIL
