@@ -14,7 +14,8 @@ final class PipGoTabTests: XCTestCase {
     }
 
     func testRestoresOnlySectionsBelongingToEachTab() {
-        XCTAssertEqual(PipGoTab.allCases.flatMap(\.sections).count, 14)
+        XCTAssertEqual(PipGoTab.allCases.flatMap(\.sections).count, 12)
+        XCTAssertEqual(PipGoTab.radio.sections, ["NOW PLAYING"])
         XCTAssertEqual(PipGoTab.inv.sections, ["APPS"])
         XCTAssertEqual(PipGoTab.inv.restoredSection("TOOLS"), "APPS")
         for tab in PipGoTab.allCases {

@@ -1,6 +1,7 @@
 import AVFoundation
 import SwiftUI
 import WatchConnectivity
+import WatchKit
 
 /// RADIO is one screen: the signal waveform, where the audio is playing, and the system Now Playing controls.
 /// The waveform moves while audio plays on this watch (another app's audio, e.g. Music or Podcasts) or on the paired
@@ -58,31 +59,39 @@ struct PipGoSignalWave: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !animate)) { tick in
             Canvas { context, size in
-                let w = size.width, h = size.height, mid = h / 2
-                var grid = Path()
-                for i in 0...12 {
-                    let x = w * CGFloat(i) / 12
-                    grid.move(to: CGPoint(x: x, y: h - 3))
-                    grid.addLine(to: CGPoint(x: x, y: h))
-                }
-                grid.move(to: CGPoint(x: 0, y: h - 1))
-                grid.addLine(to: CGPoint(x: w, y: h - 1))
-                context.stroke(grid, with: .color(PipGoDesignSystem.phosphorDim), lineWidth: 1)
                 // Seconds within the hour as a Double: small enough for smooth sines, no Int conversion (32-bit safe).
-                let t = animate ? tick.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600) : 0
-                let level = live ? 0.55 + 0.22 * sin(t * 2.3) + 0.15 * sin(t * 5.7 + 1.3) : 0
-                var trace = Path()
-                for i in 0...90 {
-                    let f = Double(i) / 90
-                    let taper = sin(.pi * f)                     // ends pinned to the centre line, like a scope
-                    let carrier = 0.65 * sin(2 * .pi * 4 * f + t * 7) + 0.35 * sin(2 * .pi * 9 * f - t * 11)
-                    let point = CGPoint(x: w * f, y: mid - (mid - 4) * level * taper * carrier)
-                    if i == 0 { trace.move(to: point) } else { trace.addLine(to: point) }
-                }
-                context.stroke(trace, with: .color(PipGoDesignSystem.phosphor), lineWidth: 1.5)
+                let t: Double = animate ? tick.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600) : 0
+                Self.draw(in: &context, size: size, t: t, live: live)
             }
         }
         .accessibilityHidden(true)
+    }
+
+    private static func draw(in context: inout GraphicsContext, size: CGSize, t: Double, live: Bool) {
+        let w = Double(size.width), h = Double(size.height), mid = h / 2
+        var grid = Path()
+        for i in 0...12 {
+            let x = w * Double(i) / 12
+            grid.move(to: CGPoint(x: x, y: h - 3))
+            grid.addLine(to: CGPoint(x: x, y: h))
+        }
+        grid.move(to: CGPoint(x: 0, y: h - 1))
+        grid.addLine(to: CGPoint(x: w, y: h - 1))
+        context.stroke(grid, with: .color(PipGoDesignSystem.phosphorDim), lineWidth: 1)
+
+        let level: Double = live ? 0.55 + 0.22 * sin(t * 2.3) + 0.15 * sin(t * 5.7 + 1.3) : 0
+        let amplitude: Double = (mid - 4) * level
+        var trace = Path()
+        for i in 0...90 {
+            let f = Double(i) / 90
+            let taper: Double = sin(Double.pi * f)          // ends pinned to the centre line, like a scope
+            let fast: Double = 0.65 * sin(8 * Double.pi * f + t * 7)
+            let slow: Double = 0.35 * sin(18 * Double.pi * f - t * 11)
+            let y: Double = mid - amplitude * taper * (fast + slow)
+            let point = CGPoint(x: w * f, y: y)
+            if i == 0 { trace.move(to: point) } else { trace.addLine(to: point) }
+        }
+        context.stroke(trace, with: .color(PipGoDesignSystem.phosphor), lineWidth: 1.5)
     }
 }
 
