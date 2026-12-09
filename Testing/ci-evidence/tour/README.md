@@ -1,6 +1,6 @@
-# PIP-GO review tour · commit cdeb7a7
+# PIP-GO review tour · commit c45ceea
 
-Real screenshots of the app built from commit `cdeb7a78d7315322cb27a023d5c80c3d164b92f2`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/47998745785).
+Real screenshots of the app built from commit `c45ceeab5fdd760385992a5b9c9136a11d5105e2`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/48229972314).
 The character is the original stand-in figure (the app's test mode); everything else is the app as built.
 
 Recording of the same walk-through: [tour-recording.mp4](tour-recording.mp4)

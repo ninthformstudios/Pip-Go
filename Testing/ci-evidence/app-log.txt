@@ -1,0 +1,17 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-09 04:57:39.020 Df PIP-GO[38803:18f14] [pipgo:navigation] restored tab=STAT section=STATUS clock=false
+2026-12-09 04:57:48.308 Df PIP-GO[39094:19245] [pipgo:navigation] restored tab=STAT section=STATUS clock=false
+2026-12-09 04:57:48.548 Df PIP-GO[39094:19245] [pipgo:navigation] deep link pipgo://open?tab=inv&section=APPS
+2026-12-09 04:57:54.220 Df PIP-GO[39205:193b7] [pipgo:navigation] restored tab=INV section=APPS clock=false
+2026-12-09 04:57:54.497 Df PIP-GO[39205:193b7] [pipgo:navigation] deep link pipgo://open?tab=map&section=WORLD
+2026-12-09 04:57:59.888 Df PIP-GO[39721:19820] [pipgo:navigation] restored tab=MAP section=WORLD clock=false
+2026-12-09 04:58:00.166 Df PIP-GO[39721:19820] [pipgo:navigation] deep link pipgo://open?tab=radio&section=NOW%20PLAYING
+2026-12-09 04:58:00.307 Df PIP-GO[39721:19820] [pipgo:navigation] active policy=lastScreen clockForced=false tab=RADIO
+2026-12-09 04:58:05.377 Df PIP-GO[39773:19921] [pipgo:navigation] restored tab=RADIO section=NOW PLAYING clock=false
+2026-12-09 04:58:05.579 Df PIP-GO[39773:19921] [pipgo:navigation] deep link pipgo://open?tab=data&section=LOGS
+2026-12-09 04:58:05.907 Df PIP-GO[39773:19921] [pipgo:navigation] active policy=lastScreen clockForced=false tab=DATA
+2026-12-09 04:58:15.043 Df PIP-GO[39773:19921] [pipgo:navigation] active policy=lastScreen clockForced=false tab=DATA
+2026-12-09 04:58:15.424 Df PIP-GO[39773:19921] [pipgo:navigation] active policy=lastScreen clockForced=false tab=DATA
+2026-12-09 04:58:19.458 Df PIP-GO[40418:19f2b] [pipgo:navigation] restored tab=DATA section=LOGS clock=false
+2026-12-09 04:58:19.855 Df PIP-GO[40418:19f2b] [pipgo:navigation] active policy=lastScreen clockForced=false tab=DATA
