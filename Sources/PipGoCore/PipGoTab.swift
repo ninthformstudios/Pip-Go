@@ -35,7 +35,7 @@ public enum PipGoTab: Int, CaseIterable, Codable, Equatable, Identifiable, Senda
         case .inv: ["APPS"]
         case .data: ["QUESTS", "WORKSHOPS", "STATS", "LOGS"]
         case .map: ["WORLD", "LOCAL", "COMPASS"]
-        case .radio: ["NOW PLAYING", "LIBRARY", "SIGNALS"]
+        case .radio: ["NOW PLAYING"]          // one screen: waveform + Now Playing
         }
     }
 

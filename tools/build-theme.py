@@ -23,7 +23,7 @@ TABS = [
     {"id": "INV", "sections": ["APPS"]},
     {"id": "DATA", "sections": ["QUESTS", "WORKSHOPS", "STATS", "LOGS"]},
     {"id": "MAP", "sections": ["WORLD", "LOCAL", "COMPASS"]},
-    {"id": "RADIO", "sections": ["NOW PLAYING", "LIBRARY", "SIGNALS"]},
+    {"id": "RADIO", "sections": ["NOW PLAYING"]},
 ]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
 FONT_COND = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"

@@ -66,9 +66,7 @@
     {
       "id": "RADIO",
       "sections": [
-        "NOW PLAYING",
-        "LIBRARY",
-        "SIGNALS"
+        "NOW PLAYING"
       ]
     }
   ],

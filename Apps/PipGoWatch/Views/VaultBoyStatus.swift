@@ -36,7 +36,7 @@ struct VaultBoyStatus: View {
                 // they showed through as "a strange circle animation" (owner feedback), so owner clips play clean.
                 PipGoEffectLayer(effect: idle || variant != nil || oneShot != nil ? .none : art.effect, date: frame.date, live: live)
                 figure(at: frame.date, live: live)
-                    .frame(height: height)
+                    .frame(height: height, alignment: .bottom)      // feet on one ground line in every clip
                     .anchorPreference(key: CharacterBoundsKey.self, value: .bounds) { $0 }
             }
             .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
@@ -66,8 +66,9 @@ struct VaultBoyStatus: View {
                 TestDummyFigure(phase: Double(index) / Double(max(v.frames, 1)), celebrating: true,
                                 label: v.source.replacingOccurrences(of: ".gif", with: ""))
                     .aspectRatio(PipGoOwnerArt.builtInWalkBox.width / PipGoOwnerArt.builtInWalkBox.height, contentMode: .fit)
+                    .frame(height: figureHeight)
             } else if v.isBuiltIn {
-                BuiltInFrames(variant: v, name: v.imageName(index))      // jump rope as a surprise
+                builtInFrames(v, v.imageName(index))      // jump rope as a surprise
             } else {
                 OwnerFigure(name: v.imageName(index), variant: v, height: height)
             }
@@ -76,6 +77,7 @@ struct VaultBoyStatus: View {
             Rectangle().stroke(PipGoDesignSystem.phosphorDim, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
                 .overlay(Text("FIGURE\n\(Int(height)) pt").font(.system(size: 9)).multilineTextAlignment(.center))
                 .aspectRatio(PipGoOwnerArt.builtInWalkBox.width / PipGoOwnerArt.builtInWalkBox.height, contentMode: .fit)
+                .frame(height: figureHeight)
         } else if standIn {
             // Original test dummy drawn in code, driven by the same variant timing, frame index and crop box.
             let v = currentVariant(at: date) ?? builtIn
@@ -83,16 +85,27 @@ struct VaultBoyStatus: View {
             let index = live && frames > 1 ? PipGoFrameClock.index(at: date, interval: v.interval, count: frames) : min(v.still ?? 0, frames - 1)
             TestDummyFigure(phase: Double(index) / Double(frames), celebrating: !idle && decision.animation != .walking, label: idle ? "WALK \(index)" : art.label.uppercased())
                 .aspectRatio(PipGoOwnerArt.builtInWalkBox.width / PipGoOwnerArt.builtInWalkBox.height, contentMode: .fit)
+                .frame(height: figureHeight)
         } else if let owner = currentVariant(at: date), owner.isBuiltIn {
             // Built-in loop in a randomizer (jump rope in the exercise rotation): same crop box and tint as the walk.
-            BuiltInFrames(variant: owner, name: owner.frameName(at: date, playing: live))
+            builtInFrames(owner, owner.frameName(at: date, playing: live))
         } else if let owner = currentVariant(at: date) {
             // Imported frames share one box per animation, bottom-anchored, scaled so Vault Boy is the walk's size.
             OwnerFigure(name: owner.frameName(at: date, playing: live), variant: owner, height: height)
         } else {
             // The idle walk is phased at boot so STATUS appears mid-stride (PipGoWalkPhase).
-            BuiltInFrames(variant: builtIn, name: builtIn.frameName(at: idle ? date.addingTimeInterval(PipGoWalkPhase.offset) : date, playing: live))
+            builtInFrames(builtIn, builtIn.frameName(at: idle ? date.addingTimeInterval(PipGoWalkPhase.offset) : date, playing: live))
         }
+    }
+
+    /// Vault Boy's height on STATUS (hair to feet, standing): the same in the walk, every clip and the stand-in.
+    private var figureHeight: CGFloat { height * CGFloat(PipGoOwnerArt.figureScale) }
+
+    /// The walk at Vault Boy's one size. The rope's box also holds the rope's whole swing above his head and the
+    /// jump, so it keeps the full height: that puts him at about the walk's size (measured on Rope0-3 and Walk0-7).
+    private func builtInFrames(_ variant: PipGoOwnerArt.Variant, _ name: String) -> some View {
+        BuiltInFrames(variant: variant, name: name)
+            .frame(height: variant.prefix == PipGoOwnerArt.builtInRope.prefix ? height : figureHeight)
     }
 
     private var builtIn: PipGoOwnerArt.Variant {
@@ -101,23 +114,24 @@ struct VaultBoyStatus: View {
     }
 }
 
-/// An imported clip frame at the full figure height, like the walk, so Vault Boy keeps one size across clips. A scene
-/// wider than the screen is scaled down to fit, bottom-aligned, never cropped (the power armour and rocket ride
-/// were cut off at the sides).
+/// An imported clip frame at the figure area's full height, always: the importer drew Vault Boy on every canvas at the
+/// walk's size (PipGoOwnerArt.figureScale), so he keeps one size across clips. A canvas is never scaled to the width
+/// (0.9.1 to 0.9.3 did, which made each clip a different size); the widest is 3 pt wider than the 40 mm screen each
+/// side, and only that edge is lost. Centred on the canvas, so props on both sides show (power armour, rocket ride).
 private struct OwnerFigure: View {
     let name: String
     let variant: PipGoOwnerArt.Variant
     let height: CGFloat
     var body: some View {
-        let aspect = CGFloat(variant.canvasAspect)
-        GeometryReader { space in
-            let fit = min(space.size.height, space.size.width / aspect)
-            Image(name).resizable().interpolation(.high).antialiased(true)
-                .ownerArtTint(variant)
-                .frame(width: fit * aspect, height: fit)
-                .frame(width: space.size.width, height: space.size.height, alignment: .bottom)
-        }
-        .frame(maxWidth: height * aspect)              // as wide as the clip, so the CRT hole fits it
+        let width = height * CGFloat(variant.canvasAspect)
+        Color.clear
+            .frame(maxWidth: width)                    // as wide as the clip (or the screen), so the CRT hole fits it
+            .frame(height: height)
+            .overlay {
+                Image(name).resizable().interpolation(.high).antialiased(true)
+                    .ownerArtTint(variant)
+                    .frame(width: width, height: height)
+            }
     }
 }
 

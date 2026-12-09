@@ -84,7 +84,6 @@ struct FieldTerminal: View {
                                                    oneShot: decision.animation == .surprise ? wellness.surprise(at: tick.date).map { ($0.variant, $0.start) } : nil)
                                         .onLongPressGesture(minimumDuration: 0.6) { sheet = .motionOptions }
                                         .accessibilityAction(named: "Motion options") { sheet = .motionOptions }
-                                        .padding(.horizontal, 6)     // wide scenes (power armour, rocket) use the width
                                 }
                                 .frame(maxWidth: .infinity)
                                 if let s = wellness.surprise(at: tick.date), s.simulated {
@@ -103,7 +102,7 @@ struct FieldTerminal: View {
                                         .accessibilityIdentifier("pipgo.operator.name")
                                     xpBar(full: wellness.levelUp(at: tick.date))
                                 }
-                                .padding(.horizontal, 4)
+                                .padding(.horizontal, 7)
                                 .frame(height: nameLine)
                             }
                             .frame(width: space.size.width, height: space.size.height, alignment: .top)
@@ -116,6 +115,7 @@ struct FieldTerminal: View {
                         .font(.system(size: 10)).foregroundStyle(PipGoDesignSystem.phosphorDim)
                         .lineLimit(1).minimumScaleFactor(0.8)
                         .padding(.top, 4)
+                        .padding(.horizontal, 3)
                     }
                     .onChange(of: decision.priority == 0 || decision.animation == .surprise, initial: true) { _, idle in
                         wellness.statusIdle = idle      // surprises only roll when the walk is what shows
@@ -131,19 +131,25 @@ struct FieldTerminal: View {
                         charging = device.batteryState == .charging
                     }
                 }.onDisappear { WKInterfaceDevice.current().isBatteryMonitoringEnabled = false }
-                WellnessControls()
-                WorkoutControls()
-                PipGoThemeToggle().font(TerminalRole.label.font)   // colour scheme: green or New Vegas amber
-                #if PIPGO_HEALTH
-                HealthReading()
-                #endif
+                Group {
+                    WellnessControls()
+                    WorkoutControls()
+                    PipGoThemeToggle().font(TerminalRole.label.font)   // colour scheme: green, amber or blue
+                    #if PIPGO_HEALTH
+                    HealthReading()
+                    #endif
                 }
+                .padding(.horizontal, 3)
+                }
+                // Edge to edge (the screen's 3 pt side margins are put back on everything but the figure), so every
+                // clip is drawn at full height: the widest is 168 pt, 3 pt more than the 162 pt screen each side.
+                .padding(.horizontal, -3)
                 statusStrip
                 }
             case .inv: ModuleDirectory(tab: tab, section: section)
             case .data: FieldDataView(section: section)
             case .map: ScrollView { PipGoMapModule(section: section) }
-            case .radio: ScrollView { PipGoRadioModule(section: section) }
+            case .radio: ScrollView { PipGoRadioModule() }
             }
             Spacer(minLength: 0)
         }.frame(maxWidth: .infinity, alignment: .leading)

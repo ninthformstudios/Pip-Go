@@ -50,6 +50,11 @@ public struct PipGoOwnerArt: Codable, Equatable, Sendable {
         public var isBuiltIn: Bool { source == PipGoOwnerArt.builtInRope.source || source == PipGoOwnerArt.builtInWalk.source }
     }
 
+    /// Vault Boy's one size on STATUS: his height as a fraction of the figure area's, in the walk, the clips (the
+    /// importer draws him at this size on every clip canvas: FIGURE_SCALE in tools/import-slot-art.py) and the test
+    /// stand-in. The rest is room above his head for a trophy held up or a companion behind him.
+    public static let figureScale = 0.88
+
     public static let powerOn = "powerOn"
     /// The boot clip (fresh launch, explicit Power on): the owner's Enclave logo animation.
     public static let boot = "boot"

@@ -12,9 +12,12 @@ final class ModuleRegistryTests: XCTestCase {
         let registry = try catalog()
         XCTAssertEqual(registry.modules.count, 52)
         XCTAssertEqual(registry.entries(for: .inv).count, 12)
+        XCTAssertEqual(registry.listing(for: .inv).count, 12 + registry.entries(for: .radio).count, "RADIO's apps join INV › APPS")
+        XCTAssertEqual(registry.listing(for: .map).map(\.id), registry.entries(for: .map).map(\.id))
         for tab in PipGoTab.allCases {
             let sections = registry.sections(for: tab)
             if tab == .inv { XCTAssertEqual(sections, ["APPS"]) }
+            else if tab == .radio { XCTAssertEqual(sections, ["NOW PLAYING"], "RADIO is one screen") }
             else {
                 XCTAssertEqual(sections, tab.sections + ["APPS"], "the tab's own sections, then every app in one APPS list")
                 XCTAssertFalse(registry.entries(for: tab).isEmpty)

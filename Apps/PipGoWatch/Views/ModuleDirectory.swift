@@ -32,7 +32,7 @@ struct ModuleDirectory: View {
         ScrollViewReader { proxy in
         ScrollView {
             if let registry = ApplicationCatalog.registry {
-                let entries = registry.entries(for: tab, category: section == "APPS" ? nil : section)
+                let entries = section == "APPS" ? registry.listing(for: tab) : registry.entries(for: tab, category: section)
                 let saved = (try? JSONDecoder().decode([String: String].self, from: savedSelection)) ?? [:]
                 let selected = entries.contains { $0.id == saved[tab.title] } ? saved[tab.title] : entries.first?.id
                 LazyVStack(alignment: .leading, spacing: 1) {

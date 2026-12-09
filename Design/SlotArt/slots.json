@@ -1,14 +1,14 @@
 {
   "_about": "Maps your uploaded files (by name, without extension) to PIP-GO animation slots. Several files on one slot rotate. Edit on GitHub; the next build re-imports. Slot kinds: moments (see README.md), powerOn, powerOff, idleRotation, achievementEarned and achievement.<id> (fitness achievements), app.<id> (each of the 52 watch apps).",
   "_figure": {
-    "_about": "Vault Boy's size per file, so he matches the walk in every clip. height: his height in this file's pixels if he stood straight (hair to feet). box: [x0, y0, x1, y1] of the file to show, his feet at the bottom; anything outside is cropped. centerX: where he stands (small previews centre on him). The build log lists his resulting size per clip. Files not listed (and the boot/power screens) show their whole scene.",
+    "_about": "Vault Boy's size per file, so he matches the walk in every clip. height: his height in this file's pixels if he stood straight (hair to feet). box: [x0, y0, x1, y1] of the file to show, his feet at the bottom; anything outside is cropped. centerX: where he stands (small previews centre on him). scene: true fills the figure area with the whole box instead (used for the rocket ride). The build log lists his resulting size per clip. Files not listed (and the boot/power screens) show their whole scene.",
     "CHampionTrophyVaultboy": {"height": 227, "box": [90, 56, 483, 327], "centerX": 280},
     "CalendarListofthingsVaultboy": {"height": 200, "box": [70, 140, 379, 353], "centerX": 120},
     "CowboyVaultboy": {"height": 300, "box": [99, 36, 405, 361], "centerX": 281},
     "EnclavePowersuitboy": {"height": 264, "box": [30, 70, 525, 372], "centerX": 278},
     "EnduranceVault": {"height": 238, "box": [100, 50, 470, 312], "centerX": 285},
     "EntomologistVaultboy": {"height": 225, "box": [110, 64, 442, 283], "centerX": 276},
-    "Comeflywithmemoonvaultboy": {"height": 400, "box": [0, 0, 550, 400], "centerX": 275},
+    "Comeflywithmemoonvaultboy": {"height": 400, "box": [0, 0, 550, 400], "centerX": 275, "scene": true},
     "Eyeforaneyeanimation": {"height": 280, "box": [104, 46, 446, 376], "centerX": 190},
     "FeralStrengthGhoulFitnessWorkoutVaultboy": {"height": 224, "box": [150, 80, 400, 336], "centerX": 300},
     "Feralghoulvaultboy": {"height": 262, "box": [88, 86, 474, 324], "centerX": 281},

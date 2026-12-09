@@ -118,7 +118,7 @@ Physical Crown feel and haptics are an on-watch check.</p>
 </div>
 <script>
 const D = __DATA__;
-const TABS = [["stat","STAT",["STATUS","SPECIAL","PERKS"]],["inv","INV",["APPS"]],["data","DATA",["QUESTS","WORKSHOPS","STATS","LOGS"]],["map","MAP",["WORLD","LOCAL","COMPASS"]],["radio","RADIO",["NOW PLAYING","LIBRARY","SIGNALS"]]];
+const TABS = [["stat","STAT",["STATUS","SPECIAL","PERKS"]],["inv","INV",["APPS"]],["data","DATA",["QUESTS","WORKSHOPS","STATS","LOGS"]],["map","MAP",["WORLD","LOCAL","COMPASS"]],["radio","RADIO",["NOW PLAYING"]]];
 const STOPS = TABS.flatMap(([id,,s]) => s.map(x => [id, x]));
 const SPECIAL = ["Strength","Perception","Endurance","Charisma","Intelligence","Agility","Luck"];
 const QUESTS = [

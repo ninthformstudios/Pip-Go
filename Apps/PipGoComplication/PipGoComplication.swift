@@ -49,13 +49,11 @@ struct PipGoComplicationView: View {
     @ViewBuilder private var content: some View {
         switch family {
         case .accessoryCircular:
-            ZStack {
-                AccessoryWidgetBackground()
-                // Inside the disc: the sprite keeps to the square inscribed in the circle (72% of its width).
-                GeometryReader { space in
-                    sprite.padding(min(space.size.width, space.size.height) * 0.14)
-                        .frame(width: space.size.width, height: space.size.height)
-                }
+            // The sprite alone, no backing disc (owner's choice). 78% of the slot: with the art's own 6% margin its
+            // corners stay inside the circle, so nothing is cut off on round faces.
+            GeometryReader { space in
+                sprite.padding(min(space.size.width, space.size.height) * 0.11)
+                    .frame(width: space.size.width, height: space.size.height)
             }
         case .accessoryCorner:
             sprite.padding(2)

@@ -100,21 +100,21 @@ final class PipGoUITests: XCTestCase {
     func test5_NavigationRestoresAfterTerminate() {
         launch(reset: true)
         enterTerminal()
-        XCTAssertTrue(tab("RADIO").waitForExistence(timeout: 5))
-        tab("RADIO").tap()
-        let signals = app.buttons["SIGNALS"].firstMatch
-        XCTAssertTrue(signals.waitForExistence(timeout: 5))
-        signals.tap()
+        XCTAssertTrue(tab("MAP").waitForExistence(timeout: 5))
+        tab("MAP").tap()
+        let compass = app.buttons["COMPASS"].firstMatch
+        XCTAssertTrue(compass.waitForExistence(timeout: 5))
+        compass.tap()
         // Wait until the section is really selected, then give the saved state a moment before the hard stop.
-        let selected = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: signals)
-        XCTAssertEqual(XCTWaiter().wait(for: [selected], timeout: 5), .completed, "SIGNALS selected before the restart")
+        let selected = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: compass)
+        XCTAssertEqual(XCTWaiter().wait(for: [selected], timeout: 5), .completed, "COMPASS selected before the restart")
         sleep(2)
         app.terminate()
         launch(reset: false)
-        XCTAssertTrue(tab("RADIO").waitForExistence(timeout: 10), "terminal, not clock, is restored")
-        XCTAssertTrue(tab("RADIO").isSelected)
-        XCTAssertTrue(app.buttons["SIGNALS"].firstMatch.isSelected)
-        shot("restored-RADIO-SIGNALS")
+        XCTAssertTrue(tab("MAP").waitForExistence(timeout: 10), "terminal, not clock, is restored")
+        XCTAssertTrue(tab("MAP").isSelected)
+        XCTAssertTrue(app.buttons["COMPASS"].firstMatch.isSelected)
+        shot("restored-MAP-COMPASS")
     }
 
     func test6_ComplicationDeepLinkOpensTabAndSection() {
@@ -179,7 +179,7 @@ final class PipGoUITests: XCTestCase {
             ("inv", "APPS"),
             ("data", "QUESTS"), ("data", "WORKSHOPS"), ("data", "STATS"), ("data", "LOGS"), ("data", "APPS"),
             ("map", "WORLD"), ("map", "LOCAL"), ("map", "COMPASS"), ("map", "APPS"),
-            ("radio", "NOW PLAYING"), ("radio", "LIBRARY"), ("radio", "SIGNALS"), ("radio", "APPS"),
+            ("radio", "NOW PLAYING"),
         ]
         for (tabName, section) in stops {
             let encoded = section.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? section
@@ -521,6 +521,33 @@ final class PipGoUITests: XCTestCase {
         app.launch()
         _ = app.descendants(matching: .any)["pipgo.vaultboy"].waitForExistence(timeout: 10)
         sleep(2); shot("tour-22-status-blue")
+        app.terminate()
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-fake-audio", "iphone",
+                               "-pipgo-open", "pipgo://open?tab=radio&section=NOW%20PLAYING"]
+        app.launch()
+        _ = app.staticTexts["pipgo.radio.signal"].waitForExistence(timeout: 10)
+        sleep(2); shot("tour-23-radio-playing")
+    }
+
+    /// RADIO is one screen (no LIBRARY, SIGNALS or APPS); its signal line says where audio is playing.
+    func test24_RadioIsOneScreenWithSignal() {
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=radio&section=SIGNALS"]
+        app.launch()
+        XCTAssertTrue(tab("RADIO").waitForExistence(timeout: 10))
+        XCTAssertTrue(tab("RADIO").isSelected, "an old RADIO › SIGNALS link opens RADIO")
+        let signal = app.staticTexts["pipgo.radio.signal"]
+        XCTAssertTrue(signal.waitForExistence(timeout: 5))
+        XCTAssertTrue(["No audio playing", "Audio playing on this watch", "Audio playing on the paired iPhone"].contains(signal.label),
+                      "label: \(signal.label)")
+        print("RADIO-SIGNAL simulator: " + signal.label)
+        for gone in ["LIBRARY", "SIGNALS", "APPS"] { XCTAssertFalse(app.buttons[gone].exists, "\(gone) is gone from RADIO") }
+        XCTAssertTrue(app.buttons["pipgo.radio.nowplaying"].exists, "Now Playing controls one tap away")
+        app.terminate()
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-fake-audio", "iphone", "-pipgo-open", "pipgo://open?tab=radio&section=NOW%20PLAYING"]
+        app.launch()
+        XCTAssertTrue(signal.waitForExistence(timeout: 10))
+        XCTAssertEqual(signal.label, "Audio playing on the paired iPhone")
+        shot("radio-playing-iphone")
     }
 
     private func element(containing text: String) -> XCUIElement {

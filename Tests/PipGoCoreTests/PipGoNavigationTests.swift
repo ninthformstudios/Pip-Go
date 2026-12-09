@@ -34,15 +34,24 @@ final class PipGoNavigationTests: XCTestCase {
 
     func testStateRestoresAfterEncoding() {
         var state = PipGoNavigationState()
-        state.open(.radio, section: "SIGNALS")
+        state.open(.stat, section: "PERKS")
         state.open(.map, section: "COMPASS")
         let restored = PipGoNavigationState.decode(state.encoded())
         XCTAssertEqual(restored, state)
         XCTAssertEqual(restored?.tab, .map)
-        XCTAssertEqual(restored?.section(for: .radio), "SIGNALS")
+        XCTAssertEqual(restored?.section(for: .stat), "PERKS")
         XCTAssertEqual(restored?.section(for: .data), "QUESTS")
         XCTAssertFalse(restored?.clockVisible ?? true)
         XCTAssertNil(PipGoNavigationState.decode(Data("junk".utf8)))
+    }
+
+    func testRetiredRadioSectionsOpenNowPlaying() {
+        // 0.9.3 and earlier saved LIBRARY or SIGNALS; RADIO is now the one NOW PLAYING screen.
+        let saved = PipGoNavigationState(tab: .radio, sections: ["RADIO": "SIGNALS"], clockVisible: false)
+        XCTAssertEqual(saved.section(for: .radio), "NOW PLAYING")
+        var state = PipGoNavigationState()
+        state.open(.radio, section: "LIBRARY")
+        XCTAssertEqual(state.section(for: .radio), "NOW PLAYING")
     }
 
     func testReturnPolicyThresholds() {

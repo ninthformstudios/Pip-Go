@@ -146,4 +146,14 @@ final class PipGoSurprisePoolTests: XCTestCase {
         }
         XCTAssertEqual(Set(played).count, 4, "every clip plays once before any repeats: \(played)")
     }
+
+    /// The importer draws Vault Boy on every clip canvas at the size the app draws the walk: one constant, two places.
+    func testFigureScaleMatchesTheImporter() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let script = try String(contentsOf: root.appendingPathComponent("tools/import-slot-art.py"), encoding: .utf8)
+        XCTAssertTrue(script.contains("\nFIGURE_SCALE = \(PipGoOwnerArt.figureScale)\n"),
+                      "tools/import-slot-art.py FIGURE_SCALE must equal PipGoOwnerArt.figureScale (\(PipGoOwnerArt.figureScale))")
+        XCTAssertGreaterThan(PipGoOwnerArt.figureScale, 0.8)
+        XCTAssertLessThanOrEqual(PipGoOwnerArt.figureScale, 1)
+    }
 }

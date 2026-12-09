@@ -41,10 +41,21 @@ struct ModuleRegistry {
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
+    /// Tabs whose apps are listed in INV › APPS rather than in an APPS section of their own: RADIO is one screen
+    /// (NOW PLAYING), so Music, Podcasts, Photos and the rest it files join the inventory's list.
+    static let listedInInventory: Set<PipGoTab> = [.inv, .radio]
+
+    /// The apps an APPS section lists: INV › APPS shows its own apps and RADIO's, every other tab its own.
+    func listing(for tab: PipGoTab) -> [TerminalModule] {
+        guard tab == .inv else { return entries(for: tab) }
+        return modules.filter { app in Self.listedInInventory.contains { $0.title == app.tab } }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
     /// The tab's own sections, then one APPS section with every watch app filed under the tab (4 or 5 in all).
     /// Apps used to get a section per category as well (up to 14 per tab), which buried the main sections.
     func sections(for tab: PipGoTab) -> [String] {
-        guard tab != .inv else { return tab.sections }
+        guard !Self.listedInInventory.contains(tab) else { return tab.sections }
         return tab.sections + (modules.contains { $0.tab == tab.title } ? ["APPS"] : [])
     }
 }

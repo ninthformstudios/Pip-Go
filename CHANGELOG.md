@@ -2,6 +2,23 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.9.4 (17) · one Vault Boy size, RADIO in one screen, clearer scan lines
+
+- Vault Boy is one size again: 0.9.1 shrank every clip wider than the screen to fit it, on top of the importer's own
+  scaling, so clips ranged from 68% to 96% of the walk. Now the walk and every clip draw him at the same height (88%
+  of the figure area, leaving room above him for a trophy held up or someone behind him), clips are never shrunk to
+  the width, and STATUS gives the figure the full screen width. 14 of 25 clips match the walk exactly and 6 more are
+  within 4%; where what is above or beside him needs the room he is a little smaller: meditation 96%, drinking 94%,
+  betrayal 92%, the power armour 90% (kept whole) and the woman protecting him 80% (she stands behind him). The
+  rocket ride stays a whole scene. Jump rope matches within a few percent.
+- RADIO is one screen: the signal waveform, where audio is playing and the Now Playing controls. LIBRARY, SIGNALS
+  and the two test clips are gone; RADIO's apps (Music, Podcasts, Audiobooks, Photos, …) are listed in INV › APPS.
+  The waveform moves while audio plays on the watch (any app) or on the paired iPhone: the PIP-GO iPhone app now
+  answers the watch over WatchConnectivity, so keep it installed. A saved RADIO › SIGNALS opens NOW PLAYING.
+- Circular complication: the sprite alone, without the grey disc behind it, a little larger (78% of the slot).
+- Scan lines are clearer on the watch: every 3 pt (was 4), dark lines at 45% (was 16%) across bright text and a faint
+  phosphor line between them, so they also show on the black background, where dark lines alone are invisible.
+
 ## 0.9.3 (16) · STATUS strip fits between its icons
 
 - On the watch "8:15 PM TUE 8" ran into the clipboard on the left and the rings on the right (owner's photo; the

@@ -25,7 +25,7 @@ CAPTIONS = {
     "tour-10-special": "STAT › SPECIAL",
     "tour-11-perks": "STAT › PERKS",
     "tour-12-map": "MAP",
-    "tour-13-radio": "RADIO",
+    "tour-13-radio": "RADIO: one screen, the signal waveform and Now Playing (no audio in the simulator: NO SIGNAL)",
     "tour-14-clock": "Clock screen with Power on",
     "tour-15-status-level": "STATUS with LVL (left of the name) and the XP bar (right), test XP 375 on top of the journal's",
     "tour-16-level-sheet": "Tapping LVL: the LEVEL sheet with progress and where the XP came from",
@@ -35,6 +35,7 @@ CAPTIONS = {
     "tour-20-status-amber": "STATUS in the New Vegas amber display (stand-in figure; your clips take the same amber)",
     "tour-21-display-colour": "DISPLAY COLOUR under the figure on STATUS: Green, Amber (New Vegas), Blue (also in Settings › DISPLAY)",
     "tour-22-status-blue": "STATUS in the Fallout 4 blue display",
+    "tour-23-radio-playing": "RADIO while the paired iPhone plays audio (test switch): the waveform moves, PLAYING ON IPHONE",
 }
 
 manifest = json.loads((src / "manifest.json").read_text())

@@ -10,9 +10,10 @@ file and, unless Design/SlotArt/tint.txt says "none", mapped to the phosphor-gre
 Size: a file listed in slots.json "_figure" is scaled by Vault Boy himself, so he is the same size as in the walk
 whatever else is in the scene: "height" is his height in the file's pixels if he stood up straight (hair to feet),
 "box" [x0, y0, x1, y1] the part of the scene to show (his feet at its bottom; props outside it are cropped) and
-"centerX" where he stands (small previews centre on him). If the box is taller than he is (a trophy held up, a
-companion standing behind him), he is scaled down just enough to keep it; the log prints his size as a percentage of
-the walk's. Other files, and every file on the full-screen boot/power slots, are cropped to their content and fitted
+"centerX" where he stands (small previews centre on him). He is drawn at FIGURE_SCALE (88%) of the figure area's
+height, like the walk, leaving room above him; only if the box is taller or wider than that leaves room for (a crowd
+behind him, the power armour) is he scaled down, just enough to keep it; the log prints his size as a percentage of
+the walk's. "scene": true fits the whole box instead. Other files, and every file on the full-screen boot/power slots, are cropped to their content and fitted
 inside 240x372 px as a whole scene. Output: Apps/PipGoWatch/OwnerArt.xcassets (generated).
 Usage: python3 -I tools/import-slot-art.py   (needs Pillow; CI installs it)
 """
@@ -33,7 +34,13 @@ W, H = 240, 372          # sharp on the 40 mm SE (324x394 px) for STATUS and ful
 # clip makes him FIGURE px tall on its canvas.
 FH = 248
 FIGURE = FH * 234 / 238
-MAX_W = round(FH * 1.45)  # widest canvas STATUS still draws at full height on the 40 mm screen (figure area ~134x91 pt)
+# Vault Boy's one size: 88% of the figure area's height, in the walk, the clips and the stand-in alike (matches
+# PipGoOwnerArt.figureScale in Sources/PipGoCore/PipGoOwnerArt.swift; a unit test keeps the two equal). The 12% above
+# his head is room for what he holds up or who stands behind him, so most clips show him at exactly this size.
+FIGURE_SCALE = 0.88
+# Widest canvas: STATUS draws every clip at the figure area's full height, never narrowed to the width (that made each
+# clip a different size). 1.45 x 116 pt = 168 pt on the 162 pt wide 40 mm screen: at most 3 pt of edge each side.
+MAX_W = round(FH * 1.45)
 SCENE_SLOTS = {"boot", "powerOn", "powerOff"}   # full-screen clips keep the whole scene
 MAX_FRAMES = int(os.environ.get("PIPGO_MAX_FRAMES", "96"))
 
@@ -141,10 +148,12 @@ def process(img, tint, box, centred=False):
     return canvas
 
 def figure_layout(spec):
-    """(scale, canvas width, Vault Boy's height as a fraction of the walk's) for a "_figure" entry."""
+    """(scale, canvas width, Vault Boy's height as a fraction of the walk's) for a "_figure" entry. "scene": true
+    fills the figure area with the whole box instead (the rocket ride: Vault Boy is small in his own scene)."""
     x0, y0, x1, y1 = spec["box"]
-    k = min(FIGURE / spec["height"], FH / (y1 - y0), MAX_W / (x1 - x0))
-    return k, max(1, round((x1 - x0) * k)), k * spec["height"] / FIGURE
+    fit = min(FH / (y1 - y0), MAX_W / (x1 - x0))
+    k = fit if spec.get("scene") else min(FIGURE_SCALE * FIGURE / spec["height"], fit)
+    return k, max(1, round((x1 - x0) * k)), k * spec["height"] / (FIGURE_SCALE * FIGURE)
 
 def process_figure(img, tint, spec, k, width):
     """Vault Boy at the walk's size: the box (feet at its bottom) scaled by k onto a width x FH canvas, bottom-aligned."""

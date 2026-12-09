@@ -1,176 +1,64 @@
 import AVFoundation
 import SwiftUI
-import WatchKit
+import WatchConnectivity
 
-private enum FieldClip: String, CaseIterable, Identifiable {
-    case interval = "field-interval"
-    case chime = "terminal-chime"
-    var id: Self { self }
-    var title: String { self == .interval ? "Field interval" : "Terminal chime" }
-}
-
-private final class FieldAudio: NSObject, ObservableObject, AVAudioPlayerDelegate {
-    enum State { case idle, playing, paused }
-    @Published private(set) var state = State.idle
-    @Published private(set) var selected: FieldClip?
-    @Published private(set) var message = ""
-    private var player: AVAudioPlayer?
-
-    func toggle(_ clip: FieldClip) {
-        if selected == clip && state == .playing { pause(); return }
-        let session = AVAudioSession.sharedInstance()
-        do {
-            try session.setCategory(.ambient)
-            try session.setActive(true)
-            if selected != clip || player == nil {
-                player?.stop()
-                guard let url = Bundle.main.url(forResource: clip.rawValue, withExtension: "wav") else {
-                    stop(); message = "Audio file unavailable."; return
-                }
-                let next = try AVAudioPlayer(contentsOf: url)
-                next.delegate = self
-                next.isMeteringEnabled = true
-                player = next
-                selected = clip
-            }
-            guard player?.play() == true else { stop(); message = "Audio output unavailable."; return }
-            state = .playing
-            message = ""
-        } catch {
-            stop()
-            message = "Playback unavailable. Check your audio output."
-        }
-    }
-
-    func pause() {
-        guard state == .playing else { return }
-        player?.pause()
-        state = .paused
-        releaseSession()
-    }
-
-    func stop() {
-        player?.stop()
-        player = nil
-        selected = nil
-        state = .idle
-        releaseSession()
-    }
-
-    private func releaseSession() {
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-    }
-
-    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-        guard player === self.player else { return }
-        stop()
-        if !flag { message = "Playback was interrupted." }
-    }
-
-    func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
-        guard player === self.player else { return }
-        stop()
-        message = "Audio file could not be played."
-    }
-
-    var level: Double {
-        guard let player, state == .playing else { return 0 }
-        player.updateMeters()
-        return min(1, max(0, pow(10, Double(player.averagePower(forChannel: 0)) / 20) * 5))
-    }
-}
-
+/// RADIO is one screen: the signal waveform, where the audio is playing, and the system Now Playing controls.
+/// The waveform moves while audio plays on this watch (another app's audio, e.g. Music or Podcasts) or on the paired
+/// iPhone (the PIP-GO iPhone app answers over WatchConnectivity). No app can read another app's samples, so the
+/// trace is a drawn carrier that moves while a signal is present, like the Pip-Boy's radio, not the music's own shape.
 struct PipGoRadioModule: View {
-    let section: String
-    @StateObject private var audio = FieldAudio()
+    @StateObject private var signal = PipGoAudioSignal()
     @State private var showingSystemPlayer = false
-    /// Media opened from RADIO within the last 30 minutes: STATUS shows the radio animation.
+    /// Media opened from RADIO (or heard playing there) recently: STATUS shows the radio animation.
     @AppStorage("pipgo.radio.listeningUntil") private var listeningUntil = 0.0
-    @State private var route = ""
     @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var reduced
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            switch section.uppercased() {
-            case "LIBRARY":
-                Text("ON WATCH").font(.caption2.bold())
-                ForEach(FieldClip.allCases) { clip in clipRow(clip) }
-                waveform
-                Text(playbackLabel).font(.caption2)
-            case "SIGNALS":
-                Text("AUDIO OUTPUT").font(.caption2.bold())
-                Text(route).font(.caption)
-                clipRow(.chime, title: "Test output")
-                waveform
-                Text(playbackLabel).font(.caption2)
-            default:
-                waveform
-                Button {
-                    audio.pause()
-                    showingSystemPlayer = true
-                    listeningUntil = Date.now.addingTimeInterval(30 * 60).timeIntervalSince1970
-                } label: {
-                    Label("System Now Playing", systemImage: "playpause.fill")
-                        .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-                }.buttonStyle(.plain)
-                Text("Watch or paired iPhone").font(.caption2)
-                if let selected = audio.selected { clipRow(selected) }
+        VStack(spacing: 4) {
+            PipGoSignalWave(live: signal.source != .none, animate: signal.source != .none && phase == .active && !reduced)
+                .frame(height: 58)
+            Text(signal.source.title)
+                .font(.system(size: 11, weight: .bold).width(.condensed))
+                .foregroundStyle(signal.source == .none ? PipGoDesignSystem.phosphorDim : PipGoDesignSystem.phosphorBright)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .accessibilityLabel(signal.source.spoken)
+                .accessibilityIdentifier("pipgo.radio.signal")
+            Button {
+                showingSystemPlayer = true
+                listen(minutes: 30)
+            } label: {
+                Label("Now Playing", systemImage: "playpause.fill")
+                    .frame(maxWidth: .infinity, minHeight: 32)
+                    .overlay(Rectangle().stroke(PipGoDesignSystem.phosphorDim, lineWidth: 1))
+                    .contentShape(Rectangle())
             }
-            if !audio.message.isEmpty { Text(audio.message).font(.caption2) }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens the watch's Now Playing controls for the watch or the paired iPhone")
+            .accessibilityIdentifier("pipgo.radio.nowplaying")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .onAppear { refreshRoute() }
-        .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)) { notice in
-            if (notice.userInfo?[AVAudioSessionRouteChangeReasonKey] as? NSNumber)?.uintValue ==
-                AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue { audio.pause() }
-            refreshRoute()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { notice in
-            if (notice.userInfo?[AVAudioSessionInterruptionTypeKey] as? NSNumber)?.uintValue ==
-                AVAudioSession.InterruptionType.began.rawValue { audio.pause() }
-        }
-        .onChange(of: phase) { _, next in if next != .active { audio.pause() } }
-        .onDisappear { if audio.selected != nil { audio.stop() } }
+        .frame(maxWidth: .infinity)
+        .onAppear { signal.start() }
+        .onDisappear { signal.stop() }
+        .onChange(of: phase) { _, next in if next == .active { signal.start() } else { signal.stop() } }
+        .onChange(of: signal.source) { _, next in if next != .none { listen(minutes: 5) } }
         .fullScreenCover(isPresented: $showingSystemPlayer) { PipGoSheet { NowPlayingView() } }
     }
 
-    private var playbackLabel: String {
-        guard let clip = audio.selected else { return "IDLE" }
-        return (audio.state == .playing ? "PLAYING · " : "PAUSED · ") + clip.title
+    private func listen(minutes: Double) {
+        listeningUntil = max(listeningUntil, Date.now.addingTimeInterval(minutes * 60).timeIntervalSince1970)
     }
+}
 
-    private func refreshRoute() {
-        let ports = AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portName)
-        route = ports.isEmpty ? "No active output reported" : ports.joined(separator: ", ")
-    }
+/// The oscilloscope trace: a flat line with no signal; while audio plays, a carrier whose height breathes like music.
+struct PipGoSignalWave: View {
+    let live: Bool
+    let animate: Bool
 
-    private func clipRow(_ clip: FieldClip, title: String? = nil) -> some View {
-        let selected = audio.selected == clip
-        return Button {
-            audio.toggle(clip); refreshRoute()
-            if audio.state == .playing { listeningUntil = Date.now.addingTimeInterval(30 * 60).timeIntervalSince1970 }
-        } label: {
-            HStack {
-                Text(title ?? clip.title)
-                Spacer()
-                Image(systemName: selected && audio.state == .playing ? "pause.fill" : "play.fill")
-            }
-            .padding(.horizontal, 3)
-            .frame(maxWidth: .infinity, minHeight: 28)
-            .foregroundStyle(selected ? PipGoDesignSystem.screen : PipGoDesignSystem.phosphor)
-            .background(selected ? PipGoDesignSystem.phosphor : .clear)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(selected && audio.state == .playing ? "Pause audio" : "Play audio")
-    }
-
-    private var waveform: some View {
-        let animate = audio.state == .playing && phase == .active && !reduced
-        return TimelineView(.animation(minimumInterval: 0.15, paused: !animate)) { tick in
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !animate)) { tick in
             Canvas { context, size in
-                let w = size.width, h = size.height
+                let w = size.width, h = size.height, mid = h / 2
                 var grid = Path()
                 for i in 0...12 {
                     let x = w * CGFloat(i) / 12
@@ -180,18 +68,115 @@ struct PipGoRadioModule: View {
                 grid.move(to: CGPoint(x: 0, y: h - 1))
                 grid.addLine(to: CGPoint(x: w, y: h - 1))
                 context.stroke(grid, with: .color(PipGoDesignSystem.phosphorDim), lineWidth: 1)
-                // A stylized carrier follows the local player's meter. Other apps expose no samples here.
-                let amplitude = reduced ? (audio.state == .playing ? 0.35 : 0) : audio.level
-                let offset = animate ? tick.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1) * 2 * .pi : 0
+                // Seconds within the hour as a Double: small enough for smooth sines, no Int conversion (32-bit safe).
+                let t = animate ? tick.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600) : 0
+                let level = live ? 0.55 + 0.22 * sin(t * 2.3) + 0.15 * sin(t * 5.7 + 1.3) : 0
                 var trace = Path()
-                for i in 0...60 {
-                    let fraction = Double(i) / 60
-                    let y = h * (0.47 - 0.4 * amplitude * sin(10 * .pi * fraction + offset))
-                    let point = CGPoint(x: w * fraction, y: y)
+                for i in 0...90 {
+                    let f = Double(i) / 90
+                    let taper = sin(.pi * f)                     // ends pinned to the centre line, like a scope
+                    let carrier = 0.65 * sin(2 * .pi * 4 * f + t * 7) + 0.35 * sin(2 * .pi * 9 * f - t * 11)
+                    let point = CGPoint(x: w * f, y: mid - (mid - 4) * level * taper * carrier)
                     if i == 0 { trace.move(to: point) } else { trace.addLine(to: point) }
                 }
                 context.stroke(trace, with: .color(PipGoDesignSystem.phosphor), lineWidth: 1.5)
             }
-        }.frame(height: 35).accessibilityHidden(true)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Is audio playing on the watch or the paired iPhone? Checked every 2 s, only while RADIO shows.
+@MainActor
+final class PipGoAudioSignal: ObservableObject {
+    enum Source: Equatable {
+        case none, watch, iPhone
+        var title: String {
+            switch self {
+            case .none: "NO SIGNAL"
+            case .watch: "PLAYING ON WATCH"
+            case .iPhone: "PLAYING ON IPHONE"
+            }
+        }
+        var spoken: String {
+            switch self {
+            case .none: "No audio playing"
+            case .watch: "Audio playing on this watch"
+            case .iPhone: "Audio playing on the paired iPhone"
+            }
+        }
+    }
+    @Published private(set) var source = Source.none
+    private var task: Task<Void, Never>?
+
+    func start() {
+        guard task == nil else { return }
+        #if DEBUG
+        // Test builds: `-pipgo-fake-audio watch|iphone` shows the playing state in the simulator, which has no
+        // other audio apps and no paired iPhone.
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-pipgo-fake-audio"), i + 1 < args.count {
+            source = args[i + 1] == "watch" ? .watch : .iPhone
+            return
+        }
+        #endif
+        PipGoPhoneLink.shared.activate()
+        task = Task { [weak self] in
+            while !Task.isCancelled {
+                let watch = AVAudioSession.sharedInstance().isOtherAudioPlaying
+                let phone = watch ? false : (await PipGoPhoneLink.shared.isPhonePlaying() ?? false)
+                guard !Task.isCancelled, let self else { return }
+                self.source = watch ? .watch : phone ? .iPhone : .none
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
+    }
+
+    func stop() {
+        task?.cancel()
+        task = nil
+    }
+}
+
+/// The watch side of the link to the PIP-GO iPhone app (it carries the watch app, so it is installed alongside).
+final class PipGoPhoneLink: NSObject, WCSessionDelegate, @unchecked Sendable {
+    static let shared = PipGoPhoneLink()
+
+    func activate() {
+        guard WCSession.isSupported() else { return }
+        let session = WCSession.default
+        guard session.delegate == nil else { return }
+        session.delegate = self
+        session.activate()
+    }
+
+    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
+
+    /// true or false from the iPhone app; nil when the iPhone is out of reach or its PIP-GO app can't answer within 3 s.
+    func isPhonePlaying() async -> Bool? {
+        let session = WCSession.default
+        guard WCSession.isSupported(), session.activationState == .activated,
+              session.isCompanionAppInstalled, session.isReachable else { return nil }
+        return await withCheckedContinuation { continuation in
+            let once = ResumeOnce(continuation)
+            session.sendMessage(["pipgo": "audio"],
+                                replyHandler: { reply in once.resume(reply["playing"] as? Bool) },
+                                errorHandler: { _ in once.resume(nil) })
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { once.resume(nil) }
+        }
+    }
+}
+
+/// Resumes a continuation exactly once (the reply, the error or the timeout, whichever comes first).
+private final class ResumeOnce: @unchecked Sendable {
+    private var continuation: CheckedContinuation<Bool?, Never>?
+    private let lock = NSLock()
+    init(_ continuation: CheckedContinuation<Bool?, Never>) { self.continuation = continuation }
+    func resume(_ value: Bool?) {
+        lock.lock()
+        let pending = continuation
+        continuation = nil
+        lock.unlock()
+        pending?.resume(returning: value)
     }
 }
