@@ -258,16 +258,23 @@ final class PipGoUITests: XCTestCase {
         let quest = app.buttons["pipgo.shortcut.quest"], rings = app.buttons["pipgo.shortcut.rings"]
         let time = app.staticTexts["pipgo.status.time"]
         XCTAssertTrue(time.exists, "time in the strip")
+        XCTAssertEqual(time.frame.midX, screen.midX, accuracy: 4, "time centred")
         let date = app.staticTexts["pipgo.status.date"]
-        XCTAssertTrue(date.exists, "date beside the time")
-        XCTAssertGreaterThan(date.frame.minX, time.frame.maxX - 1, "date to the right of the time")
-        XCTAssertEqual((time.frame.minX + date.frame.maxX) / 2, screen.midX, accuracy: 6, "time and date centred together")
+        XCTAssertTrue(date.exists, "date under the time")
         let steps = app.staticTexts["pipgo.status.steps"]
         XCTAssertTrue(steps.exists, "today's steps in the strip")
         XCTAssertEqual(steps.label.filter(\.isNumber), "4231", "label \(steps.label) (grouping follows the locale)")
-        XCTAssertGreaterThan(steps.frame.midY, time.frame.midY, "steps beneath the time")
-        XCTAssertEqual(steps.frame.midX, screen.midX, accuracy: 6, "steps centred")
+        XCTAssertGreaterThan(date.frame.midY, time.frame.midY, "date beneath the time")
+        XCTAssertEqual(steps.frame.midY, date.frame.midY, accuracy: 2, "date and steps on one line")
+        XCTAssertGreaterThan(steps.frame.minX, date.frame.maxX - 1, "steps after the date")
+        XCTAssertEqual((date.frame.minX + steps.frame.maxX) / 2, screen.midX, accuracy: 6, "date and steps centred together")
         XCTAssertLessThanOrEqual(steps.frame.maxY, screen.maxY, "steps fully on screen")
+        // On the watch "8:15 PM TUE 8" ran into the clipboard and the rings (owner's photo of the SE): the text keeps
+        // to the gap between the icons (each icon ends 42 pt in from its edge of the 156 pt strip).
+        for text in [time, date, steps] {
+            XCTAssertGreaterThanOrEqual(text.frame.minX, screen.minX + 48, "\(text.identifier) clear of the clipboard: \(text.frame)")
+            XCTAssertLessThanOrEqual(text.frame.maxX, screen.maxX - 48, "\(text.identifier) clear of the rings: \(text.frame)")
+        }
         XCTAssertLessThan(quest.frame.midX, screen.midX, "Current Quest on the left half")
         XCTAssertGreaterThan(rings.frame.midX, screen.midX, "Activity Rings on the right half")
         XCTAssertGreaterThan(quest.frame.minY, name.frame.maxY - 1, "strip below the name")

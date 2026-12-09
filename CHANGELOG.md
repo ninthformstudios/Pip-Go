@@ -2,6 +2,15 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.9.3 (16) · STATUS strip fits between its icons
+
+- On the watch "8:15 PM TUE 8" ran into the clipboard on the left and the rings on the right (owner's photo; the
+  simulator's tests only checked the text was centred). The time now stands alone on the first line and the date and
+  today's steps share the second, "TUE 8 · 🚶 4,231", both kept to the gap between the two icons; the layout test
+  fails if any of the three reaches an icon.
+- Steps show at once when STATUS opens: today's count is read straight away instead of waiting for the next live
+  update, which left "STEPS —" while sitting still.
+
 ## 0.9.2 (15) · menu higher
 
 - The tab menu sits at 18 pt from the top (0.9.1 had 30, the old layout 40): test23 found tab taps land with the

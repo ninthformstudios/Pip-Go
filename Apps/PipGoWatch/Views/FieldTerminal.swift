@@ -225,6 +225,9 @@ struct FieldTerminal: View {
     /// STATUS bottom strip. Left half: the Enclave clipboard (Current Quest), small, original proportions, the whole
     /// half tappable. Right half: the rocket rings (Activity Rings). The time sits between them and takes no taps.
     /// Both respond while any animation plays (they sit outside the figure and its timeline).
+    /// Room each side of the strip's text: the icon inset (20) + the larger icon (22) + 4 pt of air.
+    static let stripTextInset: CGFloat = 46
+
     private var statusStrip: some View {
         HStack(spacing: 0) {
             Button { stripTap(.quest) } label: {
@@ -264,29 +267,28 @@ struct FieldTerminal: View {
         .accessibilityAction(named: "Power off") { navigator.requestPowerOff() }
         .overlay {
             TimelineView(.everyMinute) { now in
-                // Time with today's steps beneath it, both inside the 24 pt strip (the figure keeps its height).
+                // The time, and beneath it the date and today's steps ("TUE 8 · 🚶 4,231"), kept to the gap between
+                // the two icons: on the watch "8:15 PM TUE 8" ran into the clipboard and the rings (owner's photo).
                 VStack(spacing: -1) {
-                    // Time with the date beside it ("4:46 AM TUE 8"): the system clock is hidden, so this is the watch's clock.
-                    HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text(now.date, format: .dateTime.hour().minute()).monospacedDigit()
-                            .font(.system(size: 13, weight: .heavy).width(.condensed))
-                            .foregroundStyle(PipGoDesignSystem.phosphor)
-                            .accessibilityLabel(now.date.formatted(.dateTime.hour().minute()))
-                            .accessibilityIdentifier("pipgo.status.time")
+                    Text(now.date, format: .dateTime.hour().minute()).monospacedDigit()
+                        .font(.system(size: 13, weight: .heavy).width(.condensed))
+                        .foregroundStyle(PipGoDesignSystem.phosphor)
+                        .accessibilityLabel(now.date.formatted(.dateTime.hour().minute()))
+                        .accessibilityIdentifier("pipgo.status.time")
+                    HStack(spacing: 0) {
                         Text(now.date, format: .dateTime.weekday(.abbreviated).day()).textCase(.uppercase)
-                            .font(.system(size: 9, weight: .bold).width(.condensed))
-                            .foregroundStyle(PipGoDesignSystem.phosphorDim)
                             .accessibilityLabel(now.date.formatted(.dateTime.weekday(.wide).month(.wide).day()))
                             .accessibilityIdentifier("pipgo.status.date")
+                        Text(" · ").accessibilityHidden(true)
+                        Text("\(Image(systemName: "figure.walk")) \(stepCounter.compactLabel)").monospacedDigit()
+                            .accessibilityLabel(stepCounter.steps.map { "Steps today, \($0)" } ?? "Steps today unavailable")
+                            .accessibilityIdentifier("pipgo.status.steps")
                     }
-                    .lineLimit(1).minimumScaleFactor(0.75)               // "12:59 PM WED 30" never wraps between the icons
-                    Text(stepCounter.label).monospacedDigit()
-                        .font(.system(size: 8, weight: .semibold).width(.condensed))
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                        .foregroundStyle(PipGoDesignSystem.phosphorDim)
-                        .accessibilityLabel(stepCounter.steps.map { "Steps today, \($0)" } ?? "Steps today unavailable")
-                        .accessibilityIdentifier("pipgo.status.steps")
+                    .font(.system(size: 8, weight: .semibold).width(.condensed))
+                    .foregroundStyle(PipGoDesignSystem.phosphorDim)
                 }
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.horizontal, Self.stripTextInset)          // between the clipboard and the rings
                 .onChange(of: now.date) { _, date in stepCounter.checkDay(date) }   // new count after midnight
             }
             .allowsHitTesting(false)                            // both halves stay fully tappable

@@ -36,6 +36,15 @@ final class PipGoStepCounter: ObservableObject {
         default: break
         }
         day = today
+        // Today's count straight away: live updates may not arrive until the next step, which left "STEPS —" on
+        // the watch while sitting still. A live update that already arrived is newer, so it is never replaced.
+        pedometer.queryPedometerData(from: today, to: now) { @Sendable [weak self] data, _ in
+            let count = data?.numberOfSteps.intValue
+            Task { @MainActor in
+                guard let self, self.day == today, self.steps == nil, let count else { return }
+                self.steps = count; self.unavailable = nil
+            }
+        }
         // @Sendable: Core Motion calls back on its own queue; the result is moved to the main actor explicitly.
         pedometer.startUpdates(from: today) { @Sendable [weak self] data, error in
             let count = data?.numberOfSteps.intValue
@@ -59,6 +68,12 @@ final class PipGoStepCounter: ObservableObject {
         guard let current = day, current != .distantFuture else { return }
         pedometer.stopUpdates()
         day = nil
+    }
+
+    /// For the STATUS strip, after a walking-figure symbol: "4,231", "OFF", "—".
+    var compactLabel: String {
+        if let steps { return steps.formatted(.number.grouping(.automatic)) }
+        return unavailable == "off" ? "OFF" : "—"
     }
 
     /// "4,231 STEPS", "STEPS OFF", "STEPS —".
