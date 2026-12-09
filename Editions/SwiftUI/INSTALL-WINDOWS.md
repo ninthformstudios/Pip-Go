@@ -27,6 +27,18 @@ one just for this is safer: the tool asks for its password and 2FA code).
 6. iPhone **Settings › General › VPN & Device Management** › the signing account › **Trust**. Open PIP-GO on the watch.
 7. Daily use: add the PIP-GO complication; **Settings › General › Return to Clock › PIP-GO › Return to App**.
 
+**The watch's trust prompt does not appear** (step 3). WatchBridge keeps the watch's trust in memory only ("Trust
+records exist only in memory; restarting the program requires a new session"), so the watch should ask on every run.
+It is a watchOS/WatchBridge step, before the IPA is read, so the PIP-GO build does not affect it. In order:
+1. Watch on the wrist, unlocked, screen awake when you click Pair (tap it; Settings › Display & Brightness › Wake
+   Duration › 70 seconds helps). Sleep, Theater mode and Low Power Mode off. iPhone unlocked on the USB cable.
+2. Close WatchBridge completely, open it again, Pair again (a stuck session does not ask twice).
+3. Watch › Settings › Privacy & Security › Developer Mode still on (a watchOS update can turn it off).
+4. Restart the watch, then the iPhone; unplug and re-plug the cable and tap Trust on the iPhone if it asks.
+5. Still nothing: WatchBridge › Settings › View logs, find `watch step failed` and its `kind=`: `timed out` = the
+   watch did not answer; `NotFound` / `UnexpectedResponse` = a protocol difference (likely after a watchOS update; report
+   it at github.com/AdminZachary/WatchBridge/issues). Record it in `Tests/Manual/DEVICE_ACCEPTANCE.md`.
+
 **Every 7 days** (Apple's limit for free accounts; no tool avoids it): open WatchBridge, pick the same IPA, sign and
 install again. Over the existing install your quests, XP and level stay. WatchBridge renews iPhone-only apps by itself,
 but not Watch apps (its docs: "automatic Watch renewal is not supported"), so this is a manual 2-minute step.
