@@ -34,12 +34,16 @@ struct PipGoComplicationView: View {
             .accessibilityLabel("Open PIP-GO " + detail)
     }
 
-    /// The sprite, coloured like the app (or the face's accent on tinted faces) and always scaled to fit its slot.
+    /// The sprite: phosphor colour cut out by the sprite's alpha, always scaled to fit its slot. Drawn as a masked
+    /// colour, not as an image: on a tinted face (owner's photo, blue, one large circular complication) watchOS drew
+    /// the template image as a solid square, so the face now only ever sees a coloured shape, like a symbol. On tinted
+    /// faces it takes the face's accent colour; it is never replaced by the grey placeholder box.
     private var sprite: some View {
-        Image(art).renderingMode(.template).resizable().interpolation(.high).antialiased(true)
-            .scaledToFit()
-            .foregroundStyle(bright)
+        bright
+            .mask { Image(art).resizable().interpolation(.high).antialiased(true).scaledToFit() }
+            .aspectRatio(1, contentMode: .fit)
             .widgetAccentable()
+            .unredacted()
     }
 
     @ViewBuilder private var content: some View {
@@ -60,7 +64,7 @@ struct PipGoComplicationView: View {
             Label("PIP-GO " + title, systemImage: symbol)
         default:
             HStack(spacing: 6) {
-                sprite.aspectRatio(1, contentMode: .fit).frame(maxHeight: .infinity)   // a square, the slot's full height
+                sprite.frame(maxHeight: .infinity)          // a square, the slot's full height
                 VStack(alignment: .leading, spacing: 0) {
                     Text("PIP-GO").font(.system(size: 14, weight: .heavy, design: .monospaced)).foregroundStyle(bright)
                     Text(title).font(.system(size: 13, weight: .bold).width(.condensed)).foregroundStyle(phosphor)

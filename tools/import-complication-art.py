@@ -68,7 +68,10 @@ def main():
             # Thicken the lines by one source pixel each side so the thinnest ones survive the downscale.
             mask = mask.filter(ImageFilter.MaxFilter(3))
             mask = mask.resize((SIZE, SIZE), Image.LANCZOS)
-            sprite = Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 0)); sprite.putalpha(mask)
+            # White lines on black, with the same alpha: the art is in the alpha channel and in the brightness, so
+            # it draws the same whether a renderer uses alpha (as it should) or brightness (transparent pixels used
+            # to be white, which a tinted watch face drew as a solid square).
+            sprite = Image.merge("RGBA", (mask, mask, mask, mask))
             folder = OUT / f"complication.{name}.imageset"
             folder.mkdir()
             sprite.save(folder / f"{name}.png", optimize=True)
