@@ -13,6 +13,11 @@ on:
         description: "Run the full simulator suite (about 12 macOS minutes)"
         type: boolean
         default: true
+      runner:
+        description: "GitHub-hosted Mac to use (fallbacks for when macos-26 has no capacity)"
+        type: choice
+        options: [macos-26, macos-15, macos-15-intel]
+        default: macos-26
 
 concurrency:
   group: watch-${{ github.ref }}
@@ -24,10 +29,19 @@ permissions:
 jobs:
   watch:
     # GitHub-hosted macOS runner. Uses included Actions minutes only; no paid services.
-    runs-on: macos-26
-    timeout-minutes: 75
+    runs-on: ${{ inputs.runner || 'macos-26' }}
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
+      - name: Use Xcode 26 (fallback runners may default to an older Xcode)
+        run: |
+          major=$(xcodebuild -version | awk 'NR==1{split($2,v,"."); print v[1]}')
+          if [ "${major:-0}" -lt 26 ]; then
+            pick=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -viE 'beta|_rc|release_candidate' | sort -V | tail -1)
+            [ -n "$pick" ] || { echo "No Xcode 26 on this runner"; ls -d /Applications/Xcode*.app; exit 1; }
+            sudo xcode-select -s "$pick/Contents/Developer"
+          fi
+          xcodebuild -version
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Build, test and capture simulator evidence
