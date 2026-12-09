@@ -8,6 +8,8 @@ All notable PIP-GO changes are recorded here.
   simulator's tests only checked the text was centred). The time now stands alone on the first line and the date and
   today's steps share the second, "TUE 8 · 🚶 4,231", both kept to the gap between the two icons; the layout test
   fails if any of the three reaches an icon.
+- Complication sprites are pure line art: the faint (15%) cream fill behind the lines showed as a grey box on the
+  watch face, so the cream areas are now transparent and only the green lines draw.
 - Steps show at once when STATUS opens: today's count is read straight away instead of waiting for the next live
   update, which left "STEPS —" while sitting still.
 

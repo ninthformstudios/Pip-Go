@@ -4,7 +4,7 @@ Design/ComplicationArt/sheet.webp (or .png): a 3 x 2 sheet of green line art on 
 Top row: Terminal, Status, Inventory. Bottom row: Data, Maps, Radio.
 
 Each sprite is processed mechanically, never redrawn: the sheet is split at the transparent gaps, each sprite is
-cropped to its ink, the cream fill becomes a faint tint and the green ink opaque (a template image: WidgetKit colours
+cropped to its ink, the cream fill becomes transparent and the green ink opaque (a template image: WidgetKit colours
 it phosphor green, or the face's accent colour on tinted faces), the lines are thickened a little so they survive
 24-44 pt complications, and the result is centred on a square canvas with a margin so nothing touches the edge.
 Output: Apps/PipGoComplication/ComplicationArt.xcassets (committed; small).
@@ -19,7 +19,7 @@ OUT = ROOT / "Apps/PipGoComplication/ComplicationArt.xcassets"
 NAMES = [["terminal", "stat", "inv"], ["data", "map", "radio"]]
 SIZE = 128            # px; complications draw it at most ~44 pt (88 px) tall on 2x screens
 MARGIN = 0.06         # empty border on each side of the square canvas
-FILL = 0.15           # opacity of the cream fill: a faint silhouette behind the bright lines on a black face
+FILL = 0.0            # the cream fill is left out: even 15% drew a grey box behind each sprite on the watch face
 INK_LUM, PAPER_LUM = 0.30, 0.93
 
 
