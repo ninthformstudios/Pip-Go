@@ -311,16 +311,15 @@ final class PipGoUITests: XCTestCase {
     /// that returns to the walk, then QUEST and RINGS tapped.
     func test15_RecordingScenario() throws {
         continueAfterFailure = true   // always capture the whole scenario on video
-        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-test-figure", "-pipgo-celebrate-in", "4", "moveRingClosed",
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-test-figure", "-pipgo-celebrate-in", "10", "moveRingClosed",
                                "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
         app.launch()
         let figure = app.descendants(matching: .any)["pipgo.vaultboy"]
         XCTAssertTrue(figure.waitForExistence(timeout: 10))
+        // The celebration starts 10 s after launch, so a slow simulator still sees the walk first.
         XCTAssertTrue(figure.label.lowercased().contains("walking"), "walk first: \(figure.label)")
-        sleep(5)                                   // > 2 walk cycles (2 × 1.2 s), then the celebration starts at 4 s
-        XCTAssertTrue(figure.label.lowercased().contains("move ring closed"), "celebration playing: \(figure.label)")
-        sleep(9)                                   // celebration lasts 8 s
-        XCTAssertTrue(figure.label.lowercased().contains("walking"), "back to the walk: \(figure.label)")
+        XCTAssertTrue(waitForLabel(figure, containingAnyCase: "move ring closed", timeout: 20), "celebration playing: \(figure.label)")
+        XCTAssertTrue(waitForLabel(figure, containingAnyCase: "walking", timeout: 20), "back to the walk: \(figure.label)")   // celebration lasts 8 s
         sleep(1)
         app.buttons["pipgo.shortcut.quest"].tap()
         sleep(2)
@@ -577,6 +576,11 @@ final class PipGoUITests: XCTestCase {
 
     private func waitForLabel(_ element: XCUIElement, containing text: String, timeout: TimeInterval) -> Bool {
         let done = expectation(for: NSPredicate(format: "label CONTAINS %@", text), evaluatedWith: element)
+        return XCTWaiter().wait(for: [done], timeout: timeout) == .completed
+    }
+
+    private func waitForLabel(_ element: XCUIElement, containingAnyCase text: String, timeout: TimeInterval) -> Bool {
+        let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS[c] %@", text), object: element)
         return XCTWaiter().wait(for: [done], timeout: timeout) == .completed
     }
 

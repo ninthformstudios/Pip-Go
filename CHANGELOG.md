@@ -13,6 +13,9 @@ All notable PIP-GO changes are recorded here.
 - The Now Playing button's lower edge sat under the time bar on a 40 mm watch (seen in the 0.9.4 simulator tour);
   the waveform is 44 pt tall (was 58), so the waveform, the signal line and the button fit without scrolling. The
   RADIO UI test now checks the button ends above the time bar.
+- CI: the ring-celebration UI test (test15) waits for the celebration and the return to the walk instead of fixed
+  sleeps, and the celebration starts 10 s after launch (was 4 s), since the slower Intel runner sometimes took longer
+  than 4 s to launch. The job limit is 150 minutes (was 110) for the same runner.
 
 ## 0.9.4 (17) · one Vault Boy size, RADIO in one screen, clearer scan lines
 

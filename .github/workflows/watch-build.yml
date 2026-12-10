@@ -30,7 +30,7 @@ jobs:
   watch:
     # GitHub-hosted macOS runner. Uses included Actions minutes only; no paid services.
     runs-on: ${{ inputs.runner || 'macos-26' }}
-    timeout-minutes: 110
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - name: Use Xcode 26 (fallback runners may default to an older Xcode)
