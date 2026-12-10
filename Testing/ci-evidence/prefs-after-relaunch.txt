@@ -1,7 +1,7 @@
 {
   "pipgo.level.shown" => 1
-  "pipgo.lifecycle.launchCount.v1" => 5
-  "pipgo.lifecycle.records.v1" => {length = 1972, bytes = 0x5b7b226e 6f746522 3a224c61 756e6368 ... 42433038 45227d5d }
+  "pipgo.lifecycle.launchCount.v1" => 6
+  "pipgo.lifecycle.records.v1" => {length = 2182, bytes = 0x5b7b2273 65636f6e 64735369 6e63654c ... 37344235 42227d5d }
   "pipgo.navigation.v2" => {length = 122, bytes = 0x7b22636c 6f636b56 69736962 6c65223a ... 22746162 223a327d }
-  "pipgo.steps.since" => 1796774400
+  "pipgo.steps.since" => 1796860800
 }

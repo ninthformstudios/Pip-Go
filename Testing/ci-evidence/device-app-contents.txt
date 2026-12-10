@@ -5,7 +5,6 @@ PIP-GO.app/Metadata.appintents/extract.actionsdata
 PIP-GO.app/PlugIns
 PIP-GO.app/PlugIns/PIP-GOComplication.appex
 PIP-GO.app/PlugIns/PIP-GOComplication.appex/PIP-GOComplication
-PIP-GO.app/PlugIns/PIP-GOComplication.appex/Assets.car
 PIP-GO.app/PlugIns/PIP-GOComplication.appex/Info.plist
 PIP-GO.app/module-registry.json
 PIP-GO.app/Assets.car
