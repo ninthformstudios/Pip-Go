@@ -49,16 +49,19 @@ if ((Test-Path -LiteralPath $ipa) -and ((Get-Sha $ipa) -eq $Sha256)) {
 } else {
     $part = "$ipa.part"
     Write-Host "   Downloading (about 45 MB)..."
-    $tries = 0
-    while ($true) {
-        try { Invoke-WebRequest -Uri $Url -OutFile $part -UseBasicParsing; break }
-        catch {
-            $tries++
-            if ($tries -ge 4) { throw "Download failed after 4 tries: $($_.Exception.Message)" }
-            $wait = [int][math]::Pow(2, $tries)
-            Warn "download failed ($($_.Exception.Message)), trying again in $wait s"
-            Start-Sleep -Seconds $wait
-        }
+    $downloaded = $false
+    for ($try = 1; $try -le 3 -and -not $downloaded; $try++) {
+        try { Invoke-WebRequest -Uri $Url -OutFile $part -UseBasicParsing; $downloaded = $true }
+        catch { Warn "Invoke-WebRequest failed (try $try of 3): $($_.Exception.Message)"; Start-Sleep -Seconds (2 * $try) }
+    }
+    if (-not $downloaded -and (Get-Command curl.exe -ErrorAction SilentlyContinue)) {
+        Write-Host "   Trying Windows' curl.exe instead..."
+        & curl.exe -fL --retry 3 -o $part $Url
+        if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $part)) { $downloaded = $true }
+        else { Warn "curl.exe failed too (exit $LASTEXITCODE)" }
+    }
+    if (-not $downloaded) {
+        throw "Could not download the build. Check the internet connection, or open this link in a browser, save the file as $ipa and run this again: $Url"
     }
     $got = Get-Sha $part
     if ($got -ne $Sha256) {
