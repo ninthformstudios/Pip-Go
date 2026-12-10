@@ -18,7 +18,7 @@ struct PipGoRadioModule: View {
     var body: some View {
         VStack(spacing: 4) {
             PipGoSignalWave(live: signal.source != .none, animate: signal.source != .none && phase == .active && !reduced)
-                .frame(height: 58)
+                .frame(height: 44)          // waveform + signal line + Now Playing fit above the 40 mm time bar
             Text(signal.source.title)
                 .font(.system(size: 11, weight: .bold).width(.condensed))
                 .foregroundStyle(signal.source == .none ? PipGoDesignSystem.phosphorDim : PipGoDesignSystem.phosphorBright)

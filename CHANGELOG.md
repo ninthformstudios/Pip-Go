@@ -2,6 +2,12 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.9.5 (18) · RADIO fits the 40 mm screen
+
+- The Now Playing button's lower edge sat under the time bar on a 40 mm watch (seen in the 0.9.4 simulator tour);
+  the waveform is 44 pt tall (was 58), so the waveform, the signal line and the button fit without scrolling. The
+  RADIO UI test now checks the button ends above the time bar.
+
 ## 0.9.4 (17) · one Vault Boy size, RADIO in one screen, clearer scan lines
 
 - Vault Boy is one size again: 0.9.1 shrank every clip wider than the screen to fit it, on top of the importer's own

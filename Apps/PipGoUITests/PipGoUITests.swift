@@ -541,7 +541,13 @@ final class PipGoUITests: XCTestCase {
                       "label: \(signal.label)")
         print("RADIO-SIGNAL simulator: " + signal.label)
         for gone in ["LIBRARY", "SIGNALS", "APPS"] { XCTAssertFalse(app.buttons[gone].exists, "\(gone) is gone from RADIO") }
-        XCTAssertTrue(app.buttons["pipgo.radio.nowplaying"].exists, "Now Playing controls one tap away")
+        let nowPlaying = app.buttons["pipgo.radio.nowplaying"]
+        XCTAssertTrue(nowPlaying.exists, "Now Playing controls one tap away")
+        let footer = app.buttons["pipgo.footer.clock"]
+        if footer.exists {
+            print("RADIO-FIT now playing bottom \(nowPlaying.frame.maxY) · footer top \(footer.frame.minY)")
+            XCTAssertLessThanOrEqual(nowPlaying.frame.maxY, footer.frame.minY + 1, "Now Playing fits above the time bar without scrolling")
+        }
         app.terminate()
         app.launchArguments = ["-pipgo-no-splash", "-pipgo-fake-audio", "iphone", "-pipgo-open", "pipgo://open?tab=radio&section=NOW%20PLAYING"]
         app.launch()
