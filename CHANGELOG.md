@@ -16,8 +16,6 @@ All notable PIP-GO changes are recorded here.
 - CI: the ring-celebration UI test (test15) waits for the celebration and the return to the walk instead of fixed
   sleeps, and the celebration starts 10 s after launch (was 4 s), since the slower Intel runner sometimes took longer
   than 4 s to launch. The job limit is 150 minutes (was 110) for the same runner.
-- tools/Install-PIP-GO.ps1 (Windows): downloads this build, checks its SHA-256, checks the iPhone connection and starts
-  WatchBridge with the IPA's path on the clipboard; `-DownloadOnly` leaves an "Install PIP-GO" desktop shortcut.
 
 ## 0.9.4 (17) · one Vault Boy size, RADIO in one screen, clearer scan lines
 
