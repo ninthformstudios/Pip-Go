@@ -24,7 +24,7 @@ struct PipGoComplicationView: View {
     let title: String
     let detail: String
     let symbol: String          // SF Symbol, for the one-line inline slot only
-    let art: String             // the owner's sprite (ComplicationArt.xcassets), a template image
+    let art: ComplicationSprite // the owner's sprite as vector data (Sources/PipGoCore/ComplicationSprites.swift)
     let link: PipGoDeepLink
 
     var body: some View {
@@ -34,13 +34,13 @@ struct PipGoComplicationView: View {
             .accessibilityLabel("Open PIP-GO " + detail)
     }
 
-    /// The sprite: phosphor colour cut out by the sprite's alpha, always scaled to fit its slot. Drawn as a masked
-    /// colour, not as an image: on a tinted face (owner's photo, blue, one large circular complication) watchOS drew
-    /// the template image as a solid square, so the face now only ever sees a coloured shape, like a symbol. On tinted
-    /// faces it takes the face's accent colour; it is never replaced by the grey placeholder box.
+    /// The sprite as a filled vector shape, always scaled to fit its slot. Not an image: on the owner's watch (X-Large
+    /// face, tinted) the image was drawn as a grey square (0.9.2), then not at all (0.9.3 masked, 0.9.4), while the
+    /// disc behind it, a shape, always drew. A shape needs no asset lookup and is never swapped for a placeholder box;
+    /// on tinted faces it takes the face's accent colour.
     private var sprite: some View {
-        bright
-            .mask { Image(art).resizable().interpolation(.high).antialiased(true).scaledToFit() }
+        ComplicationSpriteShape(sprite: art)
+            .fill(bright)
             .aspectRatio(1, contentMode: .fit)
             .widgetAccentable()
             .unredacted()
@@ -75,10 +75,20 @@ struct PipGoComplicationView: View {
     }
 }
 
+/// A sprite's rectangles filled as one shape (one fill, so neighbouring rectangles join without seams).
+struct ComplicationSpriteShape: Shape {
+    let sprite: ComplicationSprite
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.addRects(sprite.rects(in: rect))
+        return path
+    }
+}
+
 private let families: [WidgetFamily] = [.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline]
 
 private func configuration(kind: String, name: String, description: String, title: String, detail: String,
-                           symbol: String, art: String, link: PipGoDeepLink) -> some WidgetConfiguration {
+                           symbol: String, art: ComplicationSprite, link: PipGoDeepLink) -> some WidgetConfiguration {
     StaticConfiguration(kind: kind, provider: PipGoProvider()) { _ in
         PipGoComplicationView(title: title, detail: detail, symbol: symbol, art: art, link: link)
     }
@@ -90,42 +100,42 @@ private func configuration(kind: String, name: String, description: String, titl
 struct PipGoTerminalWidget: Widget {
     var body: some WidgetConfiguration {
         configuration(kind: "pipgo.terminal", name: "PIP-GO", description: "Open the terminal where you left it.",
-                      title: "TERMINAL", detail: "Resume", symbol: "waveform.path.ecg", art: "complication.terminal",
+                      title: "TERMINAL", detail: "Resume", symbol: "waveform.path.ecg", art: .terminal,
                       link: PipGoDeepLink())
     }
 }
 struct PipGoStatWidget: Widget {
     var body: some WidgetConfiguration {
         configuration(kind: "pipgo.stat", name: "PIP-GO STAT", description: "Open STAT › STATUS.",
-                      title: "STAT", detail: "Status", symbol: "figure.walk", art: "complication.stat",
+                      title: "STAT", detail: "Status", symbol: "figure.walk", art: .stat,
                       link: PipGoDeepLink(tab: .stat, section: "STATUS"))
     }
 }
 struct PipGoInvWidget: Widget {
     var body: some WidgetConfiguration {
         configuration(kind: "pipgo.inv", name: "PIP-GO INV", description: "Open the watch-app inventory.",
-                      title: "INV", detail: "Apps", symbol: "square.grid.3x3.fill", art: "complication.inv",
+                      title: "INV", detail: "Apps", symbol: "square.grid.3x3.fill", art: .inv,
                       link: PipGoDeepLink(tab: .inv, section: "APPS"))
     }
 }
 struct PipGoDataWidget: Widget {
     var body: some WidgetConfiguration {
         configuration(kind: "pipgo.data", name: "PIP-GO DATA", description: "Open quests and the field journal.",
-                      title: "DATA", detail: "Quests", symbol: "list.bullet.clipboard", art: "complication.data",
+                      title: "DATA", detail: "Quests", symbol: "list.bullet.clipboard", art: .data,
                       link: PipGoDeepLink(tab: .data, section: "QUESTS"))
     }
 }
 struct PipGoMapWidget: Widget {
     var body: some WidgetConfiguration {
         configuration(kind: "pipgo.map", name: "PIP-GO MAP", description: "Open the local map.",
-                      title: "MAP", detail: "Local", symbol: "map.fill", art: "complication.map",
+                      title: "MAP", detail: "Local", symbol: "map.fill", art: .map,
                       link: PipGoDeepLink(tab: .map, section: "LOCAL"))
     }
 }
 struct PipGoRadioWidget: Widget {
     var body: some WidgetConfiguration {
         configuration(kind: "pipgo.radio", name: "PIP-GO RADIO", description: "Open now playing.",
-                      title: "RADIO", detail: "Now playing", symbol: "antenna.radiowaves.left.and.right", art: "complication.radio",
+                      title: "RADIO", detail: "Now playing", symbol: "antenna.radiowaves.left.and.right", art: .radio,
                       link: PipGoDeepLink(tab: .radio, section: "NOW PLAYING"))
     }
 }

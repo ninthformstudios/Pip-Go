@@ -156,6 +156,9 @@ struct PipGoRootView: View {
                     .accessibilityIdentifier("pipgo.art.verify").accessibilityValue(r.missing.joined(separator: ","))
             }
         }
+        .overlay {
+            if ProcessInfo.processInfo.arguments.contains("-pipgo-complication-preview") { ComplicationSpritePreview() }
+        }
         #endif
         .task {
             // Test builds only: `-pipgo-simulate-raise-every N` stands in for wrist raises (labelled on screen).

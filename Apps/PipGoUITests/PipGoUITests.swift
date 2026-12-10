@@ -556,6 +556,21 @@ final class PipGoUITests: XCTestCase {
         shot("radio-playing-iphone")
     }
 
+    /// The complication's sprites are vector shapes now (on the owner's watch face the images drew as a grey square,
+    /// then not at all). The app draws them the same way the complication does, for a screenshot.
+    func test25_ComplicationSpritesDraw() {
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-complication-preview"]
+        app.launch()
+        let preview = app.descendants(matching: .any)["pipgo.complication.preview"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 10), "complication sprite preview")
+        let value = preview.value as? String ?? ""
+        print("COMPLICATION-SPRITES " + value)
+        for name in ["terminal", "inv", "data", "map", "radio"] {
+            XCTAssertNotNil(value.range(of: name + #" \d{3,}"#, options: .regularExpression), "\(name) has its rectangles: \(value)")
+        }
+        shot("complication-sprites")
+    }
+
     private func element(containing text: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }

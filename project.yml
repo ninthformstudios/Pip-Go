@@ -62,6 +62,7 @@ targets:
       - path: Apps/PipGoComplication
       - path: Sources/PipGoCore/PipGoTab.swift
       - path: Sources/PipGoCore/PipGoNavigation.swift
+      - path: Sources/PipGoCore/ComplicationSprites.swift
     info:
       path: Apps/PipGoComplication/Info.plist
       properties:

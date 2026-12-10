@@ -2,8 +2,14 @@
 
 All notable PIP-GO changes are recorded here.
 
-## 0.9.5 (18) · RADIO fits the 40 mm screen
+## 0.9.5 (18) · complication sprites drawn as shapes, RADIO fits the 40 mm screen
 
+- Complication sprites finally show: on the owner's watch (X-Large face, tinted) the sprite image was drawn as a
+  grey square in 0.9.2 and not at all in 0.9.3 and 0.9.4, while the disc behind it, a plain shape, always drew. The
+  six sprites are now vector shapes (tools/import-complication-art.py traces the sheet onto a 192 x 192 grid of
+  rectangles, Sources/PipGoCore/ComplicationSprites.swift) filled in phosphor green, or the face's tint. No image is
+  left in the complication, so nothing can be swapped for a placeholder box. Unit tests check every sprite decodes
+  and fits its square; a simulator screenshot (test25) shows them drawn the way the complication draws them.
 - The Now Playing button's lower edge sat under the time bar on a 40 mm watch (seen in the 0.9.4 simulator tour);
   the waveform is 44 pt tall (was 58), so the waveform, the signal line and the button fit without scrolling. The
   RADIO UI test now checks the button ends above the time bar.
