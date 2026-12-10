@@ -1,6 +1,6 @@
-# PIP-GO review tour · commit c45ceea
+# PIP-GO review tour · commit 96a4d1c
 
-Real screenshots of the app built from commit `c45ceeab5fdd760385992a5b9c9136a11d5105e2`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/48229972314).
+Real screenshots of the app built from commit `96a4d1c99c880c899ff4b7ed1223853fdc96090f`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/48427855864).
 The character is the original stand-in figure (the app's test mode); everything else is the app as built.
 
 Recording of the same walk-through: [tour-recording.mp4](tour-recording.mp4)
@@ -53,7 +53,7 @@ Recording of the same walk-through: [tour-recording.mp4](tour-recording.mp4)
 
 <img src="tour-12-map.png" width="216" alt="tour-12-map">
 
-### RADIO
+### RADIO: one screen, the signal waveform and Now Playing (no audio in the simulator: NO SIGNAL)
 
 <img src="tour-13-radio.png" width="216" alt="tour-13-radio">
 
@@ -92,4 +92,8 @@ Recording of the same walk-through: [tour-recording.mp4](tour-recording.mp4)
 ### STATUS in the Fallout 4 blue display
 
 <img src="tour-22-status-blue.png" width="216" alt="tour-22-status-blue">
+
+### RADIO while the paired iPhone plays audio (test switch): the waveform moves, PLAYING ON IPHONE
+
+<img src="tour-23-radio-playing.png" width="216" alt="tour-23-radio-playing">
 

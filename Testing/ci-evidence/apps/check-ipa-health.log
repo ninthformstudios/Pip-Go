@@ -1,19 +1,23 @@
 PASS single Payload app: ['PIP-GO.app']
-Traceback (most recent call last):
-  File "/Users/runner/work/Pip-Go/Pip-Go/tools/check-ipa.py", line 70, in <module>
-    sys.exit(main(sys.argv[1]))
-             ~~~~^^^^^^^^^^^^^
-  File "/Users/runner/work/Pip-Go/Pip-Go/tools/check-ipa.py", line 30, in main
-    ios = plist(base + "Info.plist")
-  File "/Users/runner/work/Pip-Go/Pip-Go/tools/check-ipa.py", line 26, in plist
-    def plist(p): return plistlib.load(io.BytesIO(z.read(p)))
-                                                  ~~~~~~^^^
-  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/zipfile/__init__.py", line 1690, in read
-    with self.open(name, "r", pwd) as fp:
-         ~~~~~~~~~^^^^^^^^^^^^^^^^
-  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/zipfile/__init__.py", line 1727, in open
-    zinfo = self.getinfo(name)
-  File "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/zipfile/__init__.py", line 1655, in getinfo
-    raise KeyError(
-        'There is no item named %r in the archive' % name)
-KeyError: "There is no item named 'Payload/PIP-GO.app/Info.plist' in the archive"
+PASS iPhone bundle id com.ninthformstudios.pipgo
+PASS iPhone executable present
+PASS iPhone binary has arm64
+PASS Watch app embedded at PIP-GO.app/Watch/PIP-GO.app
+PASS watch bundle id com.ninthformstudios.pipgo.watchkitapp nested under com.ninthformstudios.pipgo
+PASS WKApplication = YES
+PASS WKWatchOnly absent (companion delivery)
+PASS WKCompanionAppBundleIdentifier = com.ninthformstudios.pipgo
+PASS WKRunsIndependentlyOfCompanionApp = YES
+PASS UIDeviceFamily = [4] (watch)
+PASS WKBackgroundModes [] has no duplicates
+PASS pipgo:// registered once (['pipgo'])
+PASS MinimumOSVersion 10.0 <= 26.6.1
+PASS watch binary archs ['arm64_32', 'arm64'] include arm64_32 (S8)
+PASS module-registry.json bundled
+PASS pipgo:// URL scheme registered
+PASS one complication extension: ['Payload/PIP-GO.app/Watch/PIP-GO.app/PlugIns/PIP-GOComplication.appex/Info.plist']
+PASS complication is a WidgetKit extension
+PASS complication id com.ninthformstudios.pipgo.watchkitapp.widgets nested under com.ninthformstudios.pipgo.watchkitapp
+PASS complication binary includes arm64_32
+INFO code signatures present: 3 (none or ad-hoc only; the Windows signing tool re-signs with your free Apple Account)
+RESULT PASS

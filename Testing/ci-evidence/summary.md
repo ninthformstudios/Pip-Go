@@ -1,14 +1,12 @@
-# PIP-GO watch evidence · 2026-12-09T22:36:28Z · commit c4e97de926da8f9b5c69083a87ecc01afd160503
+# PIP-GO watch evidence · 2026-12-09T23:11:00Z · commit 96a4d1c99c880c899ff4b7ed1223853fdc96090f
 - Toolchain: Xcode 26.3 Build version 17C529 
 - PASS · 32-bit safety (arm64_32: no Int of whole-date seconds) (0s) · check-32bit.log
-- FAIL(1) · Swift package tests (PipGoCore, macOS host) (58s) · swift-test.log
-    /Users/runner/work/Pip-Go/Pip-Go/Tests/PipGoCoreTests/PipGoTabTests.swift:17: error: -[PipGoCoreTests.PipGoTabTests testRestoresOnlySectionsBelongingToEachTab] : XCTAssertEqual failed: ("12") is not equal to ("14")
-    Test Case '-[PipGoCoreTests.PipGoTabTests testRestoresOnlySectionsBelongingToEachTab]' failed (0.466 seconds).
-    	 Executed 104 tests, with 1 failure (0 unexpected) in 0.576 (0.603) seconds
+- PASS · Swift package tests (PipGoCore, macOS host) (62s) · swift-test.log
+    	 Executed 104 tests, with 0 failures (0 unexpected) in 0.071 (0.100) seconds
     ✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
-- PASS · Import owner slot art (1314s) · slot-art.log
+- PASS · Import owner slot art (1374s) · slot-art.log
 - PASS · Animation coverage (every moment → clip) (0s) · coverage.log
-- PASS · Preview HTML from the app mappings (3s) · preview.log
+- PASS · Preview HTML from the app mappings (5s) · preview.log
     IMPORTED RadiantGhoulMeditationVaultboy.gif: 78 frame(s) @ 0.040s, loop 3.15s, backdrop #333333 removed, Vault Boy 96% of the walk's height, canvas 301x248, still 0 (tinted)
     SLOT achievement.calmMind30: RadiantGhoulMeditationVaultboy.gif
     SLOT achievement.calmMind7: RadiantGhoulMeditationVaultboy.gif
@@ -155,7 +153,7 @@
     FIGURE SIZE (Vault Boy's height vs the walk, figure-scaled clips): Womanprotectingvaultboybyshootinggunatoffscreenenemyanimation 80%, EnclavePowersuitboy 89%, Vaultboybetrayingbackstabbingfriend 92%, Vaultboydrunkanddrinkingonpileoftrash 94%, RadiantGhoulMeditationVaultboy 96%, MapsVaultboy 97%, MirelurkEcologyProfessorVaultBoy 97%, CHampionTrophyVaultboy 97%, Eyeforaneyeanimation 98%, Vaultboyemergingfromvaultsleepy 98%, SmartVaultboy 98%, FeralStrengthGhoulFitnessWorkoutVaultboy 100%, EnduranceVault 100%, LuckyVaultboy 100%, MorningRiserVaultboy 100%, StageFrightVaultBoy 100%, CowboyVaultboy 100%, EntomologistVaultboy 100%, GHoulBoyVaultBoy 100%, GhoulBoyTransformVaultBoy 100%, NewsAlertVaultboy 100%, GhoulEcologyVaultBoyPRofessor 100%, SubDermalArmorImperviousVautboy 100%, Feralghoulvaultboy 100%, CalendarListofthingsVaultboy 100%, Comeflywithmemoonvaultboy 116%
     frames: 2305 images, 88.3 MB before asset compilation
     manifest: 113 slot(s), 153 variant(s)
-- PASS · Walk report (numeric, no images) (1s) · walk-report.log
+- PASS · Walk report (numeric, no images) (0s) · walk-report.log
     walk: 8 frames @ 150 ms = 1.20 s per cycle; 2 cycles = 2.40 s
     union of frame bounds (23, 0, 137, 237) inside crop box (23, 0, 138, 238): OK
     scale 0.487 pt/px -> figure 116 pt tall, 56.1 pt wide; feet bottom margin 0.5 pt
@@ -169,43 +167,87 @@
     frame 7: feet 68-101 (span 33 px = 16.1 pt, gap 1 px)  arms 28-127 (48.3 pt)  ground y 225
     consecutive alpha change: 28.9 25.1 26.8 27.0 26.7 31.3 24.5 32.2
     loop transition 7->0 change 32.2 vs mean of others 27.2: SMOOTH
-- PASS · XcodeGen default project (0s) · xcodegen.log
-- FAIL(65) · Build PIP-GO (watchOS Simulator, unsigned) (92s) · build-sim.log
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/PipGoRadioModule.swift:45:76: error: cannot find 'NowPlayingView' in scope
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/PipGoRadioModule.swift:58:25: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-    ** BUILD FAILED **
-- FAIL(65) · Build PIP-GO (watchOS device arm64, Release, unsigned) (84s) · build-device.log
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/PipGoRadioModule.swift:45:76: error: cannot find 'NowPlayingView' in scope
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/PipGoRadioModule.swift:58:25: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-    ** BUILD FAILED **
+- PASS · XcodeGen default project (1s) · xcodegen.log
+- PASS · Build PIP-GO (watchOS Simulator, unsigned) (186s) · build-sim.log
+- PASS · Build PIP-GO (watchOS device arm64, Release, unsigned) (143s) · build-device.log
 - PASS · XcodeGen health variant (0s) · xcodegen-health.log
-- FAIL(65) · Build health variant (Simulator, unsigned) (86s) · build-health.log
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/PipGoRadioModule.swift:45:76: error: cannot find 'NowPlayingView' in scope
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/PipGoRadioModule.swift:58:25: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-    ** BUILD FAILED **
+- PASS · Build health variant (Simulator, unsigned) (133s) · build-health.log
 - PASS · XcodeGen weather variant (0s) · xcodegen-weather.log
-- FAIL(65) · Build weather variant (Simulator, unsigned) (85s) · build-weather.log
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/PipGoRadioModule.swift:45:76: error: cannot find 'NowPlayingView' in scope
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/PipGoRadioModule.swift:58:25: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-    ** BUILD FAILED **
+- PASS · Build weather variant (Simulator, unsigned) (125s) · build-weather.log
 - PASS · Generate companion specs (0s) · companion-spec.log
-- PASS · XcodeGen companion (default) (0s) · xcodegen-companion-default.log
-- FAIL(65) · Build companion default (iOS device + embedded watchOS app, Release) (83s) · build-companion-default.log
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/PipGoRadioModule.swift:45:76: error: cannot find 'NowPlayingView' in scope
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/PipGoRadioModule.swift:58:25: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-    ** BUILD FAILED **
-- FAIL(1) · Check PIP-GO-unsigned.ipa structure (0s) · check-ipa-default.log
-    sha256 cd4669cd1343bcc747e1edb6de9b41a5ff3fd4582437b43a8183fc6e60f03854  ci-out/PIP-GO-unsigned.ipa
-    size PIP-GO-unsigned.ipa: 4.0K · watch app 
+- PASS · XcodeGen companion (default) (1s) · xcodegen-companion-default.log
+- PASS · Build companion default (iOS device + embedded watchOS app, Release) (111s) · build-companion-default.log
+- PASS · Check PIP-GO-unsigned.ipa structure (0s) · check-ipa-default.log
+    sha256 285e11a33182071b967d5091806627631eab68fb2b222a516124860a93f920f4  ci-out/PIP-GO-unsigned.ipa
+    size PIP-GO-unsigned.ipa:  45M · watch app  54M
 - PASS · XcodeGen companion (health) (0s) · xcodegen-companion-health.log
-- FAIL(65) · Build companion health (iOS device + embedded watchOS app, Release) (84s) · build-companion-health.log
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/PipGoRadioModule.swift:45:76: error: cannot find 'NowPlayingView' in scope
-    /Users/runner/work/Pip-Go/Pip-Go/Apps/PipGoWatch/Views/PipGoRadioModule.swift:58:25: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-    ** BUILD FAILED **
-- FAIL(1) · Check PIP-GO-health-unsigned.ipa structure (0s) · check-ipa-health.log
-    FAIL HealthKit entitlement missing
-    sha256 4b89b46000df43146a8912139ca98ae27342ddbc0a90039431a2e1ee12b7fe9c  ci-out/PIP-GO-health-unsigned.ipa
-    size PIP-GO-health-unsigned.ipa: 4.0K · watch app 
-- FAIL(1) · Clip trace (0s) · trace.log
-- FAIL(1) · Event preview HTML (0s) · preview.log
-- SKIP · simulator run: no simulator app was built
+- PASS · Build companion health (iOS device + embedded watchOS app, Release) (115s) · build-companion-health.log
+- PASS · Check PIP-GO-health-unsigned.ipa structure (0s) · check-ipa-health.log
+    PASS HealthKit entitlement embedded in watch app
+    sha256 78ad3f5148b822f6e878167b4fe6af96e6f9baebec7d36bfcc4737f73d352ff2  ci-out/PIP-GO-health-unsigned.ipa
+    size PIP-GO-health-unsigned.ipa:  45M · watch app  55M
+- PASS · Clip trace (4s) · trace.log
+- PASS · Event preview HTML (0s) · preview.log
+- PASS · module-registry.json bundled
+    embedded: PIP-GOComplication.appex
+- Simulator runtime: com.apple.CoreSimulator.SimRuntime.watchOS-26-2 · device type: com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-40mm-2nd-generation
+- PASS · Install on SE 40mm simulator (10s) · install.log
+- PASS · Cold launch (1s) · launch-1.log
+    screenshot: screens/01-cold-launch.png
+- FAIL(194) · simctl openurl pipgo://open?tab=inv&section=APPS (0s) · openurl-inv.log
+- PASS · Launch with -pipgo-open pipgo://open?tab=inv&section=APPS (1s) · link-inv.log
+    screenshot: screens/02-link-inv-APPS.png
+- FAIL(194) · simctl openurl pipgo://open?tab=map&section=WORLD (0s) · openurl-map.log
+- PASS · Launch with -pipgo-open pipgo://open?tab=map&section=WORLD (1s) · link-map.log
+    screenshot: screens/02-link-map-WORLD.png
+- FAIL(194) · simctl openurl pipgo://open?tab=radio&section=NOW%20PLAYING (1s) · openurl-radio.log
+- PASS · Launch with -pipgo-open pipgo://open?tab=radio&section=NOW%20PLAYING (1s) · link-radio.log
+    screenshot: screens/02-link-radio-NOWPLAYING.png
+- FAIL(194) · simctl openurl pipgo://open?tab=data&section=LOGS (1s) · openurl-data.log
+- PASS · Launch with -pipgo-open pipgo://open?tab=data&section=LOGS (1s) · link-data.log
+    screenshot: screens/02-link-data-LOGS.png
+- Left PIP-GO for: com.apple.NanoSettings
+    screenshot: screens/03-other-app.png
+- PASS · Return to PIP-GO (warm resume) (0s) · launch-2.log
+    screenshot: screens/04-warm-resume.png
+- PASS · Relaunch after terminate (1s) · launch-3.log
+    screenshot: screens/05-cold-restore.png
+- PASS · UI tests on SE 40mm simulator (1226s) · uitest.log
+    Test Case '-[PipGoUITests.PipGoUITests test10_EverySectionOpensAndRenders]' passed (157.946 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test11_StopwatchRunsFromInventory]' passed (49.715 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test12_AchievementCelebrationAndPerksList]' passed (15.442 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test13_StatusLayoutFigureSizeAndName]' passed (14.600 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test14_ShortcutsWorkDuringCelebration]' passed (20.228 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test15_RecordingScenario]' passed (34.388 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test16_AnimationPassRecording]' passed (60.940 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test17_QuestAndFitnessShortcutsAndRingValues]' passed (36.703 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test18_EveryClipFrameLoads]' passed (6.581 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test19_ReviewTour]' passed (172.601 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test1_FreshLaunchShowsStatusWithTime]' passed (6.856 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test20_LevelBarSheetAndLevelUp]' passed (27.873 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test21_CalendarEventsBecomeTodaysQuests]' passed (25.757 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test22_DisplayColourChoice]' passed (49.824 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test23_TopStripTouchProbe]' passed (109.827 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test24_RadioIsOneScreenWithSignal]' passed (23.014 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test2_TouchNavigatesAllFiveTabs]' passed (20.768 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test3_ClockShortcutOpensTab]' passed (10.156 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test4_DigitalCrownChangesTabsInTabMode]' passed (19.113 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test5_NavigationRestoresAfterTerminate]' passed (28.777 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test6_ComplicationDeepLinkOpensTabAndSection]' passed (22.334 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test7_RingCelebrationShowsOnStatus]' passed (9.110 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test8_MeditationTimerByTouch]' passed (19.558 seconds).
+    Test Case '-[PipGoUITests.PipGoUITests test9_PowerOnSplashPlaysAndCanBeSkipped]' passed (9.165 seconds).
+    top 10: tab y 10-35 · upper tap y 15 NO · centre tap y 22 NO
+    top 14: tab y 14-39 · upper tap y 19 OK · centre tap y 26 OK
+    top 18: tab y 18-43 · upper tap y 23 OK · centre tap y 30 OK
+    top 22: tab y 22-47 · upper tap y 27 OK · centre tap y 34 OK
+    top 26: tab y 26-51 · upper tap y 31 OK · centre tap y 38 OK
+    top 30: tab y 30-55 · upper tap y 35 OK · centre tap y 42 OK
+    top 34: tab y 34-59 · upper tap y 39 OK · centre tap y 46 OK
+    TOUCH-PROBE (menu top in pt from the top of the 162 x 197 pt screen)
+- PASS · Recorded scenario (stand-in figure) (101s) · uitest-recording.log
+    recording: status-recording.mp4 (3.0M)
+- PASS · Recorded review tour (stand-in figure) (187s) · uitest-tour.log
+    recording: tour-recording.mp4 (6.0M)
+
+Overall: PASS
