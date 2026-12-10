@@ -11,6 +11,11 @@ exactly this: it re-signs an `.ipa` that holds an iPhone app plus a Watch app, i
 paired watch. It signs in with the "Mac OS X" client identity that users report gets past the 503. **Unverified with
 PIP-GO**: you will be the first; note any error text in `Tests/Manual/DEVICE_ACCEPTANCE.md`.
 
+**Shortcut:** `tools/Install-PIP-GO.ps1` does steps 1 and 3 for you: it downloads the build and checks its SHA-256,
+checks the Apple Mobile Device Service and the USB iPhone, copies the IPA's path to the clipboard and starts
+WatchBridge (with `-DownloadOnly` it only downloads and leaves an "Install PIP-GO" shortcut on the desktop). Sign-in and
+"sign and install" stay in WatchBridge's window, which has no command-line mode.
+
 **What you need:** Windows 10 22H2 or 11 (x64); Apple Mobile Device Service (iTunes from apple.com, or the Apple Devices
 app from the Microsoft Store); a USB cable; your iPhone paired with the SE; a free Apple Account for signing (a separate
 one just for this is safer: the tool asks for its password and 2FA code).
