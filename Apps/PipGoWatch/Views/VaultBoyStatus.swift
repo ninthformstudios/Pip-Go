@@ -3,7 +3,8 @@ import UIKit
 
 /// The STATUS figure. Default idle is the walk (owner `walking` slot if mapped, otherwise the built-in Walk0-7).
 /// Every frame of an animation is drawn with one scale and one bottom-centre anchor so the figure stays steady,
-/// and no scanlines, glow or blur are drawn over it (the CRT overlay cuts a hole around `CharacterBoundsKey`).
+/// and no scanlines, glow or blur are drawn over it (the CRT overlay leaves out `CharacterBoundsKey` and the same lines
+/// are drawn behind the figure, so they show around its outline).
 struct VaultBoyStatus: View {
     let decision: PipGoAnimationDecision
     var detail: String? = nil
@@ -37,6 +38,7 @@ struct VaultBoyStatus: View {
                 PipGoEffectLayer(effect: idle || variant != nil || oneShot != nil ? .none : art.effect, date: frame.date, live: live)
                 figure(at: frame.date, live: live)
                     .frame(height: height, alignment: .bottom)      // feet on one ground line in every clip
+                    .background { PipGoCRTBehind() }                // scan lines up to his outline, never over him
                     .anchorPreference(key: CharacterBoundsKey.self, value: .bounds) { $0 }
             }
             .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)

@@ -2,6 +2,15 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.9.6 (19) · scan lines around Vault Boy and over the whole screen
+
+- Scan lines now run right up to Vault Boy's outline. To keep them off the figure (design brief: "keep added
+  scanlines, glow, and blur off the character") they were left out of his whole frame, which on the wrist showed as a
+  black box around him (owner photo). The same lines are now drawn behind him, on the screen's 3 pt grid, so they show
+  through the clear parts of the frame and still never cross the figure.
+- Scan lines cover the whole glass: they stopped at the safe area, so the tab bar, the time and date under STATUS
+  and the top and bottom of the Enclave logo had none.
+
 ## 0.9.5 (18) · complication sprites drawn as shapes, RADIO fits the 40 mm screen
 
 - Complication sprites finally show: on the owner's watch (X-Large face, tinted) the sprite image was drawn as a
