@@ -1,0 +1,7 @@
+{
+  "pipgo.level.shown" => 1
+  "pipgo.lifecycle.launchCount.v1" => 5
+  "pipgo.lifecycle.records.v1" => {length = 1408, bytes = 0x5b7b226e 6f746522 3a224c61 756e6368 ... 726f756e 64227d5d }
+  "pipgo.navigation.v2" => {length = 158, bytes = 0x7b226261 636b6772 6f756e64 65644174 ... 22746162 223a327d }
+  "pipgo.steps.since" => 1797033600
+}

@@ -1,0 +1,14 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-12 04:01:18.095 Df PIP-GO[99907:39aa9] [pipgo:navigation] restored tab=STAT section=STATUS clock=false
+2026-12-12 04:01:33.915 Df PIP-GO[911:3a034] [pipgo:navigation] restored tab=STAT section=STATUS clock=false
+2026-12-12 04:01:35.146 Df PIP-GO[911:3a034] [pipgo:navigation] deep link pipgo://open?tab=inv&section=APPS
+2026-12-12 04:01:45.020 Df PIP-GO[1665:3a673] [pipgo:navigation] restored tab=STAT section=STATUS clock=false
+2026-12-12 04:01:46.320 Df PIP-GO[1665:3a673] [pipgo:navigation] deep link pipgo://open?tab=map&section=WORLD
+2026-12-12 04:01:55.678 Df PIP-GO[1927:3a954] [pipgo:navigation] restored tab=STAT section=STATUS clock=false
+2026-12-12 04:01:57.130 Df PIP-GO[1927:3a954] [pipgo:navigation] deep link pipgo://open?tab=radio&section=NOW%20PLAYING
+2026-12-12 04:02:05.125 Df PIP-GO[2483:3ae3b] [pipgo:navigation] restored tab=STAT section=STATUS clock=false
+2026-12-12 04:02:06.367 Df PIP-GO[2483:3ae3b] [pipgo:navigation] deep link pipgo://open?tab=data&section=LOGS
+2026-12-12 04:02:18.244 Df PIP-GO[2483:3ae3b] [pipgo:navigation] active policy=clockAfterTwoMinutes clockForced=false tab=DATA
+2026-12-12 04:02:18.765 Df PIP-GO[2483:3ae3b] [pipgo:navigation] active policy=clockAfterTwoMinutes clockForced=false tab=DATA
+2026-12-12 04:02:25.894 Df PIP-GO[3146:3b4a8] [pipgo:navigation] restored tab=STAT section=STATUS clock=false
