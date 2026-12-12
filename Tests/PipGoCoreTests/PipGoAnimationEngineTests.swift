@@ -129,4 +129,15 @@ final class PipGoAnimationEngineTests: XCTestCase {
         XCTAssertEqual(engine.decide(for: .init(workout: .other, observedMotion: .running, batteryFraction: 0.05)).animation, .lowBatteryWarning)
         XCTAssertEqual(engine.decide(for: .init(observedMotion: .running, reduceMotion: true)).intensity, .staticFrame)
     }
+
+    /// A tap on Vault Boy plays its clip over every state but a manual override; a wrist-raise surprise still loses.
+    func testTappedClipWinsOverEverythingButAnOverride() {
+        XCTAssertEqual(engine.decide(for: .init(tapped: true)).animation, .surprise)
+        XCTAssertEqual(engine.decide(for: .init(tapped: true)).priority, 950)
+        XCTAssertEqual(engine.decide(for: .init(isSleeping: true, tapped: true)).animation, .surprise)
+        XCTAssertEqual(engine.decide(for: .init(workout: .running, celebration: .moveRingClosed, tapped: true)).animation, .surprise)
+        XCTAssertEqual(engine.decide(for: .init(batteryFraction: 0.05, tapped: true)).animation, .surprise)
+        XCTAssertEqual(engine.decide(for: .init(manualOverride: .running, tapped: true)).animation, .running)
+        XCTAssertEqual(engine.decide(for: .init(isSleeping: true, surprise: true)).animation, .sleeping)
+    }
 }

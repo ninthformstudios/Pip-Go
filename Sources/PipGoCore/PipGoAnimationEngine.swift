@@ -100,6 +100,9 @@ public struct PipGoAnimationContext: Equatable, Sendable {
     public var appInUse: Bool
     /// A wrist-raise surprise clip is playing (lowest priority above the idle walk; real triggers pre-empt it).
     public var surprise: Bool
+    /// The wearer tapped Vault Boy on STATUS: the clip it started plays once over every state but a manual override,
+    /// because they asked for it (0.9.7). It is the same one-shot `surprise` animation, at 950.
+    public var tapped: Bool
     public var reduceMotion: Bool
     public var visibility: PipGoAppVisibility
     public var cadence: PipGoRenderCadence
@@ -120,6 +123,7 @@ public struct PipGoAnimationContext: Equatable, Sendable {
         standReminderDue: Bool = false,
         appInUse: Bool = false,
         surprise: Bool = false,
+        tapped: Bool = false,
         reduceMotion: Bool = false,
         visibility: PipGoAppVisibility = .active,
         cadence: PipGoRenderCadence = .live
@@ -139,6 +143,7 @@ public struct PipGoAnimationContext: Equatable, Sendable {
         self.standReminderDue = standReminderDue
         self.appInUse = appInUse
         self.surprise = surprise
+        self.tapped = tapped
         self.reduceMotion = reduceMotion
         self.visibility = visibility
         self.cadence = cadence
@@ -232,6 +237,10 @@ public struct PipGoAnimationEngine: Sendable {
 
         if context.surprise {
             values.append(Candidate(animation: .surprise, priority: 120, order: 9, reason: "Wrist-raise surprise"))
+        }
+
+        if context.tapped {
+            values.append(Candidate(animation: .surprise, priority: 950, order: 0, reason: "Vault Boy was tapped"))
         }
 
         if context.appInUse {

@@ -21,6 +21,8 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     nonisolated static let timerKey = "pipgo.meditation.timer.v1"
     nonisolated static let achievementsKey = "pipgo.achievements.v1"
     nonisolated static let surpriseKey = "pipgo.surprise.v1"
+    /// Settings: tapping Vault Boy on STATUS plays a clip (default on).
+    nonisolated static let figureTapKey = "pipgo.figure.tap"
     /// The highest level already shown, so a level up celebrates once (absent until the first reading).
     nonisolated static let levelKey = "pipgo.level.shown"
     /// Art slot for level ups; until the owner maps one, the achievement clips play.
@@ -43,8 +45,9 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     private var stepAwards: [String: Int] = [:]
     private var stepAwardRunning = false
     private let stepHistory = CMPedometer()
-    /// The surprise clip playing now: played once from `start`, then STATUS returns to the walk.
-    @Published private(set) var surpriseClip: (variant: PipGoOwnerArt.Variant, start: Date, simulated: Bool)?
+    /// The surprise clip playing now: played once from `start`, then STATUS returns to the walk. `tapped` when the
+    /// wearer started it by tapping Vault Boy (it then plays over other states; see `PipGoAnimationContext.tapped`).
+    @Published private(set) var surpriseClip: (variant: PipGoOwnerArt.Variant, start: Date, simulated: Bool, tapped: Bool)?
     private var surprise = PipGoSurprise()
     private var inactiveSince: Date?
     private var activatedOnce = false
@@ -146,9 +149,21 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
         guard let source = surprise.roll(pool: pool, now: now, odds: force ? 1 : PipGoSurprise.odds,
                                          gap: force ? 0 : PipGoSurprise.minimumGap, random: { Double.random(in: 0..<1) }),
               let variant = clips.first(where: { $0.source == source }) else { return }
-        surpriseClip = (variant, now, simulated)
+        surpriseClip = (variant, now, simulated, false)
         if let data = try? JSONEncoder().encode(surprise) { defaults.set(data, forKey: Self.surpriseKey) }
         Self.log.notice("surprise \(source, privacy: .public)\(simulated ? " (simulated raise)" : "", privacy: .public)")
+    }
+
+    /// A tap on Vault Boy (0.9.7): the next clip of the same shuffle bag, at once (no odds, no gap), so taps go
+    /// through every STATUS clip before any repeats. A tap while one plays starts the next. It also counts as the
+    /// last surprise, so a wrist raise does not roll another straight after.
+    func playTapClip(now: Date = .now) {
+        let clips = OwnerArtCatalog.shared.surprisePool
+        guard let source = surprise.roll(pool: clips.map(\.source), now: now, odds: 1, gap: 0, random: { Double.random(in: 0..<1) }),
+              let variant = clips.first(where: { $0.source == source }) else { return }
+        surpriseClip = (variant, now, false, true)
+        if let data = try? JSONEncoder().encode(surprise) { defaults.set(data, forKey: Self.surpriseKey) }
+        Self.log.notice("tap clip \(source, privacy: .public)")
     }
 
     private var surpriseEnd: Date {
@@ -157,7 +172,7 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     }
 
     /// The surprise playing at `date` (played once at its authored speed), or nil.
-    func surprise(at date: Date) -> (variant: PipGoOwnerArt.Variant, start: Date, simulated: Bool)? {
+    func surprise(at date: Date) -> (variant: PipGoOwnerArt.Variant, start: Date, simulated: Bool, tapped: Bool)? {
         guard let s = surpriseClip, date < surpriseEnd else { return nil }
         return s
     }

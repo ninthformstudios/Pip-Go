@@ -12,8 +12,9 @@ final class PipGoNavigator: ObservableObject {
     nonisolated static let log = Logger(subsystem: "pipgo", category: "navigation")
 
     @Published private(set) var state: PipGoNavigationState
-    /// Each increment plays the boot (phosphor reveal + Enclave logo) and lands on STAT › STATUS. Only a fresh app
-    /// launch or an explicit Power on from the clock boots; a wrist raise resumes the current screen.
+    /// Each increment plays the boot (phosphor reveal + Enclave logo) and lands on STAT › STATUS. Every fresh app
+    /// launch boots (the app was closed), as does an explicit Power on from the clock or a return the return
+    /// policy calls a boot; a wrist raise inside the policy's time resumes the current screen.
     @Published private(set) var bootRequests = 0
     /// Increments when a deep link (complication, Siri) arrives, so a boot in progress gives way to it at once.
     @Published private(set) var linkRequests = 0
@@ -22,8 +23,10 @@ final class PipGoNavigator: ObservableObject {
     func requestPowerOff() { powerOffRequests += 1 }
     /// After a launch boot, the first activation must not also apply the return-to-clock policy.
     private var skipReturnPolicyOnce = false
-    /// A relaunch this soon after the app was last put away is watchOS reclaiming it, not a fresh start.
-    nonisolated static let resumeWindow: TimeInterval = 5 * 60
+    /// What a return shows until the wearer picks in Settings: the boot after 2 minutes away, watchOS's own default
+    /// for going back to the watch face, so opening PIP-GO again from the face powers it on and a wrist raise
+    /// inside 2 minutes resumes (0.9.7; it was the last screen). A choice made in Settings is kept.
+    nonisolated static let defaultPolicy = PipGoReturnPolicy.clockAfterTwoMinutes
     @Published var policy: PipGoReturnPolicy {
         didSet { defaults.set(policy.rawValue, forKey: Self.policyKey) }
     }
@@ -31,26 +34,18 @@ final class PipGoNavigator: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        self.policy = defaults.string(forKey: Self.policyKey).flatMap(PipGoReturnPolicy.init(rawValue:)) ?? .lastScreen
+        self.policy = defaults.string(forKey: Self.policyKey).flatMap(PipGoReturnPolicy.init(rawValue:)) ?? Self.defaultPolicy
         let saved = PipGoNavigationState.decode(defaults.data(forKey: Self.stateKey))
         self.state = saved ?? Self.migrated(defaults)
         Self.current = self
-        // Opening never stops at the clock's Power on: a launch that would resume on the clock (after a power off)
-        // plays the boot instead, straight into STAT › STATUS (owner request).
-        if Self.launchBoots(saved: saved, now: .now) || saved?.clockVisible == true {
-            bootRequests = 1
-            skipReturnPolicyOnce = true
-            mutate { $0.open(.stat, section: "STATUS", options: Self.options(for: .stat)); $0.clockVisible = false; $0.backgroundedAt = nil }
-        }
+        // Every launch is an opening after the app was closed (swiped away, or ended by watchOS), so it powers on:
+        // the Enclave boot, straight into STAT › STATUS (owner request, 0.9.7). Until 0.9.6 a launch within 5 minutes
+        // of the app being put away resumed the saved screen without the boot. Opening never stops at the clock's
+        // Power on either. A complication or Siri link at launch still opens its own screen (the boot gives way).
+        bootRequests = 1
+        skipReturnPolicyOnce = true
+        mutate { $0.open(.stat, section: "STATUS", options: Self.options(for: .stat)); $0.clockVisible = false; $0.backgroundedAt = nil }
         Self.log.notice("restored tab=\(self.state.tab.title, privacy: .public) section=\(self.section, privacy: .public) clock=\(self.state.clockVisible, privacy: .public)")
-    }
-
-    /// Fresh launch: first ever, or the app was put away at least `resumeWindow` ago. A quick relaunch after a
-    /// reclaim, or after being stopped while on screen (no background time recorded), resumes instead.
-    nonisolated static func launchBoots(saved: PipGoNavigationState?, now: Date) -> Bool {
-        guard let saved else { return true }
-        guard let away = saved.backgroundedAt else { return false }
-        return now.timeIntervalSince(away) >= resumeWindow
     }
 
     /// Explicit Power on (the clock's power control): boot, then STAT › STATUS underneath, ready as the logo ends.

@@ -50,13 +50,16 @@ TRIGGERS = {
     "idleScan": (600, "current calendar event: personal (draws the walk)"),
     "appInUse": (560, "app opened from INV in the last minute"),
     "sleeping": (500, "23:00–05:59 with no motion"), "resting": (400, "PIP-GO workout paused"),
-    "surprise": (120, "wrist raise onto an idle STATUS: 1 in 4, ≥60 s apart, shuffle bag"),
+    "surprise": (120, "wrist raise onto an idle STATUS: 1 in 4, ≥60 s apart, shuffle bag; a tap on Vault Boy plays the next one at once (950)"),
 }
+TAP_PRIORITY = 950   # a tap on Vault Boy: the surprise clip over every state but a manual override (0.9.7)
 engine = src("Sources/PipGoCore/PipGoAnimationEngine.swift").replace("_", "")
 rows, problems = [], []
 for name, (prio, _) in TRIGGERS.items():
     if prio not in (0,) and f"priority: {prio}" not in engine:
         problems.append(f"trigger table: priority {prio} for {name} not found in the engine")
+if f"priority: {TAP_PRIORITY}" not in engine:
+    problems.append(f"trigger table: tap priority {TAP_PRIORITY} not found in the engine")
 
 def check(group, moment, slot, fallback=None):
     clips = slots.get(slot)
@@ -99,14 +102,15 @@ def reached(group, moment):
     if group == "Moment": return "{} · {}".format(*TRIGGERS[moment][::-1])
     return {"Achievement": "850 · achievement earned (HealthKit history)", "SPECIAL": "850 · stat rises; also its STAT › SPECIAL detail",
             "Quest": "DATA › QUESTS beside the selected quest", "App": "560 · INV app opened; also its detail sheet",
-            "Idle": "120 · wrist-raise surprise", "Power": "launch / clock (Settings: power animations, Reduce Motion off)"}[group]
+            "Idle": "120 · wrist-raise surprise; 950 · tap on Vault Boy", "Power": "launch / clock (Settings: power animations, Reduce Motion off)"}[group]
 
 for name in cases("Sources/PipGoCore/PipGoAnimationEngine.swift", "PipGoAnimationID"):
     if name not in TRIGGERS: problems.append(f"trigger table: {name} has no trigger entry")
 
 notes = ["The built-in jump rope (Rope0-3, four loops, 3.2 s) is in the exercise randomizer and the wrist-raise pool; it is no longer a stopwatch mode.","`achievementEarned` and `statIncreased` are fallbacks only: every achievement and SPECIAL stat has its own clip.",
          "`idleScan` (personal calendar event) and `walking` draw the built-in walk, so a personal event looks like home.",
-         "A surprise (120) loses to every other state; STATUS only rolls one when the plain walk is showing.",
+         "A wrist-raise surprise (120) loses to every other state; STATUS only rolls one when the plain walk is showing.",
+         "A tap on Vault Boy (950, Settings: Tap Vault Boy for fun) plays the next clip of the same shuffle bag at once, over every state but a manual override.",
          "`standRingClosed` and `standReminder` share MorningRiserVaultboy."]
 (ROOT / "Testing/animation-map.json").write_text(json.dumps({
     "slots": slots, "files": sorted(files), "priorities": {k: v[0] for k, v in TRIGGERS.items()},

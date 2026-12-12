@@ -158,7 +158,7 @@ shot 03-other-app 3
 step "Return to PIP-GO (warm resume)" 1 launch-2.log -- xcrun simctl launch "$UDID" "$BUNDLE" -pipgo-test-figure
 shot 04-warm-resume 3
 prefs after-return
-# Terminate and relaunch (cold restore of saved navigation)
+# Terminate and relaunch: a fresh launch powers on into STAT › STATUS (0.9.7; tabs keep their saved sections)
 xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
 step "Relaunch after terminate" 1 launch-3.log -- xcrun simctl launch "$UDID" "$BUNDLE" -pipgo-no-splash -pipgo-test-figure
 shot 05-cold-restore 5

@@ -10,7 +10,7 @@ struct VaultBoyStatus: View {
     var detail: String? = nil
     var slotOverride: String? = nil
     var height: CGFloat = 116
-    /// A clip played once from `start` (wrist-raise surprise), instead of looping.
+    /// A clip played once from `start` (wrist-raise surprise, or a tap on him), instead of looping.
     var oneShot: (variant: PipGoOwnerArt.Variant, start: Date)? = nil
     @AppStorage("pipgo.idleRotation") private var idleRotation = false
     private var art: PipGoArtwork { .artwork(for: decision.animation) }

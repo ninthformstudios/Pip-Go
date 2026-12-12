@@ -2,6 +2,20 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.9.7 (20) · the Enclave boot when PIP-GO is opened again, tap Vault Boy for a clip
+
+- Closing PIP-GO and opening it again plays the Enclave boot into STAT › STATUS (owner request). Every fresh launch
+  boots now; until 0.9.6 a launch within 5 minutes of the app being put away resumed the last screen without it.
+  Each tab still keeps its section, and a complication or Siri link still opens its own screen.
+- On return now defaults to Boot after 2 min, watchOS's own time for going back to the watch face: opening PIP-GO
+  again from the face plays the boot, and a wrist raise within 2 minutes resumes the screen you left. A choice
+  already made in Settings is kept; Last screen and Boot every time are still there.
+- Tap Vault Boy on STATUS and a clip plays once, then he walks again. Each tap plays the next clip from the same
+  shuffle as the wrist-raise surprises, so every STATUS clip comes up before any repeats, and a tap plays over
+  whatever he is doing (a manual override aside). Holding him still opens Motion. Settings: Tap Vault Boy for fun.
+- Tests: the relaunch test now expects the boot's STAT › STATUS and MAP keeping COMPASS; a new UI test taps the
+  stand-in figure twice; an engine test checks the tap's priority.
+
 ## 0.9.6 (19) · scan lines around Vault Boy and over the whole screen
 
 - Scan lines now run right up to Vault Boy's outline. To keep them off the figure (design brief: "keep added

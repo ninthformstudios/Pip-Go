@@ -31,7 +31,7 @@ This is the daily-use PIP-GO. It is a normal signed watchOS app with a watch-fac
 
 1. **Add the complication.** Touch and hold the watch face, then **Edit › Complications**. Pick a slot and choose **PIP-GO**: Terminal, STAT, INV, DATA, MAP or RADIO. Faces with several slots work best, such as Modular Compact, Infograph Modular or Utility. You can also do this in the iPhone **Watch** app under **My Faces**.
 2. **Keep PIP-GO up on wrist raise.** Go to **watch Settings › General › Return to Clock**. Choose a return time, then scroll to **PIP-GO** and turn on **Return to App**.
-3. **Inside PIP-GO**, open the gear on the clock screen and set **On return** to *Last screen*, *Clock after 2 min*, *Clock after 1 hr* or *Always clock*. The default is *Last screen*. Every terminal screen shows the time in its footer, so the time is readable whichever screen comes back.
+3. **Inside PIP-GO**, open Settings and set **On return** to *Last screen*, *Boot after 2 min*, *Boot after 1 hr* or *Boot every time*. The default is *Boot after 2 min*: coming back within 2 minutes (a wrist raise) resumes the screen you left, and opening PIP-GO again after that plays the Enclave boot into STAT › STATUS. Closing the app and opening it again always plays the boot. Every terminal screen shows the time in its footer, so the time is readable whichever screen comes back.
 4. **Crown.** Tap **⟲ SCR / ⟲ TAB** in the footer, or long-press the tab rail.
    - **SCR mode** (default): the Crown scrolls the screen.
    - **TAB mode**: each Crown detent moves to the next tab or section, with a haptic tick.

@@ -30,6 +30,8 @@ struct FieldTerminal: View {
     @State private var stripLongPressed = false
     @StateObject private var motion = MotionMonitor()
     @AppStorage("pipgo.motion.optIn") private var motionEnabled = false
+    /// Tapping Vault Boy plays a clip (0.9.7). On by default; Settings › Tap Vault Boy for fun.
+    @AppStorage(PipGoWellnessStore.figureTapKey) private var figureTap = true
     @State private var battery: Float = -1
     /// Today's steps under the time in the STATUS strip, live while STATUS shows.
     @StateObject private var stepCounter = PipGoStepCounter()
@@ -47,6 +49,7 @@ struct FieldTerminal: View {
                 VStack(spacing: 0) {
                 ScrollView {
                 TimelineView(.periodic(from: .now, by: 1)) { tick in
+                    let clip = wellness.surprise(at: tick.date)       // a wrist-raise surprise or a tapped clip
                     let decision = PipGoAnimationEngine().decide(for: .init(
                         workout: activity.workout?.animationWorkout,
                         observedMotion: motion.activity,
@@ -61,7 +64,8 @@ struct FieldTerminal: View {
                         meditatedRecently: wellness.meditatedRecently(at: tick.date),
                         standReminderDue: wellness.standReminderDue(at: tick.date),
                         appInUse: !recentApp.isEmpty && tick.date.timeIntervalSince1970 < recentAppUntil,
-                        surprise: wellness.surprise(at: tick.date) != nil,
+                        surprise: clip != nil && clip?.tapped != true,
+                        tapped: clip?.tapped == true,
                         reduceMotion: reduced,
                         visibility: phase == .active ? .active : .inactive))
                     VStack(spacing: 0) {
@@ -82,8 +86,12 @@ struct FieldTerminal: View {
                                                    slotOverride: item?.slot ?? (decision.animation == .appInUse ? "app." + recentApp : nil),
                                                    height: fig,
                                                    oneShot: decision.animation == .surprise ? wellness.surprise(at: tick.date).map { ($0.variant, $0.start) } : nil)
+                                        // A tap anywhere on his area plays a clip once; holding still opens Motion.
+                                        .contentShape(Rectangle())
+                                        .onTapGesture { if figureTap { wellness.playTapClip() } }
                                         .onLongPressGesture(minimumDuration: 0.6) { sheet = .motionOptions }
                                         .accessibilityAction(named: "Motion options") { sheet = .motionOptions }
+                                        .accessibilityAction(named: "Play a clip") { if figureTap { wellness.playTapClip() } }
                                 }
                                 .frame(maxWidth: .infinity)
                                 if let s = wellness.surprise(at: tick.date), s.simulated {

@@ -97,7 +97,9 @@ final class PipGoUITests: XCTestCase {
         app.buttons["pipgo.footer.crown"].tap() // back to SCROLL mode
     }
 
-    func test5_NavigationRestoresAfterTerminate() {
+    /// Closing the app and opening it again powers on (0.9.7): the boot lands on STAT › STATUS, and every tab keeps
+    /// its saved section (until 0.9.6 a relaunch within 5 minutes restored the last screen without the boot).
+    func test5_RelaunchPowersOnAndTabsKeepTheirSections() {
         launch(reset: true)
         enterTerminal()
         XCTAssertTrue(tab("MAP").waitForExistence(timeout: 5))
@@ -111,10 +113,13 @@ final class PipGoUITests: XCTestCase {
         sleep(2)
         app.terminate()
         launch(reset: false)
-        XCTAssertTrue(tab("MAP").waitForExistence(timeout: 10), "terminal, not clock, is restored")
-        XCTAssertTrue(tab("MAP").isSelected)
-        XCTAssertTrue(app.buttons["COMPASS"].firstMatch.isSelected)
-        shot("restored-MAP-COMPASS")
+        XCTAssertTrue(tab("STAT").waitForExistence(timeout: 10), "terminal, not clock, after the relaunch")
+        XCTAssertTrue(tab("STAT").isSelected, "a relaunch powers on to STAT")
+        XCTAssertTrue(app.staticTexts["pipgo.status.time"].waitForExistence(timeout: 5), "… › STATUS")
+        tab("MAP").tap()
+        let kept = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: compass)
+        XCTAssertEqual(XCTWaiter().wait(for: [kept], timeout: 5), .completed, "MAP keeps its saved section (COMPASS)")
+        shot("relaunch-MAP-keeps-COMPASS")
     }
 
     func test6_ComplicationDeepLinkOpensTabAndSection() {
@@ -170,6 +175,13 @@ final class PipGoUITests: XCTestCase {
         splash.tap()
         XCTAssertTrue(app.staticTexts["pipgo.status.time"].waitForExistence(timeout: 5), "STATUS after power-on")
         XCTAssertFalse(splash.exists)
+        // Closed and opened again straight away (0.9.7): the boot plays again, into STATUS.
+        app.terminate()
+        app.launchArguments = []
+        app.launch()
+        XCTAssertTrue(splash.waitForExistence(timeout: 5), "opening PIP-GO again after closing it plays the boot")
+        splash.tap()
+        XCTAssertTrue(app.staticTexts["pipgo.status.time"].waitForExistence(timeout: 5), "STATUS after the second boot")
     }
 
     /// Every main section, each tab's APPS list and one app category per tab, opened the way a complication link does.
@@ -572,6 +584,25 @@ final class PipGoUITests: XCTestCase {
 
     private func element(containing text: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    /// A tap on Vault Boy plays one clip at once (0.9.7), a second tap the next one, then he walks again.
+    func test26_TapVaultBoyPlaysAClip() {
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-test-figure",
+                               "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        let figure = app.descendants(matching: .any)["pipgo.vaultboy"]
+        XCTAssertTrue(figure.waitForExistence(timeout: 10))
+        XCTAssertTrue(waitForLabel(figure, containingAnyCase: "walking", timeout: 10), "walks first: \(figure.label)")
+        figure.tap()
+        XCTAssertTrue(waitForLabel(figure, containingAnyCase: "surprise", timeout: 5), "a tap plays a clip: \(figure.label)")
+        let first = figure.label
+        shot("status-tap-clip-standin")
+        figure.tap()
+        let next = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@ AND label CONTAINS[c] %@", first, "surprise"),
+                                             object: figure)
+        XCTAssertEqual(XCTWaiter().wait(for: [next], timeout: 5), .completed, "a second tap plays the next clip: \(figure.label)")
+        XCTAssertTrue(waitForLabel(figure, containingAnyCase: "walking", timeout: 20), "then back to the walk: \(figure.label)")
     }
 
     private func waitForLabel(_ element: XCUIElement, containing text: String, timeout: TimeInterval) -> Bool {
