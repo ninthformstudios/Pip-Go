@@ -110,7 +110,7 @@ for name in cases("Sources/PipGoCore/PipGoAnimationEngine.swift", "PipGoAnimatio
 notes = ["The built-in jump rope (Rope0-3, four loops, 3.2 s) is in the exercise randomizer and the wrist-raise pool; it is no longer a stopwatch mode.","`achievementEarned` and `statIncreased` are fallbacks only: every achievement and SPECIAL stat has its own clip.",
          "`idleScan` (personal calendar event) and `walking` draw the built-in walk, so a personal event looks like home.",
          "A wrist-raise surprise (120) loses to every other state; STATUS only rolls one when the plain walk is showing.",
-         "A tap on Vault Boy (950, Settings: Tap Vault Boy for fun) plays the next clip of the same shuffle bag at once, over every state but a manual override.",
+         "A tap on Vault Boy (950) always plays the next clip of the same shuffle bag at once, over every state but a manual override.",
          "`standRingClosed` and `standReminder` share MorningRiserVaultboy."]
 (ROOT / "Testing/animation-map.json").write_text(json.dumps({
     "slots": slots, "files": sorted(files), "priorities": {k: v[0] for k, v in TRIGGERS.items()},

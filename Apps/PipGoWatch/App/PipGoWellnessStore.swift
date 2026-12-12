@@ -21,8 +21,6 @@ final class PipGoWellnessStore: NSObject, ObservableObject {
     nonisolated static let timerKey = "pipgo.meditation.timer.v1"
     nonisolated static let achievementsKey = "pipgo.achievements.v1"
     nonisolated static let surpriseKey = "pipgo.surprise.v1"
-    /// Settings: tapping Vault Boy on STATUS plays a clip (default on).
-    nonisolated static let figureTapKey = "pipgo.figure.tap"
     /// The highest level already shown, so a level up celebrates once (absent until the first reading).
     nonisolated static let levelKey = "pipgo.level.shown"
     /// Art slot for level ups; until the owner maps one, the achievement clips play.

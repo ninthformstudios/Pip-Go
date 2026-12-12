@@ -129,7 +129,7 @@ Notes:
 - `achievementEarned` and `statIncreased` are fallbacks only: every achievement and SPECIAL stat has its own clip.
 - `idleScan` (personal calendar event) and `walking` draw the built-in walk, so a personal event looks like home.
 - A wrist-raise surprise (120) loses to every other state; STATUS only rolls one when the plain walk is showing.
-- A tap on Vault Boy (950, Settings: Tap Vault Boy for fun) plays the next clip of the same shuffle bag at once, over every state but a manual override.
+- A tap on Vault Boy (950) always plays the next clip of the same shuffle bag at once, over every state but a manual override.
 - `standRingClosed` and `standReminder` share MorningRiserVaultboy.
 
 Unused GIFs: none

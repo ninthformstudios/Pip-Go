@@ -30,8 +30,6 @@ struct FieldTerminal: View {
     @State private var stripLongPressed = false
     @StateObject private var motion = MotionMonitor()
     @AppStorage("pipgo.motion.optIn") private var motionEnabled = false
-    /// Tapping Vault Boy plays a clip (0.9.7). On by default; Settings › Tap Vault Boy for fun.
-    @AppStorage(PipGoWellnessStore.figureTapKey) private var figureTap = true
     @State private var battery: Float = -1
     /// Today's steps under the time in the STATUS strip, live while STATUS shows.
     @StateObject private var stepCounter = PipGoStepCounter()
@@ -88,10 +86,10 @@ struct FieldTerminal: View {
                                                    oneShot: decision.animation == .surprise ? wellness.surprise(at: tick.date).map { ($0.variant, $0.start) } : nil)
                                         // A tap anywhere on his area plays a clip once; holding still opens Motion.
                                         .contentShape(Rectangle())
-                                        .onTapGesture { if figureTap { wellness.playTapClip() } }
+                                        .onTapGesture { wellness.playTapClip() }
                                         .onLongPressGesture(minimumDuration: 0.6) { sheet = .motionOptions }
                                         .accessibilityAction(named: "Motion options") { sheet = .motionOptions }
-                                        .accessibilityAction(named: "Play a clip") { if figureTap { wellness.playTapClip() } }
+                                        .accessibilityAction(named: "Play a clip") { wellness.playTapClip() }
                                 }
                                 .frame(maxWidth: .infinity)
                                 if let s = wellness.surprise(at: tick.date), s.simulated {

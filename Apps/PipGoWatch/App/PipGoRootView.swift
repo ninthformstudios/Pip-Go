@@ -24,7 +24,6 @@ struct PipGoRootView: View {
     @AppStorage("pipgo.power.animations") private var powerAnimations = true
     @AppStorage("pipgo.operator.name") private var operatorName = "Go Decker"
     @AppStorage("pipgo.idleRotation") private var idleRotation = false
-    @AppStorage(PipGoWellnessStore.figureTapKey) private var figureTap = true
     @AppStorage("pipgo.power.count") private var powerCount = 0
     /// Green (Fallout 4) or amber (New Vegas); the screen content is rebuilt with the new palette when it changes.
     @AppStorage(PipGoTheme.key) private var themeRaw = PipGoTheme.green.rawValue
@@ -199,7 +198,6 @@ struct PipGoRootView: View {
                         }
                         Toggle("Power on/off animations", isOn: $powerAnimations)
                         Toggle("Rotate idle animations", isOn: $idleRotation)
-                        Toggle("Tap Vault Boy for fun", isOn: $figureTap)
                         TextField("Name under Vault Boy", text: $operatorName)
                         Toggle("Crown changes tabs", isOn: Binding(get: { crownTabs }, set: setCrownTabs))
                         Button("Frontmost test") {

@@ -12,7 +12,8 @@ All notable PIP-GO changes are recorded here.
   already made in Settings is kept; Last screen and Boot every time are still there.
 - Tap Vault Boy on STATUS and a clip plays once, then he walks again. Each tap plays the next clip from the same
   shuffle as the wrist-raise surprises, so every STATUS clip comes up before any repeats, and a tap plays over
-  whatever he is doing (a manual override aside). Holding him still opens Motion. Settings: Tap Vault Boy for fun.
+  whatever he is doing (a manual override aside). Holding him still opens Motion. There is no setting
+  for it: a tap always plays one.
 - Tests: the relaunch test now expects the boot's STAT › STATUS and MAP keeping COMPASS; a new UI test taps the
   stand-in figure twice; an engine test checks the tap's priority.
 
