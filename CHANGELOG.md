@@ -2,6 +2,20 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.9.8 (21) · scan lines that move like a VHS tape
+
+- The scan lines move now (owner request: "they should stutter occasionally and move like real VHS lines do"). They
+  creep down the glass, one line every 0.75 s. Every 18 s a tracking band drifts down the screen in 6 s: its lines
+  glow brighter, its dark lines thicken over text and flecks of tape noise run along it. About every 7 s the lines
+  lose hold for a quarter of a second: they jump a point or two (or race down), flicker and the band jerks, and now
+  and then a second hiccup follows at once.
+- Vault Boy stays clean: the lines behind him and the lines on the rest of the screen come from the same clock, so
+  they move together up to his outline and nothing is drawn over him.
+- With Reduce Motion on, or while the screen is dimmed, the lines hold still as before. The Settings switch for
+  scan lines still turns them off.
+- Tests: engine tests for the roll, the band, the stutters and the 32-bit loop; a UI test reads the line layer
+  for 25 s and sees it roll and stutter.
+
 ## 0.9.7 (20) · the Enclave boot when PIP-GO is opened again, tap Vault Boy for a clip
 
 - Closing PIP-GO and opening it again plays the Enclave boot into STAT › STATUS (owner request). Every fresh launch

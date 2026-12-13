@@ -605,6 +605,36 @@ final class PipGoUITests: XCTestCase {
         XCTAssertTrue(waitForLabel(figure, containingAnyCase: "walking", timeout: 20), "then back to the walk: \(figure.label)")
     }
 
+    /// The scan lines move like a VHS tape (0.9.8): they keep rolling, and a stutter comes within 25 s. Read from the
+    /// screen's own line layer (debug probe `-pipgo-vhs-probe`), with screenshots of the moving lines as evidence.
+    func test27_ScanLinesRollAndStutter() {
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-day", "-pipgo-reset", "-pipgo-test-figure", "-pipgo-vhs-probe",
+                               "-pipgo-open", "pipgo://open?tab=stat&section=STATUS"]
+        app.launch()
+        let lines = app.descendants(matching: .any)["pipgo.vhs"].firstMatch
+        XCTAssertTrue(lines.waitForExistence(timeout: 10), "the line layer reports its frame")
+        // "roll 1.5 band none steady last 1203.40"
+        var rolls = Set<String>(), stutters = Set<String>(), seen: [String] = []
+        let began = Date()
+        while Date().timeIntervalSince(began) < 25 {
+            let words = ((lines.value as? String) ?? "").split(separator: " ").map(String.init)
+            guard words.count == 7, words[0] == "roll", words[5] == "last" else { usleep(200_000); continue }
+            rolls.insert(words[1])
+            stutters.insert(words[6])
+            if seen.last != words.joined(separator: " ") {
+                seen.append(words.joined(separator: " "))
+                if seen.count <= 3 { shot("vhs-lines-\(seen.count)-roll-\(words[1])") }
+            }
+            if rolls.count >= 3, stutters.count >= 2, Date().timeIntervalSince(began) > 4 { break }
+        }
+        let report = XCTAttachment(string: seen.joined(separator: "\n"))
+        report.name = "vhs-frames-seen"
+        report.lifetime = .keepAlways
+        add(report)
+        XCTAssertGreaterThanOrEqual(rolls.count, 3, "the lines roll: \(seen.suffix(6))")
+        XCTAssertGreaterThanOrEqual(stutters.count, 2, "a stutter came while watching: \(seen.suffix(6))")
+    }
+
     private func waitForLabel(_ element: XCUIElement, containing text: String, timeout: TimeInterval) -> Bool {
         let done = expectation(for: NSPredicate(format: "label CONTAINS %@", text), evaluatedWith: element)
         return XCTWaiter().wait(for: [done], timeout: timeout) == .completed

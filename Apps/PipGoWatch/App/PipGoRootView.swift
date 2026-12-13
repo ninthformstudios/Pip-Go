@@ -137,12 +137,13 @@ struct PipGoRootView: View {
         .padding(.horizontal, 3)
         // Scan lines over the whole glass, the tab bar and footer included (they stopped at the safe area, so the
         // top and bottom of the screen and of the Enclave logo had none). Vault Boy's frame is left out here and
-        // drawn behind him instead (PipGoCRTBehind), so the lines run up to his outline.
+        // drawn behind him instead (PipGoCRTBehind), so the lines run up to his outline. Both roll and stutter like a
+        // VHS tape on the same clock (0.9.8).
         .overlayPreferenceValue(CharacterBoundsKey.self) { anchor in
             if texture {
                 GeometryReader { proxy in
                     PipGoCRTOverlay(hole: navigator.clockVisible || splash != nil ? nil : anchor.map { proxy[$0] },
-                                    originY: proxy.frame(in: .global).minY)
+                                    origin: proxy.frame(in: .global).origin, probe: PipGoCRTOverlay.probing)
                 }
                 .ignoresSafeArea()
             }

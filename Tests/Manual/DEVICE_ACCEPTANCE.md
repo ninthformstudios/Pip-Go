@@ -4,6 +4,7 @@ Target: 40 mm SE 2 on watchOS 26.6.1 as reported by its owner. All device rows p
 | Test | Action | Pass condition |
 | --- | --- | --- |
 | Build and launch | Execute tools/verify-watch.sh on a Mac, sign a separate device build and open PIP-GO on the watch | Swift tests pass, the app launches, and all five labels fit |
+| Scan lines | Watch any screen for 30 s, then turn on Reduce Motion | The lines creep down, a tracking band drifts past and they stutter every few seconds, never over Vault Boy. With Reduce Motion they hold still. |
 | STAT | Fresh install, no permissions. Request steps, then hold the figure and enable motion; tap the figure and a clip plays once. Walk, run, stand still, test with permission disabled | Default walk displays immediately. Steps are real or unavailable. Classification changes only on an authorized signal. Reduce Motion freezes the sprite. |
 | INV | Open a catalog utility, return, open My added apps, then add two app names, leave and return, rename one and remove the other | One sorted app list with persistent entries. Removing a name affects only the PIP-GO directory. |
 | STAT activity timer | Use ordinary stopwatch, leave and relaunch. Reset, enable jump rope, start and return to STAT. Stop and revisit STAT | Elapsed time survives ordinary relaunch. Only the declared rope session selects rope. Stopping restores observed motion or default walk. |
