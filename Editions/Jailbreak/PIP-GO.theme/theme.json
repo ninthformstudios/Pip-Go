@@ -43,7 +43,11 @@
     {
       "id": "INV",
       "sections": [
-        "APPS"
+        "TOOLS",
+        "AID",
+        "COMMS",
+        "NAV",
+        "MEDIA"
       ]
     },
     {
@@ -102,7 +106,7 @@
         "scroll",
         "tab"
       ],
-      "tabStops": 14
+      "tabStops": 16
     },
     "exitToStock": [
       "long-press the PIP-GO face, then swipe to a stock face",

@@ -2,6 +2,39 @@
 
 All notable PIP-GO changes are recorded here.
 
+## 0.9.9 (22) · a more convincing tape, one inventory, a tighter DATA
+
+- Scan lines (owner request: "the stutter and lines need to look a bit more convincing"):
+  - The lines no longer creep at a steady rate. They drift down with the waver of a worn tape: they hurry, hold,
+    and now and then slip back a half point.
+  - A faint hum bar rolls up the glass every 9 s, as on a set with mains interference. The tracking band still
+    passes every 18 s, now with denser, varied tape noise.
+  - A ragged strip of head-switching noise sits along the bottom edge and changes every frame.
+  - Lines shimmer individually: a few are a touch brighter or dimmer each frame instead of all glowing evenly.
+  - A stutter now jolts the picture itself: the whole screen kicks one to three points sideways or up and settles
+    back within a fifth to two fifths of a second, with a torn line of noise across it and a brief flash. About a
+    third of the time the lines race down instead, and some stutters come in pairs.
+  - Still nothing is drawn over Vault Boy; the jolt moves him with the rest of the picture. Reduce Motion or a
+    dimmed screen holds everything still, and the Settings switch still turns scan lines off.
+- INV is the one place for watch apps. Its single list is now five shelves on the section rail, TOOLS, AID,
+  COMMS, NAV and MEDIA, holding all 52 apps that were split between INV and the APPS lists on STAT, DATA and MAP.
+  - Each shelf lists only the apps that open on this watch, alphabetically, and a tap opens the app straight away
+    (no detail page first).
+  - Apps that can't open fold into one dim LOCKED row at the bottom; it lists each with the reason.
+  - My apps (the personal list) sits at the end of TOOLS.
+  - STAT, DATA and MAP no longer end in an APPS list. Saved links, complications and Siri shortcuts to an old APPS
+    list open the matching shelf (STAT → AID, DATA → COMMS, MAP → NAV, RADIO → MEDIA).
+- DATA is four short screens in one type style: QUESTS, WORKSHOPS, STATS and LOGS.
+  - QUESTS drops the Calendar and Reminders shortcuts (they're on INV › COMMS) and shows the finished count as a
+    dim line.
+  - WORKSHOPS lists workshops first, then + New workshop.
+  - STATS is a compact panel: active, completed, workshops, log entries and the last 7 days as a small bar chart.
+  - LOGS opens with + New log entry instead of an always-open text field; each entry shows a dim kind and date
+    line over its text. A leftover quick note from an older version is kept as a log entry.
+- Tests: engine tests for the wavering drift, hum bar, jolts, tear, head switching and shimmer; registry and
+  navigation tests for the five shelves and old APPS links; a UI test walks the shelves, opens LOCKED and checks
+  DATA's new STATS and LOGS.
+
 ## 0.9.8 (21) · scan lines that move like a VHS tape
 
 - The scan lines move now (owner request: "they should stutter occasionally and move like real VHS lines do"). They

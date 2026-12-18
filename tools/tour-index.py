@@ -20,7 +20,7 @@ CAPTIONS = {
     "tour-05-activity-rings": "Activity Rings: your rocket rings with Move, Exercise and Stand values",
     "tour-06-data-quests": "DATA › QUESTS: selected quest title left, its clip right, objective below",
     "tour-07-data-quests-crown": "After one Digital Crown step: next quest selected (title, clip, objective together)",
-    "tour-08-inv-apps": "INV › APPS: the 52-app catalogue",
+    "tour-08-inv-apps": "INV › TOOLS: the first of five app shelves",
     "tour-09-inv-apps-crown": "After Crown steps: highlight moved down the list",
     "tour-10-special": "STAT › SPECIAL",
     "tour-11-perks": "STAT › PERKS",

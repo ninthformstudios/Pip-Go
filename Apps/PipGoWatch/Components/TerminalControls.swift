@@ -30,6 +30,8 @@ struct PipGoSelectionRow: View {
     let title: String
     var value = ""
     var selected = false
+    /// A secondary row (INV's LOCKED): dim lettering until it is selected.
+    var dim = false
     let action: () -> Void
 
     var body: some View {
@@ -39,7 +41,7 @@ struct PipGoSelectionRow: View {
                 Spacer(minLength: 1)
                 Text(value).font(TerminalRole.caption.font).monospacedDigit()
             }
-            .foregroundStyle(selected ? PipGoDesignSystem.screen : PipGoDesignSystem.phosphor)
+            .foregroundStyle(selected ? PipGoDesignSystem.screen : dim ? PipGoDesignSystem.phosphorDim : PipGoDesignSystem.phosphor)
             .padding(.horizontal, 4).frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
             .background(selected ? PipGoDesignSystem.selection : .clear)
             .contentShape(Rectangle())

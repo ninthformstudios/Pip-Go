@@ -20,7 +20,7 @@ TOKENS = {  # mirrors Apps/PipGoWatch/Design/PipGoDesignSystem.swift
 }
 TABS = [
     {"id": "STAT", "sections": ["STATUS", "SPECIAL", "PERKS"]},
-    {"id": "INV", "sections": ["APPS"]},
+    {"id": "INV", "sections": ["TOOLS", "AID", "COMMS", "NAV", "MEDIA"]},
     {"id": "DATA", "sections": ["QUESTS", "WORKSHOPS", "STATS", "LOGS"]},
     {"id": "MAP", "sections": ["WORLD", "LOCAL", "COMPASS"]},
     {"id": "RADIO", "sections": ["NOW PLAYING"]},

@@ -20,45 +20,63 @@ enum ApplicationCatalog {
     }()
 }
 
+/// INV: every watch app PIP-GO knows, on five shelves (TOOLS, AID, COMMS, NAV, MEDIA), one per tab's world.
+/// Only the apps PIP-GO can open are listed, and a tap opens one at once (until 0.9.8 it opened a detail page
+/// with an Open button). The apps watchOS keeps closed to other apps fold into one LOCKED row at the bottom.
 struct ModuleDirectory: View {
     let tab: PipGoTab
     let section: String
+    var integration: any ModuleResolving = ApplicationCatalog.integration
     @AppStorage("pipgo.module.selection.v1") private var savedSelection = Data()
     @AppStorage("pipgo.haptics") private var haptics = false
-    @State private var presented: TerminalModule?
+    @AppStorage("pipgo.recentApp.id") private var recentApp = ""
+    @AppStorage("pipgo.recentApp.until") private var recentAppUntil = 0.0
+    @State private var opened: OpenedApp?
+    @State private var locked: LockedShelf?
     @State private var personal = false
+
+    /// The saved highlight, one per shelf.
+    private var key: String { tab.title + "." + section }
 
     var body: some View {
         ScrollViewReader { proxy in
         ScrollView {
             if let registry = ApplicationCatalog.registry {
-                let entries = section == "APPS" ? registry.listing(for: tab) : registry.entries(for: tab, category: section)
+                let shelf = tab == .inv ? registry.inventory(section) : registry.entries(for: tab, category: section)
+                let ready = shelf.filter { route(for: $0) != nil }
+                let closed = shelf.filter { route(for: $0) == nil }
                 let saved = (try? JSONDecoder().decode([String: String].self, from: savedSelection)) ?? [:]
-                let selected = entries.contains { $0.id == saved[tab.title] } ? saved[tab.title] : entries.first?.id
+                let selected = ready.contains { $0.id == saved[key] } ? saved[key] : ready.first?.id
                 LazyVStack(alignment: .leading, spacing: 1) {
-                    PipGoStatusIndicator(name: section == "APPS" ? "APP CATALOG" : section, value: String(entries.count))
-                    PipGoDivider()
                     // Pip-Boy dial: the Crown moves the highlight one app per detent (native Crown haptic);
                     // tapping a row opens it. Touch selection makes no sound unless the wearer turns haptics on.
                     VStack(alignment: .leading, spacing: 1) {
-                        ForEach(entries) { entry in
+                        ForEach(ready) { entry in
                             PipGoSelectionRow(title: entry.name, selected: entry.id == selected) {
                                 remember(entry.id, saved: saved)
                                 if haptics { WKInterfaceDevice.current().play(.click) }
-                                presented = entry
+                                open(entry)
                             }
                             .accessibilityIdentifier("pipgo.module." + entry.id)
                             .id(entry.id)
                         }
                     }
-                    .pipGoCrownMenu(entries.map(\.id), selection: Binding(get: { selected }, set: { id in
+                    .pipGoCrownMenu(ready.map(\.id), selection: Binding(get: { selected }, set: { id in
                         guard let id else { return }
                         remember(id, saved: saved)
                         withAnimation(.easeOut(duration: 0.12)) { proxy.scrollTo(id, anchor: .center) }
                     }))
-                    if tab == .inv {
+                    if tab == .inv && section == "TOOLS" {
+                        PipGoSelectionRow(title: "My apps", value: "›") { personal = true }
+                            .accessibilityIdentifier("pipgo.inventory.mine")
+                    }
+                    if !closed.isEmpty {
                         PipGoDivider()
-                        PipGoSelectionRow(title: "My added apps", value: "›") { personal = true }
+                        PipGoSelectionRow(title: "Locked", value: String(closed.count), dim: true) {
+                            locked = LockedShelf(section: section, apps: closed.map { LockedApp(module: $0, reason: reason(for: $0)) })
+                        }
+                        .accessibilityIdentifier("pipgo.inventory.locked")
+                        .accessibilityHint("Apps PIP-GO cannot open")
                     }
                 }
                 .onAppear { if let selected { proxy.scrollTo(selected, anchor: .center) } }
@@ -67,56 +85,76 @@ struct ModuleDirectory: View {
             }
         }
         }
-        .sheet(item: $presented) { module in PipGoSheet { ModuleDetail(module: module) } }
+        .sheet(item: $opened) { app in PipGoSheet { ModuleDestination(route: app.route) } }
+        .sheet(item: $locked) { shelf in PipGoSheet { LockedApps(shelf: shelf) } }
         .sheet(isPresented: $personal) { PipGoSheet { WatchAppsInventory() } }
+    }
+
+    private func route(for module: TerminalModule) -> ModuleRoute? {
+        if case .ready(let route) = integration.resolve(module) { return route }
+        return nil
+    }
+
+    private func reason(for module: TerminalModule) -> String {
+        if case .unavailable(let reason) = integration.resolve(module) { return reason }
+        return module.explanation
+    }
+
+    private func open(_ module: TerminalModule) {
+        guard let route = route(for: module) else { return }
+        // STATUS shows this app's animation for the next minute.
+        recentApp = module.id
+        recentAppUntil = Date.now.addingTimeInterval(60).timeIntervalSince1970
+        opened = OpenedApp(id: module.id, route: route)
     }
 
     private func remember(_ id: String, saved: [String: String]) {
         var updated = saved
-        updated[tab.title] = id
+        updated[key] = id
         if let data = try? JSONEncoder().encode(updated), data != savedSelection { savedSelection = data }
     }
 }
 
-struct ModuleDetail: View {
+private struct OpenedApp: Identifiable {
+    let id: String
+    let route: ModuleRoute
+}
+
+private struct LockedApp: Identifiable {
     let module: TerminalModule
-    var integration: any ModuleResolving = ApplicationCatalog.integration
-    @State private var opened = false
-    @AppStorage("pipgo.recentApp.id") private var recentApp = ""
-    @AppStorage("pipgo.recentApp.until") private var recentAppUntil = 0.0
-    @Environment(\.accessibilityReduceMotion) private var reduced
+    let reason: String
+    var id: String { module.id }
+}
+
+private struct LockedShelf: Identifiable {
+    let section: String
+    let apps: [LockedApp]
+    var id: String { section }
+}
+
+/// A shelf's locked apps, each with the one line that says why PIP-GO cannot open it.
+private struct LockedApps: View {
+    let shelf: LockedShelf
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 5) {
-                if let art = OwnerArtCatalog.shared.variant("app." + module.id, at: .now) {
-                    TimelineView(.animation(minimumInterval: art.interval, paused: reduced)) { frame in
-                        Image(art.frameName(at: frame.date, playing: !reduced))
-                            .resizable().interpolation(.high).ownerArtTint(art).scaledToFit().frame(height: 70)
-                            .frame(maxWidth: .infinity)
-                    }.accessibilityHidden(true)
-                }
-                PipGoStatusIndicator(name: module.category, value: module.type.rawValue)
-                PipGoTerminalText(text: module.name, role: .header)
+            VStack(alignment: .leading, spacing: 4) {
+                PipGoTerminalText(text: shelf.section + " · LOCKED", role: .header)
+                Text("watchOS keeps these closed to other apps. Open them from the watch's app list.")
+                    .font(TerminalRole.caption.font).foregroundStyle(PipGoDesignSystem.phosphorDim)
                 PipGoDivider()
-                Text(module.explanation).font(TerminalRole.label.font)
-                if !module.permissions.isEmpty {
-                    Text(module.permissions.joined(separator: ", ")).font(TerminalRole.caption.font)
-                }
-                switch integration.resolve(module) {
-                case .ready(let route):
-                    PipGoSelectionRow(title: module.operations.first ?? "Open", selected: true) { opened = true }
-                        .accessibilityIdentifier("pipgo.module.action")
-                        .sheet(isPresented: $opened) { PipGoSheet { ModuleDestination(route: route) } }
-                case .unavailable(let reason):
-                    if reason != module.explanation { Text(reason).font(TerminalRole.caption.font) }
+                ForEach(shelf.apps) { item in
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(item.module.name).font(TerminalRole.label.font)
+                        Text(item.reason).font(TerminalRole.caption.font).foregroundStyle(PipGoDesignSystem.phosphorDim)
+                            .lineLimit(3)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .padding(.vertical, 2)
                 }
             }
-        }.foregroundStyle(PipGoDesignSystem.phosphor)
-        .onAppear {
-            // STATUS shows this app's animation for the next minute.
-            recentApp = module.id
-            recentAppUntil = Date.now.addingTimeInterval(60).timeIntervalSince1970
         }
+        .foregroundStyle(PipGoDesignSystem.phosphor)
     }
 }
 
@@ -138,7 +176,7 @@ struct ModuleDestination: View {
         case .manual:
             ScrollView {
                 PipGoDetailPanel(title: "FIELD MANUAL") {
-                    Text("Tap a main tab. Swipe the smaller labels to find a section. APPS lists its Apple app mappings.")
+                    Text("Tap a main tab. Swipe the smaller labels to find a section. INV holds every watch app PIP-GO can open, on five shelves.")
                     Text("Turn the Crown to scroll. Tap ⟲ SCR in the footer (or long-press the tab rail) for TAB mode: each Crown click moves to the next main section.")
                     Text("Tap a row for available actions. Dismiss the sheet to return.")
                     Text("Tap the footer time for the clock. Its gear sets On return, power animations, display and the wrist-raise test.")

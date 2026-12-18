@@ -2,6 +2,8 @@
 
 Scope is for the native implementation targeting the SE 2. DIRECT and PARTIAL describe code paths, not hardware validation. UNAVAILABLE includes hardware exclusions and services outside this build. No system transition has been verified on the owner’s watch. The default build gates HealthKit and WeatherKit. The browser provides its own smaller set of demonstrable actions.
 
+Since 0.9.9 every app is listed in INV, on the shelf for its tab: INV → TOOLS, STAT → AID, DATA → COMMS, MAP → NAV, RADIO → MEDIA. UNAVAILABLE apps sit in that shelf's LOCKED list with the reason below.
+
 | # | Apple app | Tab / category | Type | Function and boundary | Permission or build | Hardware / connection |
 |---:|---|---|---|---|---|---|
 | 1 | Activity | STAT / ACTIVITY | PARTIAL | Read steps today (Core Motion). Health build: live Move/Exercise/Stand rings on STATUS (`HKActivitySummaryQuery`). Closing a ring plays its Vault Boy celebration once per day, and closing all three plays a bigger one. A stand nudge plays from :50 of an hour with no stand. | Motion and Fitness; Health read (rings) | Motion sensors |

@@ -12,18 +12,30 @@ final class ModuleRegistryTests: XCTestCase {
         let registry = try catalog()
         XCTAssertEqual(registry.modules.count, 52)
         XCTAssertEqual(registry.entries(for: .inv).count, 12)
-        XCTAssertEqual(registry.listing(for: .inv).count, 12 + registry.entries(for: .radio).count, "RADIO's apps join INV › APPS")
-        XCTAssertEqual(registry.listing(for: .map).map(\.id), registry.entries(for: .map).map(\.id))
         for tab in PipGoTab.allCases {
-            let sections = registry.sections(for: tab)
-            if tab == .inv { XCTAssertEqual(sections, ["APPS"]) }
-            else if tab == .radio { XCTAssertEqual(sections, ["NOW PLAYING"], "RADIO is one screen") }
-            else {
-                XCTAssertEqual(sections, tab.sections + ["APPS"], "the tab's own sections, then every app in one APPS list")
-                XCTAssertFalse(registry.entries(for: tab).isEmpty)
-            }
-            XCTAssertTrue((1...5).contains(sections.count), "\(tab.title): \(sections.count) sections")
+            XCTAssertEqual(registry.sections(for: tab), tab.sections, "\(tab.title): its own sections, no APPS list")
+            XCTAssertFalse(registry.sections(for: tab).contains("APPS"))
+            XCTAssertTrue((1...5).contains(registry.sections(for: tab).count), "\(tab.title)")
         }
+    }
+
+    /// INV holds every watch app (0.9.9), each on exactly one shelf: the shelf of the tab it belongs to.
+    func testEveryAppSitsOnOneInventoryShelf() throws {
+        let registry = try catalog()
+        XCTAssertEqual(PipGoTab.inv.sections, PipGoTab.allCases.map(\.inventorySection).sorted { a, b in
+            PipGoTab.inv.sections.firstIndex(of: a)! < PipGoTab.inv.sections.firstIndex(of: b)!
+        })
+        let shelves = PipGoTab.inv.sections.map { registry.inventory($0) }
+        XCTAssertEqual(shelves.map(\.count).reduce(0, +), registry.modules.count, "every app, once")
+        XCTAssertEqual(Set(shelves.flatMap { $0.map(\.id) }).count, registry.modules.count)
+        XCTAssertEqual(registry.inventory("TOOLS").map(\.id), registry.entries(for: .inv).map(\.id))
+        XCTAssertEqual(registry.inventory("AID").map(\.id), registry.entries(for: .stat).map(\.id), "health apps are AID")
+        XCTAssertEqual(registry.inventory("COMMS").map(\.id), registry.entries(for: .data).map(\.id))
+        XCTAssertEqual(registry.inventory("NAV").map(\.id), registry.entries(for: .map).map(\.id))
+        XCTAssertEqual(registry.inventory("MEDIA").map(\.id), registry.entries(for: .radio).map(\.id))
+        XCTAssertTrue(registry.inventory("APPS").isEmpty)
+        let names = registry.inventory("TOOLS").map(\.name)
+        XCTAssertEqual(names, names.sorted { $0.localizedStandardCompare($1) == .orderedAscending }, "by name")
     }
 
     func testCapabilitiesRespectBuildAndHardware() throws {

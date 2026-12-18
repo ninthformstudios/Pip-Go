@@ -66,7 +66,7 @@ for variant in health default; do
   say "### $variant · Release · $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Info.plist") ($BID)"
   xcrun simctl uninstall "$UDID" "$BID" > /dev/null 2>&1
   xcrun simctl install "$UDID" "$APP" || { say "FAIL · install"; continue; }
-  for screen in "boot|" "stat|STATUS" "stat|APPS" "stat|SPECIAL" "stat|PERKS" "inv|APPS" "data|QUESTS" "map|WORLD" "radio|NOW%20PLAYING"; do
+  for screen in "boot|" "stat|STATUS" "stat|SPECIAL" "stat|PERKS" "inv|TOOLS" "inv|AID" "data|QUESTS" "map|WORLD" "radio|NOW%20PLAYING"; do
     tab=${screen%%|*}; section=${screen#*|}
     touch "$OUT/.marker"; sleep 1
     if [ "$tab" = boot ]; then args=(); label="fresh launch (boot splash, then STAT › STATUS)"

@@ -105,7 +105,7 @@ Mouse wheel (one notch = one Crown detent) or ↑/↓ turn the Crown; Enter taps
 Physical Crown feel and haptics are an on-watch check.</p>
 <p>Crown ticks: <span id="ticks">0</span> <span class="tick" id="tickLamp"></span> <span class="note">(one per step; none at an end, on open or on restore)</span></p>
 <h2>Try</h2>
-<button data-go="stat:STATUS">STAT › STATUS</button><button data-go="stat:SPECIAL">SPECIAL</button><button data-go="inv:APPS">INV › APPS</button><button data-go="data:QUESTS">DATA › QUESTS</button><button id="tabmode">TAB mode: off</button>
+<button data-go="stat:STATUS">STAT › STATUS</button><button data-go="stat:SPECIAL">SPECIAL</button><button data-go="inv:TOOLS">INV › TOOLS</button><button data-go="data:QUESTS">DATA › QUESTS</button><button id="tabmode">TAB mode: off</button>
 <h2>Simulated events (labelled on screen)</h2>
 <button id="raise">Simulated wrist raise</button><label class="note"><input type="checkbox" id="force"> force (skip 1-in-4 and 60 s)</label><br>
 <button data-ev="moveRingClosed">Move ring closes</button><button data-ev="exerciseRingClosed">Exercise ring closes</button><button data-ev="standRingClosed">Stand ring closes</button><button data-ev="allRingsClosed">All rings</button><br>
@@ -118,7 +118,8 @@ Physical Crown feel and haptics are an on-watch check.</p>
 </div>
 <script>
 const D = __DATA__;
-const TABS = [["stat","STAT",["STATUS","SPECIAL","PERKS"]],["inv","INV",["APPS"]],["data","DATA",["QUESTS","WORKSHOPS","STATS","LOGS"]],["map","MAP",["WORLD","LOCAL","COMPASS"]],["radio","RADIO",["NOW PLAYING"]]];
+const SHELF = {TOOLS:"INV",AID:"STAT",COMMS:"DATA",NAV:"MAP",MEDIA:"RADIO"};
+const TABS = [["stat","STAT",["STATUS","SPECIAL","PERKS"]],["inv","INV",["TOOLS","AID","COMMS","NAV","MEDIA"]],["data","DATA",["QUESTS","WORKSHOPS","STATS","LOGS"]],["map","MAP",["WORLD","LOCAL","COMPASS"]],["radio","RADIO",["NOW PLAYING"]]];
 const STOPS = TABS.flatMap(([id,,s]) => s.map(x => [id, x]));
 const SPECIAL = ["Strength","Perception","Endurance","Charisma","Intelligence","Agility","Luck"];
 const QUESTS = [
@@ -136,7 +137,7 @@ function questSlot(title, obj){const w=new Set((title+" "+obj).toLowerCase().spl
 function fnv(s, n){if(n<=1) return 0;let h=0xcbf29ce484222325n;for(const ch of new TextEncoder().encode(s)){h^=BigInt(ch);h=(h*0x100000001b3n)&0xffffffffffffffffn;}return Number(h%BigInt(n));}
 function questClip(q){const slot=questSlot(q[1],q[2]);let list=D.slots[slot]||[];if(!list.length) list=D.slots["quest.neutral"];return {slot, file:list[fnv(q[0],list.length)]};}
 
-const S = {tab:"stat", section:{stat:"STATUS",inv:"APPS",data:"QUESTS",map:"WORLD",radio:"NOW PLAYING"}, sel:{SPECIAL:0, APPS:0, QUESTS:0}, tabMode:false,
+const S = {tab:"stat", section:{stat:"STATUS",inv:"TOOLS",data:"QUESTS",map:"WORLD",radio:"NOW PLAYING"}, sel:{SPECIAL:0, TOOLS:0, QUESTS:0}, tabMode:false,
   ticks:0, wheelAcc:0, event:null, lastSurprise:-1e9, bag:[], tracked:null};
 const $ = id => document.getElementById(id);
 const screen = $("screen");
@@ -144,7 +145,8 @@ const screen = $("screen");
 // ---- Crown: one detent = one step, a tick only when the selection really moves.
 function menuItems(){const sec=S.section[S.tab];
   if(S.tab==="stat"&&sec==="SPECIAL") return SPECIAL;
-  if(S.tab==="inv") return D.apps.map(a=>a.name);
+  // INV: every watch app on five shelves (one per tab's world); only the apps PIP-GO can open are rows.
+  if(S.tab==="inv") return D.apps.filter(a=>a.tab===SHELF[sec]&&a.type!=="UNAVAILABLE").map(a=>a.name).sort((a,b)=>a.localeCompare(b));
   if(S.tab==="data"&&sec==="QUESTS") return QUESTS.map(q=>q[1]);
   return null;}
 function tick(){S.ticks++;$("ticks").textContent=S.ticks;const l=$("tickLamp");l.classList.add("on");setTimeout(()=>l.classList.remove("on"),90);}

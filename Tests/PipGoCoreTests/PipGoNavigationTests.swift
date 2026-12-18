@@ -14,13 +14,27 @@ final class PipGoNavigationTests: XCTestCase {
         var state = PipGoNavigationState()
         state.apply(link)
         XCTAssertEqual(state.section(for: .map), "WORLD", "unknown section falls back to the first")
-        let catalog = try XCTUnwrap(PipGoDeepLink(url: URL(string: "pipgo://open?tab=stat&section=apps")!))
-        var withCatalog = PipGoNavigationState()
-        withCatalog.apply(catalog, options: ["STATUS", "APPS", "SPECIAL", "PERKS"])
-        XCTAssertEqual(withCatalog.section(for: .stat, options: ["STATUS", "APPS", "SPECIAL", "PERKS"]), "APPS", "catalog sections are reachable")
+        let category = try XCTUnwrap(PipGoDeepLink(url: URL(string: "pipgo://open?tab=stat&section=medical")!))
+        var withOptions = PipGoNavigationState()
+        withOptions.apply(category, options: ["STATUS", "MEDICAL", "SPECIAL", "PERKS"])
+        XCTAssertEqual(withOptions.section(for: .stat, options: ["STATUS", "MEDICAL", "SPECIAL", "PERKS"]), "MEDICAL", "listed sections are reachable")
         XCTAssertNil(PipGoDeepLink(url: URL(string: "https://open?tab=map")!))
         XCTAssertNil(PipGoDeepLink(url: URL(string: "pipgo://delete")!))
         XCTAssertEqual(PipGoDeepLink(url: URL(string: "pipgo://clock")!)?.showsClock, true)
+    }
+
+    /// Links saved before 0.9.9 (a complication, a shortcut) to a tab's APPS list open that tab's INV shelf.
+    func testOldAppsLinksOpenTheirInventoryShelf() throws {
+        let expected: [(String, String)] = [("stat", "AID"), ("inv", "TOOLS"), ("data", "COMMS"), ("map", "NAV"), ("radio", "MEDIA")]
+        for (tab, shelf) in expected {
+            let link = try XCTUnwrap(PipGoDeepLink(url: URL(string: "pipgo://open?tab=\(tab)&section=APPS")!))
+            XCTAssertEqual(link.tab, .inv, tab)
+            XCTAssertEqual(link.section, shelf, tab)
+            var state = PipGoNavigationState()
+            state.apply(link)
+            XCTAssertEqual(state.tab, .inv)
+            XCTAssertEqual(state.section(for: .inv), shelf)
+        }
     }
 
     func testDeepLinkRoundTrips() {

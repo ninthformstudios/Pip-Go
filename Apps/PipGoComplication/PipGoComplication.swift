@@ -115,7 +115,7 @@ struct PipGoInvWidget: Widget {
     var body: some WidgetConfiguration {
         configuration(kind: "pipgo.inv", name: "PIP-GO INV", description: "Open the watch-app inventory.",
                       title: "INV", detail: "Apps", symbol: "square.grid.3x3.fill", art: .inv,
-                      link: PipGoDeepLink(tab: .inv, section: "APPS"))
+                      link: PipGoDeepLink(tab: .inv, section: "TOOLS"))
     }
 }
 struct PipGoDataWidget: Widget {

@@ -32,10 +32,22 @@ public enum PipGoTab: Int, CaseIterable, Codable, Equatable, Identifiable, Senda
     public var sections: [String] {
         switch self {
         case .stat: ["STATUS", "SPECIAL", "PERKS"]
-        case .inv: ["APPS"]
+        case .inv: ["TOOLS", "AID", "COMMS", "NAV", "MEDIA"]     // every watch app, one shelf per tab's world
         case .data: ["QUESTS", "WORKSHOPS", "STATS", "LOGS"]
         case .map: ["WORLD", "LOCAL", "COMPASS"]
         case .radio: ["NOW PLAYING"]          // one screen: waveform + Now Playing
+        }
+    }
+
+    /// The INV shelf for the watch apps that belong to this tab's world (0.9.9: every app lives in INV, so the
+    /// other tabs keep only their own screens). STAT's health apps are AID, DATA's are COMMS, and so on.
+    public var inventorySection: String {
+        switch self {
+        case .stat: "AID"
+        case .inv: "TOOLS"
+        case .data: "COMMS"
+        case .map: "NAV"
+        case .radio: "MEDIA"
         }
     }
 

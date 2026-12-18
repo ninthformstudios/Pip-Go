@@ -222,8 +222,8 @@ struct JournalNoteEditor: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading) {
-                Text("FIELD NOTE").bold()
-                TextField("Note", text: $note)
+                Text("LOG ENTRY").bold()
+                TextField("Entry", text: $note)
                 PipGoSelectionRow(title: "Record", selected: true) {
                     if store.update({ $0.addNote(note) }) { dismiss() }
                 }.disabled(note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

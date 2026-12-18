@@ -1,20 +1,21 @@
 import SwiftUI
 
 private enum FieldRecordPage: Identifiable {
-    case quest(FieldQuest), workshop(Workshop), note, agenda, reminders, lastSession
+    case quest(FieldQuest), workshop(Workshop), note, lastSession
     var id: String {
         switch self {
         case .lastSession: return "lastSession"
         case .quest(let item): return "q" + item.id.uuidString
         case .workshop(let item): return "w" + item.id.uuidString
         case .note: return "note"
-        case .agenda: return "agenda"
-        case .reminders: return "reminders"
         }
     }
 }
 
+/// DATA: QUESTS, WORKSHOPS, STATS and LOGS, in one look (0.9.9): bold rows for what you can open, dim condensed
+/// lines for everything else, one "+" row per list. Calendar, Reminders and the other apps live in INV › COMMS.
 struct FieldDataView: View {
+    /// The old LOGS quick-note field (until 0.9.8); anything left in it becomes a log entry.
     @AppStorage("pipgo.fieldNote") private var quickNote = ""
     let section: String
     @EnvironmentObject private var store: FieldJournalStore
@@ -53,15 +54,14 @@ struct FieldDataView: View {
             if section == "QUESTS", let id = UUID(uuidString: browsing) { proxy.scrollTo(id, anchor: .center) }
         }
         }
-        .font(.system(.caption2, design: .monospaced))
+        .font(TerminalRole.caption.font)
         .foregroundStyle(PipGoDesignSystem.phosphor)
+        .onAppear(perform: keepQuickNote)
         .sheet(item: $page) { destination in PipGoSheet {
             switch destination {
             case .quest(let draft): QuestEditor(draft: draft)
             case .workshop(let draft): WorkshopEditor(draft: draft)
             case .note: JournalNoteEditor()
-            case .agenda: WatchAgenda(reminders: false).privacySensitive()
-            case .reminders: WatchAgenda(reminders: true).privacySensitive()
             case .lastSession:
                 PipGoCrashReport(report: PipGoCrashLog.previousRun ?? "", title: "LAST SESSION",
                                  note: "The previous run of PIP-GO: screens, memory and any crash message.") { page = nil }
@@ -76,7 +76,7 @@ struct FieldDataView: View {
             if $0.due == $1.due { return $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
             return ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture)
         }
-        if items.isEmpty { Text(showFinished ? "No completed quests." : "No active quests.").padding(.vertical, 4) }
+        if items.isEmpty { note(showFinished ? "No completed quests." : "No active quests.") }
         let current = items.first { $0.id == (selectedID ?? UUID(uuidString: browsing)) } ?? items.first
         // One focusable container owns the Crown. (Modifiers on a ForEach apply to every row, which made each
         // row focusable with its own Crown binding and stole the Crown from the scroll view.)
@@ -98,21 +98,24 @@ struct FieldDataView: View {
         .pipGoCrownMenu(items.map(\.id), selection: Binding(get: { current?.id }, set: { selectedID = $0 }))
         // Quests first so the selected quest (title, clip, objective) is what shows on a 40 mm screen.
         PipGoSelectionRow(title: "+ New quest") { page = .quest(FieldQuest()) }
-        PipGoSelectionRow(title: showFinished ? "Show active" : "Show completed",
-                    value: String(store.journal.quests.filter { ($0.completed != nil) != showFinished }.count)) {
+        PipGoSelectionRow(title: showFinished ? "Active" : "Completed",
+                          value: String(store.journal.quests.filter { ($0.completed != nil) != showFinished }.count),
+                          dim: true) {
             showFinished.toggle()
         }
+        .accessibilityIdentifier("pipgo.quests.finished")
         PipGoDivider()
         // Today's calendar events as today's quests: a 6 PM workout shows up here, due at 6 PM, and earns XP when done.
         Toggle("Calendar quests", isOn: $activity.calendarQuestsEnabled)
             .font(TerminalRole.label.font)
             .accessibilityIdentifier("pipgo.calendar.quests")
-        if activity.calendarQuestsEnabled {
-            Text(calendarQuestStatus).font(.system(size: 9)).foregroundStyle(PipGoDesignSystem.phosphorDim)
-                .lineLimit(3)
-        }
-        PipGoSelectionRow(title: "Calendar", value: "7d") { page = .agenda }
-        PipGoSelectionRow(title: "Apple Reminders", value: "›") { page = .reminders }
+        if activity.calendarQuestsEnabled { note(calendarQuestStatus) }
+    }
+
+    /// A dim condensed line: empty lists, status and hints, the same on every DATA screen.
+    private func note(_ text: String) -> some View {
+        Text(text).font(TerminalRole.caption.font).foregroundStyle(PipGoDesignSystem.phosphorDim)
+            .lineLimit(3).padding(.horizontal, 4).padding(.vertical, 3)
     }
 
     private func rowValue(_ item: FieldQuest) -> String {
@@ -129,54 +132,92 @@ struct FieldDataView: View {
     }
 
     @ViewBuilder private var workshops: some View {
-        PipGoSelectionRow(title: "+ New workshop") { page = .workshop(Workshop(title: "")) }
-        if store.journal.projects.isEmpty { Text("Create a project, then assign quests to it.") }
-        ForEach(store.journal.projects) { project in
+        let projects = store.journal.projects
+        if projects.isEmpty { note("No workshops yet. A workshop groups quests into one project.") }
+        ForEach(projects) { project in
             let tally = store.journal.milestones(project.id)
             PipGoSelectionRow(title: project.title, value: "\(tally.done)/\(tally.total)",
-                        selected: project.id == (selectedID ?? store.journal.projects.first?.id)) {
+                              selected: project.id == (selectedID ?? projects.first?.id)) {
                 selectedID = project.id
                 page = .workshop(project)
             }
         }
+        PipGoSelectionRow(title: "+ New workshop") { page = .workshop(Workshop(title: "")) }
     }
 
+    /// The journal at a glance: four readouts and the last seven days as bars.
     @ViewBuilder private var statistics: some View {
         let log = store.journal
-        let completionCount = log.completions.count
-        let recent = log.metrics().first { $0.name == "Agility" }?.value ?? 0
-        LabeledContent("Active quests", value: String(log.quests.filter { $0.completed == nil }.count))
-        LabeledContent("Completed", value: String(completionCount))
-        LabeledContent("Last 7 days", value: String(recent))
-        LabeledContent("Workshops", value: String(log.projects.count))
-        PipGoDivider()
-        Text("COMPLETIONS · 7 DAYS").bold()
-        let today = Calendar.current.startOfDay(for: .now)
-        ForEach(0..<7, id: \.self) { offset in
-            if let day = Calendar.current.date(byAdding: .day, value: -offset, to: today) {
-                let count = log.completions.filter { Calendar.current.isDate($0.date, inSameDayAs: day) }.count
-                LabeledContent(day.formatted(.dateTime.weekday(.abbreviated).month().day()), value: String(count))
-            }
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        let days = (0 ..< 7).reversed().compactMap { calendar.date(byAdding: .day, value: -$0, to: today) }
+        let counts = days.map { day in log.completions.filter { calendar.isDate($0.date, inSameDayAs: day) }.count }
+        VStack(alignment: .leading, spacing: 3) {
+            PipGoStatusIndicator(name: "ACTIVE", value: String(log.quests.filter { $0.completed == nil }.count))
+            PipGoStatusIndicator(name: "COMPLETED", value: String(log.completions.count))
+            PipGoStatusIndicator(name: "WORKSHOPS", value: String(log.projects.count))
+            PipGoStatusIndicator(name: "LOG ENTRIES", value: String(log.entries.filter { $0.kind == .note }.count))
+            PipGoDivider()
+            PipGoStatusIndicator(name: "LAST 7 DAYS", value: String(counts.reduce(0, +)))
+            WeekBars(counts: counts, labels: days.map { $0.formatted(.dateTime.weekday(.narrow)) })
+                .accessibilityIdentifier("pipgo.stats.week")
         }
+        .padding(.horizontal, 4)
     }
 
     @ViewBuilder private var logs: some View {
-        TextField("Quick field note", text: $quickNote)
-        PipGoSelectionRow(title: "+ Record field note") { page = .note }
+        PipGoSelectionRow(title: "+ New log entry") { page = .note }
+            .accessibilityIdentifier("pipgo.logs.new")
+        let entries = Array(store.journal.entries.reversed())
+        if entries.isEmpty { note("Nothing logged yet. Quests you finish and notes you add show up here.") }
+        ForEach(entries) { entry in
+            VStack(alignment: .leading, spacing: 1) {
+                Text(entry.kind.rawValue.uppercased() + " · " + entry.date.formatted(.dateTime.month(.abbreviated).day().hour().minute()))
+                    .font(TerminalRole.caption.font).foregroundStyle(PipGoDesignSystem.phosphorDim)
+                Text(entry.text).font(TerminalRole.label.font).lineLimit(3)
+            }
+            .padding(.horizontal, 4).padding(.vertical, 3)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .bottom) { PipGoDivider() }
+            .accessibilityElement(children: .combine)
+        }
         // Diagnostics for sideloaded installs: the previous run's record (screens, memory, any crash message).
         if PipGoCrashLog.previousRun != nil {
-            PipGoSelectionRow(title: "Last session", value: "›") { page = .lastSession }
+            PipGoSelectionRow(title: "Last session", value: "›", dim: true) { page = .lastSession }
                 .accessibilityIdentifier("pipgo.logs.lastsession")
         }
-        if store.journal.entries.isEmpty { Text("Your field journal is empty.") }
-        ForEach(store.journal.entries.reversed()) { entry in
-            VStack(alignment: .leading, spacing: 1) {
-                Text(entry.kind.rawValue.uppercased() + " · " + entry.date.formatted(date: .abbreviated, time: .shortened))
-                    .foregroundStyle(PipGoDesignSystem.phosphorBright)
-                Text(entry.text)
-                PipGoDivider()
-            }.padding(.vertical, 3)
+    }
+
+    /// Until 0.9.8 LOGS had a free quick-note field beside the journal; what was left in it is kept as an entry.
+    private func keepQuickNote() {
+        let text = quickNote.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        if store.update({ $0.addNote(text) }) { quickNote = "" }
+    }
+}
+
+/// Seven small bars, oldest left, each day's completions against the busiest day; a day with none shows a stub.
+private struct WeekBars: View {
+    let counts: [Int]
+    let labels: [String]
+
+    var body: some View {
+        let top = CGFloat(max(counts.max() ?? 0, 1))
+        HStack(alignment: .bottom, spacing: 4) {
+            ForEach(counts.indices, id: \.self) { i in
+                VStack(spacing: 1) {
+                    Rectangle().fill(counts[i] > 0 ? PipGoDesignSystem.phosphor : PipGoDesignSystem.rule)
+                        .frame(height: max(2, 20 * CGFloat(counts[i]) / top))
+                    Text(labels[i]).font(.system(size: 8, weight: .bold).width(.condensed))
+                        .foregroundStyle(PipGoDesignSystem.phosphorDim)
+                }
+                .frame(maxWidth: .infinity, alignment: .bottom)
+            }
         }
+        .frame(height: 32, alignment: .bottom)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Completions, last 7 days")
+        .accessibilityValue(counts.map(String.init).joined(separator: ", "))
     }
 }
 

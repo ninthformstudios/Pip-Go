@@ -68,8 +68,8 @@ final class PipGoNavigator: ObservableObject {
         ApplicationCatalog.registry?.sections(for: tab) ?? tab.sections
     }
 
-    /// The 14 main sections in rail order. The Digital Crown steps through these in TAB mode; app-category
-    /// sections (APPS, MARKET DATA, …) stay one swipe away in the section bar.
+    /// Every tab's sections in rail order (16, INV's five shelves included). The Digital Crown steps through
+    /// these in TAB mode; app-category sections (MARKET DATA, …) stay one swipe away in the section bar.
     static let crownStops: [(tab: PipGoTab, section: String)] =
         PipGoTab.allCases.flatMap { tab in tab.sections.map { (tab, $0) } }
 

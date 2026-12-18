@@ -184,13 +184,13 @@ final class PipGoUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["pipgo.status.time"].waitForExistence(timeout: 5), "STATUS after the second boot")
     }
 
-    /// Every main section, each tab's APPS list and one app category per tab, opened the way a complication link does.
+    /// Every section of every tab (INV's five shelves included), opened the way a complication link does.
     func test10_EverySectionOpensAndRenders() {
         let stops: [(String, String)] = [
-            ("stat", "STATUS"), ("stat", "SPECIAL"), ("stat", "PERKS"), ("stat", "APPS"),
-            ("inv", "APPS"),
-            ("data", "QUESTS"), ("data", "WORKSHOPS"), ("data", "STATS"), ("data", "LOGS"), ("data", "APPS"),
-            ("map", "WORLD"), ("map", "LOCAL"), ("map", "COMPASS"), ("map", "APPS"),
+            ("stat", "STATUS"), ("stat", "SPECIAL"), ("stat", "PERKS"),
+            ("inv", "TOOLS"), ("inv", "AID"), ("inv", "COMMS"), ("inv", "NAV"), ("inv", "MEDIA"),
+            ("data", "QUESTS"), ("data", "WORKSHOPS"), ("data", "STATS"), ("data", "LOGS"),
+            ("map", "WORLD"), ("map", "LOCAL"), ("map", "COMPASS"),
             ("radio", "NOW PLAYING"),
         ]
         for (tabName, section) in stops {
@@ -211,8 +211,9 @@ final class PipGoUITests: XCTestCase {
         }
     }
 
+    /// INV › TOOLS: a tap on Stopwatch opens it at once (0.9.9; it used to open a detail page with an Open button).
     func test11_StopwatchRunsFromInventory() {
-        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=inv&section=APPS"]
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=inv&section=TOOLS"]
         app.launch()
         let row = app.buttons["pipgo.module.stopwatch"]
         for _ in 0..<12 where !(row.exists && row.isHittable) { app.scrollViews.firstMatch.swipeUp() }
@@ -221,11 +222,8 @@ final class PipGoUITests: XCTestCase {
             return
         }
         row.tap()
-        let open = app.buttons["pipgo.module.action"]
-        XCTAssertTrue(open.waitForExistence(timeout: 5), "module detail shows its action")
-        open.tap()
         let start = app.buttons["Start"]
-        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        XCTAssertTrue(start.waitForExistence(timeout: 5), "one tap opens the stopwatch")
         start.tap()
         sleep(2)
         app.buttons["Stop"].tap()
@@ -633,6 +631,51 @@ final class PipGoUITests: XCTestCase {
         add(report)
         XCTAssertGreaterThanOrEqual(rolls.count, 3, "the lines roll: \(seen.suffix(6))")
         XCTAssertGreaterThanOrEqual(stutters.count, 2, "a stutter came while watching: \(seen.suffix(6))")
+    }
+
+    /// INV holds every watch app on five shelves (0.9.9): an old STAT › APPS link opens INV › AID, each shelf lists
+    /// only apps that open, and the rest fold into LOCKED with a reason each. DATA has no APPS list any more, STATS
+    /// is four readouts and a week of bars, and LOGS starts with one "+" row instead of a text field.
+    func test28_InventoryShelvesAndConciseData() {
+        app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=stat&section=APPS"]
+        app.launch()
+        XCTAssertTrue(tab("INV").waitForExistence(timeout: 10))
+        XCTAssertTrue(tab("INV").isSelected, "an old STAT › APPS link opens INV")
+        let aid = app.buttons["AID"].firstMatch
+        XCTAssertTrue(aid.waitForExistence(timeout: 5))
+        XCTAssertTrue(aid.isSelected, "… on the AID shelf")
+        XCTAssertTrue(app.buttons["pipgo.module.activity"].waitForExistence(timeout: 5), "Activity is on AID")
+        shot("inv-AID")
+        for shelf in ["TOOLS", "COMMS", "NAV", "MEDIA"] {
+            let button = app.buttons[shelf].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 5), "\(shelf) on the INV rail")
+            button.tap()
+            XCTAssertTrue(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: button)],
+                                           timeout: 5) == .completed, shelf)
+            shot("inv-" + shelf)
+        }
+        // MEDIA: Memoji, Remote and the rest cannot be opened by another app; they sit behind LOCKED.
+        XCTAssertFalse(app.buttons["pipgo.module.memoji"].exists, "locked apps are not listed as rows")
+        let locked = app.buttons["pipgo.inventory.locked"]
+        for _ in 0..<8 where !(locked.exists && locked.frame.maxY < app.frame.maxY - 30) { app.swipeUp() }
+        XCTAssertTrue(locked.waitForExistence(timeout: 5), "LOCKED row")
+        locked.tap()
+        XCTAssertTrue(app.staticTexts["MEDIA · LOCKED"].waitForExistence(timeout: 5), "the locked list opens")
+        XCTAssertTrue(app.staticTexts["Memoji"].exists || app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Memoji")).firstMatch.exists)
+        shot("inv-MEDIA-locked")
+        closeSheet()
+
+        tab("DATA").tap()
+        XCTAssertTrue(app.buttons["QUESTS"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["APPS"].exists, "DATA has no APPS list")
+        XCTAssertFalse(app.buttons["Apple Reminders"].exists, "Reminders lives in INV › COMMS")
+        app.buttons["STATS"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["pipgo.stats.week"].waitForExistence(timeout: 5), "a week of bars")
+        shot("data-STATS")
+        app.buttons["LOGS"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["pipgo.logs.new"].waitForExistence(timeout: 5), "LOGS starts with + New log entry")
+        XCTAssertEqual(app.textFields.count, 0, "no loose text field on LOGS")
+        shot("data-LOGS")
     }
 
     private func waitForLabel(_ element: XCUIElement, containing text: String, timeout: TimeInterval) -> Bool {

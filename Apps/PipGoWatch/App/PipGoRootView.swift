@@ -143,11 +143,13 @@ struct PipGoRootView: View {
             if texture {
                 GeometryReader { proxy in
                     PipGoCRTOverlay(hole: navigator.clockVisible || splash != nil ? nil : anchor.map { proxy[$0] },
-                                    origin: proxy.frame(in: .global).origin, probe: PipGoCRTOverlay.probing)
+                                    origin: proxy.frame(in: .global).origin, probe: PipGoCRTOverlay.probing, screen: true)
                 }
                 .ignoresSafeArea()
             }
         }
+        // A stutter knocks the whole picture a few points and lets it settle back; the lines stay on the glass grid.
+        .modifier(PipGoVHSJolt(enabled: texture))
         .foregroundStyle(PipGoDesignSystem.phosphor)
         .tint(PipGoDesignSystem.phosphor)
         // The system Crown scroll indicator pops up over the top-right of the tab rail after each Crown turn and

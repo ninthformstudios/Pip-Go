@@ -140,7 +140,7 @@ step "Cold launch" 1 launch-1.log -- xcrun simctl launch "$UDID" "$BUNDLE" -pipg
 shot 01-cold-launch 5
 # Deep links (same URLs the complication uses). `simctl openurl` is tried first; watchOS simulators may refuse
 # it (exit 115), so each link is also delivered through the app's -pipgo-open launch argument.
-for target in "inv/APPS" "map/WORLD" "radio/NOW%20PLAYING" "data/LOGS"; do
+for target in "inv/TOOLS" "map/WORLD" "radio/NOW%20PLAYING" "data/LOGS"; do
   tab=${target%%/*}; sec=${target#*/}; url="pipgo://open?tab=$tab&section=$sec"
   step "simctl openurl $url" 0 openurl-$tab.log -- xcrun simctl openurl "$UDID" "$url"
   xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1

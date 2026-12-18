@@ -581,211 +581,315 @@
  "apps": [
   {
    "id": "activity",
-   "name": "Activity"
+   "name": "Activity",
+   "tab": "STAT",
+   "type": "PARTIAL"
   },
   {
    "id": "workout",
-   "name": "Workout"
+   "name": "Workout",
+   "tab": "STAT",
+   "type": "PARTIAL"
   },
   {
    "id": "heart-rate",
-   "name": "Heart Rate"
+   "name": "Heart Rate",
+   "tab": "STAT",
+   "type": "PARTIAL"
   },
   {
    "id": "sleep",
-   "name": "Sleep"
+   "name": "Sleep",
+   "tab": "STAT",
+   "type": "PARTIAL"
   },
   {
    "id": "mindfulness",
-   "name": "Mindfulness"
+   "name": "Mindfulness",
+   "tab": "STAT",
+   "type": "PARTIAL"
   },
   {
    "id": "noise",
-   "name": "Noise"
+   "name": "Noise",
+   "tab": "STAT",
+   "type": "PARTIAL"
   },
   {
    "id": "cycle-tracking",
-   "name": "Cycle Tracking"
+   "name": "Cycle Tracking",
+   "tab": "STAT",
+   "type": "PARTIAL"
   },
   {
    "id": "medications",
-   "name": "Medications"
+   "name": "Medications",
+   "tab": "STAT",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "vitals",
-   "name": "Vitals"
+   "name": "Vitals",
+   "tab": "STAT",
+   "type": "PARTIAL"
   },
   {
    "id": "blood-oxygen",
-   "name": "Blood Oxygen"
+   "name": "Blood Oxygen",
+   "tab": "STAT",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "ecg",
-   "name": "ECG"
+   "name": "ECG",
+   "tab": "STAT",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "calculator",
-   "name": "Calculator"
+   "name": "Calculator",
+   "tab": "INV",
+   "type": "DIRECT"
   },
   {
    "id": "stopwatch",
-   "name": "Stopwatch"
+   "name": "Stopwatch",
+   "tab": "INV",
+   "type": "DIRECT"
   },
   {
    "id": "timers",
-   "name": "Timers"
+   "name": "Timers",
+   "tab": "INV",
+   "type": "DIRECT"
   },
   {
    "id": "alarms",
-   "name": "Alarms"
+   "name": "Alarms",
+   "tab": "INV",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "world-clock",
-   "name": "World Clock"
+   "name": "World Clock",
+   "tab": "INV",
+   "type": "DIRECT"
   },
   {
    "id": "shortcuts",
-   "name": "Shortcuts"
+   "name": "Shortcuts",
+   "tab": "INV",
+   "type": "PARTIAL"
   },
   {
    "id": "camera-remote",
-   "name": "Camera Remote"
+   "name": "Camera Remote",
+   "tab": "INV",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "home",
-   "name": "Home"
+   "name": "Home",
+   "tab": "INV",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "wallet",
-   "name": "Wallet"
+   "name": "Wallet",
+   "tab": "INV",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "settings",
-   "name": "Settings"
+   "name": "Settings",
+   "tab": "INV",
+   "type": "PARTIAL"
   },
   {
    "id": "app-store",
-   "name": "App Store"
+   "name": "App Store",
+   "tab": "INV",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "tips",
-   "name": "Tips"
+   "name": "Tips",
+   "tab": "INV",
+   "type": "PARTIAL"
   },
   {
    "id": "calendar",
-   "name": "Calendar"
+   "name": "Calendar",
+   "tab": "DATA",
+   "type": "PARTIAL"
   },
   {
    "id": "reminders",
-   "name": "Reminders"
+   "name": "Reminders",
+   "tab": "DATA",
+   "type": "PARTIAL"
   },
   {
    "id": "notes",
-   "name": "Notes"
+   "name": "Notes",
+   "tab": "DATA",
+   "type": "DIRECT"
   },
   {
    "id": "phone",
-   "name": "Phone"
+   "name": "Phone",
+   "tab": "DATA",
+   "type": "PARTIAL"
   },
   {
    "id": "messages",
-   "name": "Messages"
+   "name": "Messages",
+   "tab": "DATA",
+   "type": "PARTIAL"
   },
   {
    "id": "mail",
-   "name": "Mail"
+   "name": "Mail",
+   "tab": "DATA",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "contacts",
-   "name": "Contacts"
+   "name": "Contacts",
+   "tab": "DATA",
+   "type": "PARTIAL"
   },
   {
    "id": "walkie-talkie",
-   "name": "Walkie-Talkie"
+   "name": "Walkie-Talkie",
+   "tab": "DATA",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "voice-memos",
-   "name": "Voice Memos"
+   "name": "Voice Memos",
+   "tab": "DATA",
+   "type": "DIRECT"
   },
   {
    "id": "stocks",
-   "name": "Stocks"
+   "name": "Stocks",
+   "tab": "DATA",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "news",
-   "name": "News"
+   "name": "News",
+   "tab": "DATA",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "maps",
-   "name": "Maps"
+   "name": "Maps",
+   "tab": "MAP",
+   "type": "PARTIAL"
   },
   {
    "id": "compass",
-   "name": "Compass"
+   "name": "Compass",
+   "tab": "MAP",
+   "type": "DIRECT"
   },
   {
    "id": "weather",
-   "name": "Weather"
+   "name": "Weather",
+   "tab": "MAP",
+   "type": "PARTIAL"
   },
   {
    "id": "find-devices",
-   "name": "Find Devices"
+   "name": "Find Devices",
+   "tab": "MAP",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "find-items",
-   "name": "Find Items"
+   "name": "Find Items",
+   "tab": "MAP",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "find-people",
-   "name": "Find People"
+   "name": "Find People",
+   "tab": "MAP",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "tides",
-   "name": "Tides"
+   "name": "Tides",
+   "tab": "MAP",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "depth",
-   "name": "Depth"
+   "name": "Depth",
+   "tab": "MAP",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "siren",
-   "name": "Siren"
+   "name": "Siren",
+   "tab": "MAP",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "music",
-   "name": "Music"
+   "name": "Music",
+   "tab": "RADIO",
+   "type": "PARTIAL"
   },
   {
    "id": "now-playing",
-   "name": "Now Playing"
+   "name": "Now Playing",
+   "tab": "RADIO",
+   "type": "PARTIAL"
   },
   {
    "id": "podcasts",
-   "name": "Podcasts"
+   "name": "Podcasts",
+   "tab": "RADIO",
+   "type": "PARTIAL"
   },
   {
    "id": "audiobooks",
-   "name": "Audiobooks"
+   "name": "Audiobooks",
+   "tab": "RADIO",
+   "type": "PARTIAL"
   },
   {
    "id": "music-recognition",
-   "name": "Music Recognition"
+   "name": "Music Recognition",
+   "tab": "RADIO",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "photos",
-   "name": "Photos"
+   "name": "Photos",
+   "tab": "RADIO",
+   "type": "PARTIAL"
   },
   {
    "id": "remote",
-   "name": "Remote"
+   "name": "Remote",
+   "tab": "RADIO",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "memoji",
-   "name": "Memoji"
+   "name": "Memoji",
+   "tab": "RADIO",
+   "type": "UNAVAILABLE"
   },
   {
    "id": "translate",
-   "name": "Translate"
+   "name": "Translate",
+   "tab": "RADIO",
+   "type": "UNAVAILABLE"
   }
  ]
 }
