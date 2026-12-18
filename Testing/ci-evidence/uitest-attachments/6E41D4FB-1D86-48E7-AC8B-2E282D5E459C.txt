@@ -1,0 +1,69 @@
+Application, 0x1074b35c0, pid: 410, identifier: 'Carousel' <App element pid: 410>
+  Window, 0x1074b3480, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4674578432.6>
+    Other, 0x1074b2580, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4729974592.14>
+      Other, 0x1074b26c0, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4749661440.23>
+        Other, 0x1074b2800, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4740172416.31>
+          Other, 0x1074b2f80, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4748533248.37>
+            Other, 0x1074b30c0, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4751743488.47>
+            Other, 0x1074b3200, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4522116096.48>
+  Alert, 0x1074b3340, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4742990848.7>
+    Other, 0x1074b2940, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4749667264.15>
+      Other, 0x1074b2a80, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4749661888.24>
+    Other, 0x1074b2bc0, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4751585792.16>
+      Other, 0x1074b2e40, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4756430848.25>
+        Other, 0x1074b2d00, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4751587072.32>
+          Other, 0x1074b2440, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4749671296.38>
+          Other, 0x1074b2300, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4749665920.39>
+            Other, 0x1074b1b80, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4751584512.50>
+            Other, 0x1074b1cc0, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4756371456.51>
+              NavigationBar, 0x1074b1e00, {{0.0, 0.0}, {162.0, 32.5}}, identifier: 'PUICActionContentChild' <AX element pid: 410, elementOrHash.elementID: 4751595520.55>
+                Other, 0x1074b1f40, {{0.0, 0.0}, {0.0, 0.0}} <AX element pid: 410, elementOrHash.elementID: 4756682960.60>
+              Other, 0x1074b2080, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4749665472.56>
+                Other, 0x1074b21c0, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4739753600.61>
+                  Other, 0x1074b1900, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4749664576.62>
+                    Other, 0x1074b1a40, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4749667712.63>
+                      Table, 0x1074b0f00, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4749401088.64>
+                        Other, 0x1074b1040, {{0.0, 40.0}, {162.0, 135.0}}, identifier: '“PIP-GO” would like to access your Contacts.' <AX element pid: 410, elementOrHash.elementID: 4756628384.65>
+                          StaticText, 0x1074b1180, {{16.0, 39.0}, {130.0, 54.5}}, label: '“PIP-GO” would like to access your Contacts.' <AX element pid: 410, elementOrHash.elementID: 4756631024.4>
+                          StaticText, 0x1074b12c0, {{16.0, 93.5}, {130.0, 72.0}}, label: 'Display contact names when you request them in Personnel.' <AX element pid: 410, elementOrHash.elementID: 4756632224.71>
+                        Cell, 0x1074b17c0, {{0.0, 177.5}, {162.0, 44.0}}, label: 'Don’t Allow' <AX element pid: 410, elementOrHash.elementID: 4756626384.66>
+                          Other, 0x1074b1680, {{9.5, 177.5}, {143.0, 40.0}} <AX element pid: 410, elementOrHash.elementID: 4751744512.72>
+                          Button, 0x1074b1540, {{39.0, 185.5}, {84.0, 23.0}}, label: 'Don’t Allow' <AX element pid: 410, elementOrHash.elementID: 4756627984.73>
+                        Cell, 0x1074b1400, {{0.0, 221.5}, {162.0, 44.0}}, label: 'Allow' <AX element pid: 410, elementOrHash.elementID: 4756629024.67>
+                          Other, 0x1074b0dc0, {{9.5, 221.5}, {143.0, 40.0}} <AX element pid: 410, elementOrHash.elementID: 4756538368.74>
+                          Button, 0x1074b0c80, {{61.0, 229.5}, {40.0, 23.0}}, label: 'Allow' <AX element pid: 410, elementOrHash.elementID: 4756354416.77>
+                        Other, 0x1074b0b40, {{0.0, 268.0}, {162.0, 0.0}} <AX element pid: 410, elementOrHash.elementID: 4756632304.68>
+                        StaticText, 0x1074b0780, {{16.0, 39.0}, {130.0, 54.5}}, label: '“PIP-GO” would like to access your Contacts.' <AX element pid: 410, elementOrHash.elementID: 4739821824.69>
+                        StaticText, 0x1074b0a00, {{16.0, 93.5}, {130.0, 72.0}}, label: 'Display contact names when you request them in Personnel.' <AX element pid: 410, elementOrHash.elementID: 4739822720.70>
+  Window, 0x1074b08c0, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4525313024.8>
+    Other, 0x1074b03c0, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4525464576.17>
+      Other, 0x1074b0640, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4525218688.26>
+        Other, 0x1074b0500, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4524492096.33>
+          Other, 0x1074b0000, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4687112192.40>
+          Other, 0x1074b0280, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4685046272.41>
+          Other, 0x1074b0140, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4751070208.42>
+          Other, 0x1074b3ac0, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4741276160.43>
+  Window, 0x1074b4500, {{0.0, 0.0}, {324.0, 394.0}} <AX element pid: 410, elementOrHash.elementID: 4573466368.9>
+    Other, 0x1074b7480, {{0.0, 0.0}, {324.0, 394.0}} <AX element pid: 410, elementOrHash.elementID: 4573374976.18>
+  Window, 0x1074b6440, {{0.0, 0.0}, {324.0, 394.0}} <AX element pid: 410, elementOrHash.elementID: 4525033984.10>
+    Other, 0x1074b6a80, {{0.0, 0.0}, {324.0, 394.0}} <AX element pid: 410, elementOrHash.elementID: 4522308736.19>
+      Other, 0x1074b7e80, {{0.0, 0.0}, {324.0, 394.0}} <AX element pid: 410, elementOrHash.elementID: 4524214272.27>
+        Other, 0x1074b6e40, {{0.0, 0.0}, {324.0, 394.0}} <AX element pid: 410, elementOrHash.elementID: 4525219968.34>
+          Other, 0x1074b5e00, {{0.0, 0.0}, {324.0, 394.0}} <AX element pid: 410, elementOrHash.elementID: 4522307840.44>
+            Other, 0x1074b43c0, {{0.0, 0.0}, {324.0, 394.0}} <AX element pid: 410, elementOrHash.elementID: 4523201024.52>
+  Window, 0x1074b6580, {{154.0, 33.5}, {6.0, 32.0}} <AX element pid: 410, elementOrHash.elementID: 4708564992.11>
+  Window, 0x1074cabc0, {{154.0, 33.5}, {6.0, 32.0}} <AX element pid: 410, elementOrHash.elementID: 4708575232.12>
+  Alert, 0x1074cad00, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4572278784.13>
+    Other, 0x1074cb480, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4749666368.21>
+      Other, 0x1074caf80, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4749657408.30>
+        Other, 0x1074ca300, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4751889408.35>
+          Other, 0x1074ca940, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4748699648.45>
+            Other, 0x1074ca6c0, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4749658304.53>
+              Other, 0x1074cb0c0, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4756358144.57>
+              Other, 0x1074cbc00, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4756550656.58>
+        Other, 0x1074c9e00, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4751900160.36>
+          Other, 0x1074caa80, {{123.0, 6.0}, {29.5, 19.5}}, label: '6:11 AM' <AX element pid: 410, elementOrHash.elementID: 4573347840.46>
+            Other, 0x1074c9b80, {{123.0, 6.0}, {29.5, 19.5}} <AX element pid: 410, elementOrHash.elementID: 4751889920.54>
+              Other, 0x1074ca580, {{123.0, 6.0}, {29.5, 19.5}}, label: '6:11 AM' <AX element pid: 410, elementOrHash.elementID: 4748694528.59>
+  Window (Main), 0x1074cbe80, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4740118528.5>
+    Other, 0x1074cbac0, {{0.0, 0.0}, {162.0, 197.0}} <AX element pid: 410, elementOrHash.elementID: 4740529472.22>

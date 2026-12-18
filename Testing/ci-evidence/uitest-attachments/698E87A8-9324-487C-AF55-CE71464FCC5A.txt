@@ -1,0 +1,16 @@
+Attributes: Alert, 0x1074c9900, {{0.0, 0.0}, {162.0, 197.0}}
+Element subtree:
+ →Alert, 0x1074c9900, {{0.0, 0.0}, {162.0, 197.0}}
+Path to element:
+ →Alert, 0x1074c9900, {{0.0, 0.0}, {162.0, 197.0}}
+Query chain:
+ →Find: Application 'com.apple.Carousel'
+  ↪︎Find: Descendants matching type Alert
+    Output: {
+      Alert, 0x1074ac500, {{0.0, 0.0}, {162.0, 197.0}}
+      Alert, 0x1074a8000, {{0.0, 0.0}, {162.0, 197.0}}
+    }
+    ↪︎Find: Identity Binding
+      Output: {
+        Alert, 0x1074cb480, {{0.0, 0.0}, {162.0, 197.0}}
+      }

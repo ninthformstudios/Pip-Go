@@ -1,6 +1,6 @@
-# PIP-GO review tour · commit 882e3dd
+# PIP-GO review tour · commit d199b34
 
-Real screenshots of the app built from commit `882e3dd428dd0678a47cc320b0c1d8b0ad00ce35`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/49045729598).
+Real screenshots of the app built from commit `d199b3490faf289bf540349c2d4cae308caee89a`, taken on the Apple Watch SE (40 mm) simulator by UI test `test19_ReviewTour` in [this run](https://github.com/ninthformstudios/Pip-Go/actions/runs/50229659990).
 The character is the original stand-in figure (the app's test mode); everything else is the app as built.
 
 Recording of the same walk-through: [tour-recording.mp4](tour-recording.mp4)
@@ -33,7 +33,7 @@ Recording of the same walk-through: [tour-recording.mp4](tour-recording.mp4)
 
 <img src="tour-07-data-quests-crown.png" width="216" alt="tour-07-data-quests-crown">
 
-### INV › APPS: the 52-app catalogue
+### INV › TOOLS: the first of five app shelves
 
 <img src="tour-08-inv-apps.png" width="216" alt="tour-08-inv-apps">
 
