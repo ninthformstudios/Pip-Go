@@ -16,7 +16,7 @@ on:
       runner:
         description: "GitHub-hosted Mac to use (fallbacks for when macos-26 has no capacity)"
         type: choice
-        options: [macos-26, macos-15, macos-15-intel]
+        options: [macos-26, macos-15, macos-15-intel, macos-26-intel]
         default: macos-26
 
 concurrency:
