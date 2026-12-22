@@ -216,7 +216,9 @@ final class PipGoUITests: XCTestCase {
         app.launchArguments = ["-pipgo-no-splash", "-pipgo-reset", "-pipgo-open", "pipgo://open?tab=inv&section=TOOLS"]
         app.launch()
         let row = app.buttons["pipgo.module.stopwatch"]
-        for _ in 0..<12 where !(row.exists && row.isHittable) { app.scrollViews.firstMatch.swipeUp() }
+        // Swipe the app list, not the shelf bar above it (INV's first scroll view since 0.9.9).
+        let list = app.scrollViews.containing(NSPredicate(format: "identifier BEGINSWITH 'pipgo.module.'")).firstMatch
+        for _ in 0..<12 where !(row.exists && row.isHittable) { list.swipeUp() }
         if !row.waitForExistence(timeout: 5) {
             XCTFail("Stopwatch row in INV missing. Hierarchy: " + app.debugDescription.replacingOccurrences(of: "\n", with: " | ").prefix(4000))
             return
@@ -612,13 +614,14 @@ final class PipGoUITests: XCTestCase {
         let lines = app.descendants(matching: .any)["pipgo.vhs"].firstMatch
         XCTAssertTrue(lines.waitForExistence(timeout: 10), "the line layer reports its frame")
         // "roll 1.5 band none steady last 1203.40"
-        var rolls = Set<String>(), stutters = Set<String>(), seen: [String] = []
+        var rolls = Set<String>(), stutters = Set<String>(), sizes = Set<String>(), seen: [String] = []
         let began = Date()
         while Date().timeIntervalSince(began) < 25 {
             let words = ((lines.value as? String) ?? "").split(separator: " ").map(String.init)
             guard words.count == 7, words[0] == "roll", words[5] == "last" else { usleep(200_000); continue }
             rolls.insert(words[1])
             stutters.insert(words[6])
+            sizes.insert("\(lines.frame.size)")
             if seen.last != words.joined(separator: " ") {
                 seen.append(words.joined(separator: " "))
                 if seen.count <= 3 { shot("vhs-lines-\(seen.count)-roll-\(words[1])") }
@@ -631,6 +634,7 @@ final class PipGoUITests: XCTestCase {
         add(report)
         XCTAssertGreaterThanOrEqual(rolls.count, 3, "the lines roll: \(seen.suffix(6))")
         XCTAssertGreaterThanOrEqual(stutters.count, 2, "a stutter came while watching: \(seen.suffix(6))")
+        XCTAssertEqual(sizes.count, 1, "a stutter moves the picture, it never lays the screen out again: \(sizes)")
     }
 
     /// INV holds every watch app on five shelves (0.9.9): an old STAT › APPS link opens INV › AID, each shelf lists

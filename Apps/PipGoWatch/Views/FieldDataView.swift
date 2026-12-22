@@ -152,12 +152,16 @@ struct FieldDataView: View {
         let today = calendar.startOfDay(for: .now)
         let days = (0 ..< 7).reversed().compactMap { calendar.date(byAdding: .day, value: -$0, to: today) }
         let counts = days.map { day in log.completions.filter { calendar.isDate($0.date, inSameDayAs: day) }.count }
-        VStack(alignment: .leading, spacing: 3) {
-            PipGoStatusIndicator(name: "ACTIVE", value: String(log.quests.filter { $0.completed == nil }.count))
-            PipGoStatusIndicator(name: "COMPLETED", value: String(log.completions.count))
-            PipGoStatusIndicator(name: "WORKSHOPS", value: String(log.projects.count))
-            PipGoStatusIndicator(name: "LOG ENTRIES", value: String(log.entries.filter { $0.kind == .note }.count))
-            PipGoDivider()
+        // Two readouts a row, so the week of bars shows on a 40 mm screen without scrolling.
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 12) {
+                PipGoStatusIndicator(name: "ACTIVE", value: String(log.quests.filter { $0.completed == nil }.count))
+                PipGoStatusIndicator(name: "DONE", value: String(log.completions.count))
+            }
+            HStack(spacing: 12) {
+                PipGoStatusIndicator(name: "SHOPS", value: String(log.projects.count))
+                PipGoStatusIndicator(name: "NOTES", value: String(log.entries.filter { $0.kind == .note }.count))
+            }
             PipGoStatusIndicator(name: "LAST 7 DAYS", value: String(counts.reduce(0, +)))
             WeekBars(counts: counts, labels: days.map { $0.formatted(.dateTime.weekday(.narrow)) })
                 .accessibilityIdentifier("pipgo.stats.week")
@@ -172,8 +176,14 @@ struct FieldDataView: View {
         if entries.isEmpty { note("Nothing logged yet. Quests you finish and notes you add show up here.") }
         ForEach(entries) { entry in
             VStack(alignment: .leading, spacing: 1) {
-                Text(entry.kind.rawValue.uppercased() + " · " + entry.date.formatted(.dateTime.month(.abbreviated).day().hour().minute()))
-                    .font(TerminalRole.caption.font).foregroundStyle(PipGoDesignSystem.phosphorDim)
+                // One line: "COMPLETION   Dec 18 6:18 AM".
+                HStack(spacing: 4) {
+                    Text(entry.kind.rawValue.uppercased())
+                    Spacer(minLength: 2)
+                    Text(entry.date.formatted(.dateTime.month(.abbreviated).day()) + " " + entry.date.formatted(.dateTime.hour().minute()))
+                }
+                .font(TerminalRole.caption.font).foregroundStyle(PipGoDesignSystem.phosphorDim)
+                .lineLimit(1).minimumScaleFactor(0.75)
                 Text(entry.text).font(TerminalRole.label.font).lineLimit(3)
             }
             .padding(.horizontal, 4).padding(.vertical, 3)
@@ -207,14 +217,14 @@ private struct WeekBars: View {
             ForEach(counts.indices, id: \.self) { i in
                 VStack(spacing: 1) {
                     Rectangle().fill(counts[i] > 0 ? PipGoDesignSystem.phosphor : PipGoDesignSystem.rule)
-                        .frame(height: max(2, 20 * CGFloat(counts[i]) / top))
+                        .frame(height: max(2, 13 * CGFloat(counts[i]) / top))
                     Text(labels[i]).font(.system(size: 8, weight: .bold).width(.condensed))
                         .foregroundStyle(PipGoDesignSystem.phosphorDim)
                 }
                 .frame(maxWidth: .infinity, alignment: .bottom)
             }
         }
-        .frame(height: 32, alignment: .bottom)
+        .frame(height: 25, alignment: .bottom)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Completions, last 7 days")
         .accessibilityValue(counts.map(String.init).joined(separator: ", "))

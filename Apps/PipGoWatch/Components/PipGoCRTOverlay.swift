@@ -10,8 +10,9 @@ import SwiftUI
 ///
 /// The lines move like a VHS tape (0.9.8, 0.9.9): they drift at an uneven tape speed and shimmer, a hum bar rolls
 /// up, a tracking band drifts down now and then, the bottom edge carries head-switching noise, and every few
-/// seconds the tape stutters (`PipGoVHS`, `PipGoVHSJolt`). Both layers read the same frame from the clock, so they
-/// stay in step. With Reduce Motion, or while the screen is dimmed, the lines hold still as they did before.
+/// seconds the tape stutters (`PipGoVHS`, `PipGoVHSJolt`). Both layers show the frame of one shared clock
+/// (`PipGoVHSClock`), so they change together. With Reduce Motion, or while the screen is dimmed, the lines hold
+/// still as they did before.
 struct PipGoCRTOverlay: View {
     var hole: CGRect? = nil
     var origin: CGPoint = .zero
@@ -20,6 +21,7 @@ struct PipGoCRTOverlay: View {
     /// The screen layer draws head-switching noise along the bottom edge; the strip behind Vault Boy does not.
     var screen = false
     static let pitch = CGFloat(PipGoVHS.pitch)
+    @ObservedObject private var clock = PipGoVHSClock.shared
     @Environment(\.accessibilityReduceMotion) private var reduced
     @Environment(\.isLuminanceReduced) private var dimmed
 
@@ -38,16 +40,10 @@ struct PipGoCRTOverlay: View {
     }
 
     var body: some View {
-        if reduced || dimmed {
-            PipGoScanLines(frame: .still, hole: hole, origin: origin, probe: probe)
-        } else {
-            // Ticks twice per line frame; the lines themselves only redraw when the frame changes (`equatable`).
-            TimelineView(.animation(minimumInterval: PipGoVHS.step / 2)) { timeline in
-                PipGoScanLines(frame: timeline.cadence == .live ? PipGoVHS.frame(at: timeline.date) : .still,
-                               hole: hole, origin: origin, probe: probe, headSwitching: screen)
-                    .equatable()
-            }
-        }
+        let still = reduced || dimmed
+        PipGoScanLines(frame: still ? .still : clock.frame, hole: hole, origin: origin, probe: probe,
+                       headSwitching: screen && !still)
+            .equatable()
     }
 }
 
@@ -156,21 +152,51 @@ struct PipGoScanLines: View, Equatable {
     }
 }
 
-/// A stutter knocks the whole picture a few points sideways or down for a few frames, then it settles back
-/// (0.9.9). The lines keep to the glass: they read their origin in global points, as a CRT's raster would. Nothing is drawn on the picture: it only moves. Off with Reduce Motion, while the screen
-/// is dimmed, and when the owner turns scan lines off. The timeline is always there (paused when off), so turning
-/// it on or off never rebuilds the screen underneath.
+/// The one VHS clock of the app: `PipGoVHSJolt` ticks it, and both line layers and the jolt show its frame. When
+/// each layer had a timeline of its own (0.9.8) one could tick later than the other, and the lines behind Vault
+/// Boy were a pixel off in about one frame in seven: a faint box flickered around him.
+@MainActor final class PipGoVHSClock: ObservableObject {
+    static let shared = PipGoVHSClock()
+    @Published private(set) var frame = PipGoVHSFrame.still
+
+    func show(_ next: PipGoVHSFrame) { if next != frame { frame = next } }
+}
+
+/// Ticks the VHS clock, and moves the picture with it: a stutter knocks the whole picture, lines and all, a few
+/// points sideways or down for a few frames, then it settles back (0.9.9). Off with Reduce Motion, while the screen
+/// is dimmed, and when the owner turns scan lines off.
 struct PipGoVHSJolt: ViewModifier {
     var enabled: Bool
+    @ObservedObject private var clock = PipGoVHSClock.shared
     @Environment(\.accessibilityReduceMotion) private var reduced
     @Environment(\.isLuminanceReduced) private var dimmed
 
     func body(content: Content) -> some View {
         let active = enabled && !reduced && !dimmed
-        TimelineView(.animation(minimumInterval: PipGoVHS.step / 2, paused: !active)) { timeline in
-            let frame = active && timeline.cadence == .live ? PipGoVHS.frame(at: timeline.date) : .still
-            content.offset(x: CGFloat(frame.shiftX), y: CGFloat(frame.shiftY))
-        }
+        content
+            // Only the drawing moves. A plain `.offset` also moved the layout: away from the screen's edges, views
+            // lost `ignoresSafeArea`, so STATUS shrank and jumped up 20 pt for the length of every stutter.
+            .modifier(PipGoPictureShift(x: active ? clock.frame.shiftX : 0, y: active ? clock.frame.shiftY : 0)
+                .ignoredByLayout())
+            .background {
+                // Ticks twice per line frame; the clock only passes on a frame that differs from the last one.
+                TimelineView(.animation(minimumInterval: PipGoVHS.step / 2, paused: !active)) { timeline in
+                    let frame = active && timeline.cadence == .live ? PipGoVHS.frame(at: timeline.date) : .still
+                    Color.clear.onChange(of: frame, initial: true) { _, next in PipGoVHSClock.shared.show(next) }
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+    }
+}
+
+/// Draws a view `x`, `y` points from where it is laid out.
+private struct PipGoPictureShift: GeometryEffect {
+    var x: Double
+    var y: Double
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: CGFloat(x), y: CGFloat(y)))
     }
 }
 

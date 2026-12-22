@@ -14,6 +14,8 @@ All notable PIP-GO changes are recorded here.
   - A stutter now jolts the picture itself: the whole screen kicks one to three points sideways or up and settles
     back within a fifth to two fifths of a second, with a torn line of noise across it and a brief flash. About a
     third of the time the lines race down instead, and some stutters come in pairs.
+  - The lines behind Vault Boy and the rest now run off one clock. In 0.9.8 each had its own, and they were a pixel
+    out of step in about one frame in seven, which showed as a faint box flickering around him.
   - Still nothing is drawn over Vault Boy; the jolt moves him with the rest of the picture. Reduce Motion or a
     dimmed screen holds everything still, and the Settings switch still turns scan lines off.
 - INV is the one place for watch apps. Its single list is now five shelves on the section rail, TOOLS, AID,
@@ -28,7 +30,7 @@ All notable PIP-GO changes are recorded here.
   - QUESTS drops the Calendar and Reminders shortcuts (they're on INV › COMMS) and shows the finished count as a
     dim line.
   - WORKSHOPS lists workshops first, then + New workshop.
-  - STATS is a compact panel: active, completed, workshops, log entries and the last 7 days as a small bar chart.
+  - STATS fits one screen: active, done, workshops and notes, then the last 7 days as a small bar chart.
   - LOGS opens with + New log entry instead of an always-open text field; each entry shows a dim kind and date
     line over its text. A leftover quick note from an older version is kept as a log entry.
 - Tests: engine tests for the wavering drift, hum bar, jolts, tear, head switching and shimmer; registry and

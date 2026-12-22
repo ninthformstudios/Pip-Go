@@ -148,7 +148,7 @@ struct PipGoRootView: View {
                 .ignoresSafeArea()
             }
         }
-        // A stutter knocks the whole picture a few points and lets it settle back; the lines stay on the glass grid.
+        // Runs the VHS clock; a stutter knocks the whole picture (lines included) a few points and it settles back.
         .modifier(PipGoVHSJolt(enabled: texture))
         .foregroundStyle(PipGoDesignSystem.phosphor)
         .tint(PipGoDesignSystem.phosphor)

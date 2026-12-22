@@ -33,7 +33,8 @@ final class PipGoVHSTests: XCTestCase {
         for f in frames(seconds: 120) {
             XCTAssertGreaterThanOrEqual(f.roll, 0)
             XCTAssertLessThan(f.roll, PipGoVHS.pitch)
-            for value in [f.roll, f.shiftX, f.shiftY, f.bandTop ?? 0, f.tearTop ?? 0, f.humTop ?? 0] {
+            let values: [Double] = [f.roll, f.shiftX, f.shiftY, f.bandTop ?? 0, f.tearTop ?? 0, f.humTop ?? 0]
+            for value in values {
                 XCTAssertTrue(onPixel(value), "half-point steps: \(value)")
             }
         }
