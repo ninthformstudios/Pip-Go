@@ -6,7 +6,7 @@
 
 The iloader routes below are stuck: the Watch-capable iloader fork (Sep 2026) predates Apple's 20 Nov sign-in change
 (HTTP 503), and the iloader release with the sign-in rollback (2.4.2) has no Watch support. **WatchBridge**
-([AdminZachary/WatchBridge](https://github.com/AdminZachary/WatchBridge), v0.1.8, 24 Nov 2026) is a Windows app made for
+([AdminZachary/WatchBridge](https://github.com/AdminZachary/WatchBridge); use v0.1.9, 22 Dec 2026, or later) is a Windows app made for
 exactly this: it re-signs an `.ipa` that holds an iPhone app plus a Watch app, installs it on the iPhone, then on the
 paired watch. It signs in with the "Mac OS X" client identity that users report gets past the 503. **Unverified with
 PIP-GO**: you will be the first; note any error text in `Tests/Manual/DEVICE_ACCEPTANCE.md`.
@@ -101,6 +101,14 @@ The IPA lands in `ci-out/PIP-GO-health-unsigned.ipa`.
 owner's first WatchBridge run, after sign-in worked): Apple would not register that identifier for the account. The
 complication's bundle ID is now `<prefix>.watchkitapp.widgets`; use an IPA built after this change (`apps/check-ipa-health.log` names `watchkitapp.widgets`; see
 `summary.md`). The iPhone and watch-app IDs registered in that run are reused, so the retry needs one new App ID.
+
+**WatchBridge error -45061** `not provisioned for this server … adi_pb is not modern-profile state` (24 Dec 2026, the
+owner's sign-in, before the IPA is read): the anisette server no longer accepts the sign-in state WatchBridge saved.
+The error's line number matches v0.1.7/v0.1.8, which cannot recover from it; v0.1.9 makes fresh state by itself, once.
+Update to v0.1.9, choose Settings › Anisette Server › **SideStore (.io)**, and sign in. Only if that fails: **Reset
+Anisette State** in the same place and sign in again (Apple asks for a new 2FA code). Not yet confirmed by the owner.
+If v0.1.9 then shows `-29004` (environment mismatch) or `-22410`, no fix is known yet (WatchBridge issues #31 and #32,
+23 Dec 2026): stop there, repeated resets did not help the people who reported it.
 
 ### Known iloader errors and fixes (from real attempts)
 
